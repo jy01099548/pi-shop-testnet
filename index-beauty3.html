@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>派酷☕咖啡 · Pi AI设计小店</title><script src="https://sdk.minepi.com/pi-sdk.js"></script><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#2a0a4a,#f3eefc 420px);color:#241335;min-height:100vh}
+header{text-align:center;color:#fff;padding:44px 20px 30px}
+.logo{font-size:64px;line-height:1;color:#f5c542;text-shadow:0 4px 24px #f5c54266}
+h1{margin:10px 0 6px;font-size:32px;letter-spacing:1px}
+.sub{opacity:.92;margin:0;font-size:15px}
+.badge{display:inline-block;margin-top:14px;background:#f5c542;color:#2a0a4a;font-weight:800;border-radius:999px;padding:6px 16px;font-size:13px}
+.wrap{max-width:980px;margin:auto;padding:0 16px 40px}
+.bar{background:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 10px 30px #2a0a4a33}
+button{background:linear-gradient(135deg,#6d28a8,#8b46c7);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 16px #6d28a855}
+button:active{transform:scale(.97)}
+.claim{margin-top:16px;background:linear-gradient(135deg,#f5c542,#f59e0b);border-radius:18px;padding:20px;text-align:center;box-shadow:0 10px 30px #f59e0b55}
+.claim h2{margin:0 0 6px;color:#2a0a4a;font-size:22px}
+.claim p{margin:0 0 14px;color:#5b3a00}
+.claim button{background:#2a0a4a;font-size:17px;padding:14px 34px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:18px}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 24px #2a0a4a1a;border-top:5px solid #8b46c7}
+.card .icon{font-size:36px}
+.card h3{margin:10px 0 6px;font-size:18px}
+.card p{color:#5a4a6a;line-height:1.6;margin:0}
+.price{font-size:28px;color:#6d28a8;font-weight:900;margin:14px 0}
+.card button{width:100%}
+.note{background:#fff7d6;border:1px solid #ecd27a;border-radius:16px;padding:14px 16px;margin-top:18px;line-height:1.7}
+footer{text-align:center;color:#7a6a8a;padding:10px;font-size:13px}
+</style></head><body>
+<header><div class="logo">π</div><h1>派酷☕咖啡</h1><p class="sub">Pi AI设计小店 · 用 Pi 买设计</p><span class="badge">模板 / 文案 / 封面 / 3D 提示词</span></header>
+<div class="wrap">
+<div class="bar"><span id="user">在 Pi Browser 内打开，点 Pi 登录即可支付</span><button onclick="login()">Pi 登录</button></div>
+<div class="claim"><h2>🎁 免费领取 0.1 测试币</h2><p>每个钱包领一次，凑满5个钱包开通主网收款</p><button id="claimBtn" onclick="claim()">立即领取</button></div>
+<div class="grid" id="grid"></div>
+<div class="note">💡 支付走 Pi 官方弹窗，安全放心；付款后保留订单号，联系店主交付。当前为 Testnet 测试币，主网开通后收真 Pi。</div>
+</div>
+<footer>派酷☕咖啡 · Pi AI设计小店</footer>
+<script>
+const products=[["📦","AI设计抄作业模板包",2,"30个设计网站+提示词+封面文案+一稿三发清单"],["🔍","文案巡查服务",2,"错别字/违规词/限流风险逐句标注+改好版"],["🎨","小红书封面卡片定制",5,"封面+卡片组图，按你的选题定制"],["🚀","3D网站提示词包",3,"10条可复制提示词+风格动效词库"]];
+grid.innerHTML=products.map((p,i)=>`<div class="card"><div class="icon">${p[0]}</div><h3>${p[1]}</h3><p>${p[3]}</p><p class="price">π ${p[2]}</p><button onclick="buy(${i})">用 Pi 购买</button></div>`).join("");
+Pi.init({version:"2.0",sandbox:true});
+let auth=null;
+async function login(){try{auth=await Pi.authenticate(["username","payments","wallet_address"],onIncomplete);user.textContent="已登录："+auth.user.username;if(localStorage.getItem("claimed_"+auth.user.uid)){claimBtn.disabled=true;claimBtn.textContent="已领取";claimBtn.style.background="#999"}}catch(e){alert("请在 Pi Browser 内打开本店登录")}}
+function onIncomplete(p){console.log("incomplete",p)}
+async function buy(i){if(!auth)await login();const p=products[i];Pi.createPayment({amount:p[2],memo:p[1],metadata:{product:p[1]}},{onReadyForServerApproval:async id=>{await fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})})},onReadyForServerCompletion:async(id,tx)=>{await fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:tx})});alert("🎉 支付完成！订单："+id)},onCancel:()=>alert("已取消"),onError:e=>alert("支付出错："+e.message)})}
+async function claim(){if(!auth)await login();if(localStorage.getItem("claimed_"+auth.user.uid)){alert("你已领取过啦");return}const r=await fetch("/api/payout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:auth.user.uid})});const t=await r.text();if(t.includes('"ok":true')){localStorage.setItem("claimed_"+auth.user.uid,"1");claimBtn.disabled=true;claimBtn.textContent="已领取";claimBtn.style.background="#999"}alert(t.includes('"ok":true')?"🎉 领取成功！0.1 测试币已到账":"领取失败："+t)}
+</script></body></html>
