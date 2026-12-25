@@ -1,5 +1,0 @@
-import express from "express";import PiNetwork from "pi-backend";const app=express();app.use(express.json());app.use(express.static("."));
-app.post("/api/approve",async(req,res)=>{const r=await fetch(`https://api.minepi.com/v2/payments/${req.body.paymentId||req.body.id}/approve`,{method:"POST",headers:{Authorization:`Key ${process.env.PI_API_KEY}`}});res.status(r.status).send(await r.text())});
-app.post("/api/complete",async(req,res)=>{const r=await fetch(`https://api.minepi.com/v2/payments/${req.body.paymentId||req.body.id}/complete`,{method:"POST",headers:{Authorization:`Key ${process.env.PI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({txid:req.body.txid})});res.status(r.status).send(await r.text())});
-app.post("/api/payout",async(req,res)=>{try{const pi=new PiNetwork(process.env.PI_API_KEY,process.env.PI_WALLET_SEED);const id=await pi.createPayment({amount:0.1,memo:"测试币奖励",metadata:{type:"a2u-test"},uid:req.body.uid});const txid=await pi.submitPayment(id);await pi.completePayment(id,txid);res.json({ok:true,id,txid})}catch(e){res.status(500).send("领取失败："+(e.message||e))}});
-app.listen(process.env.PORT||3000);
