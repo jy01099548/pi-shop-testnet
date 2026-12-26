@@ -180,6 +180,7 @@ app.post("/api/payout", async (req, res) => {
   }
 });
 
+app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate()})});
 app.get("/api/plaza", (req,res)=>{ res.json({ok:true,messages:(db.plaza||[]).slice(-50)}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
