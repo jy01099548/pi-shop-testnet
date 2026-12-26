@@ -11,12 +11,14 @@ const SEED = () => (process.env.PI_WALLET_SEED || "").trim();
 
 /* ===== 钱包/挖矿数据（服务端保存） ===== */
 const DB_FILE = process.env.WALLET_DB || (fs.existsSync("/data") ? "/data/wallet-db.json" : "./wallet-db.json");
-let db = { users: {}, processed: {} };
-try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); } catch (e) {}
+let db = { users: {}, processed: {}, messages: [] };
+try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); if(!db.messages)db.messages=[]; } catch (e) {}
 function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
 function getUser(uid, username) {
-  if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [], profile: { nickname: "", bio: "", avatar: "" } };
+  if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [], friends: [], friendReqs: [], profile: { nickname: "", bio: "", avatar: "" } };
   if (!db.users[uid].profile) db.users[uid].profile = { nickname: "", bio: "", avatar: "" };
+  if (!db.users[uid].friends) db.users[uid].friends = [];
+  if (!db.users[uid].friendReqs) db.users[uid].friendReqs = [];
   if (username) db.users[uid].username = username;
   return db.users[uid];
 }
@@ -84,6 +86,68 @@ app.post("/api/wallet/restore", async (req, res) => {
   }
   saveDb();
   res.json({ ok: true, ...walletView(u) });
+});
+
+
+function pubUser(uid){const u=db.users[uid];return{uid,username:u.username,nickname:(u.profile&&u.profile.nickname)||"",avatar:(u.profile&&u.profile.avatar)||""};}
+app.post("/api/social", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken);
+  if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username);
+  const users=Object.keys(db.users).filter(id=>id!==me.uid).map(pubUser);
+  res.json({ok:true,users,friends:u.friends.map(pubUser),requests:u.friendReqs.map(pubUser)});
+});
+app.post("/api/friend/request", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken);
+  if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const peer=String(req.body.peer||"");const u=getUser(me.uid,me.username);
+  if(!db.users[peer]||peer===me.uid)return res.status(400).json({ok:false,error:"用户不存在"});
+  if(u.friends.includes(peer))return res.json({ok:true,msg:"已经是好友"});
+  const t=db.users[peer];if(!t.friendReqs)t.friendReqs=[];
+  if(!t.friendReqs.includes(me.uid))t.friendReqs.push(me.uid);
+  saveDb();res.json({ok:true,msg:"好友申请已发送"});
+});
+app.post("/api/friend/accept", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken);
+  if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const peer=String(req.body.peer||"");const u=getUser(me.uid,me.username);
+  if(!db.users[peer])return res.status(400).json({ok:false,error:"用户不存在"});
+  u.friendReqs=u.friendReqs.filter(id=>id!==peer);
+  if(!u.friends.includes(peer))u.friends.push(peer);
+  const t=db.users[peer];if(!t.friends)t.friends=[];
+  if(!t.friends.includes(me.uid))t.friends.push(me.uid);
+  saveDb();res.json({ok:true,msg:"已成为好友"});
+});
+app.post("/api/chat/list", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken);
+  if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const peer=String(req.body.peer||"");
+  const msgs=db.messages.filter(m=>(m.from===me.uid&&m.to===peer)||(m.from===peer&&m.to===me.uid)).slice(-100);
+  res.json({ok:true,messages:msgs});
+});
+app.post("/api/chat/send", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken);
+  if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const peer=String(req.body.peer||""),text=String(req.body.text||"").trim().slice(0,500);
+  const u=getUser(me.uid,me.username);
+  if(!u.friends.includes(peer))return res.status(400).json({ok:false,error:"先加好友才能聊天"});
+  if(!text)return res.status(400).json({ok:false,error:"消息不能为空"});
+  db.messages.push({from:me.uid,to:peer,text,time:Date.now()});
+  if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
+  saveDb();res.json({ok:true});
+});
+app.post("/api/transfer", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken);
+  if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const peer=String(req.body.peer||""),amount=Number(req.body.amount);
+  const u=getUser(me.uid,me.username);settle(u);
+  if(!u.friends.includes(peer))return res.status(400).json({ok:false,error:"先加好友才能发送积分"});
+  if(!(amount>0)||amount>u.pkc)return res.status(400).json({ok:false,error:"PKC余额不足"});
+  const t=db.users[peer];settle(t);
+  u.pkc-=amount;t.pkc+=amount;
+  u.records.unshift(["发送 PKC 给 "+t.username,"-"+amount.toFixed(4)+" PKC"]);
+  t.records.unshift(["收到 "+u.username+" 的 PKC","+"+amount.toFixed(4)+" PKC"]);
+  saveDb();res.json({ok:true,...walletView(u)});
 });
 
 app.post("/api/mine/start", async (req, res) => {
