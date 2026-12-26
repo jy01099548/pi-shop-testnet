@@ -399,7 +399,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
           <h3 style="margin:.2rem 0 .8rem">📜 PKC 挖矿规则</h3>
           <p><b>总量：</b>PKC 总量 2100 万，挖完为止，越挖越稀缺。</p>
           <p><b>当前速度：</b><span id="rules-speed">0.5</span> PKC/小时，24 小时一轮。</p>
-          <p><b>阶梯减半：</b><br>全站挖出 500 万 → 0.25/小时（一轮 6）<br>挖出 1000 万 → 0.125/小时（一轮 3）<br>挖出 1500 万 → 0.0625/小时（一轮 1.5）</p>
+          <p><b>阶梯减半（每累计挖出 500 万 PKC 减半一次）：</b><br>0–500 万：0.5/小时（一轮 12）<br>500–1000 万：0.25/小时（一轮 6）<br>1000–1500 万：0.125/小时（一轮 3）<br>1500–2100 万：0.0625/小时（一轮 1.5）<br>挖满 2100 万停产</p>
           <p><b>怎么挖：</b>必须 Pi 登录，每天点一次绿色闪电，24 小时一轮，漏点不补，挖到的 PKC 直接进钱包。</p>
           <p><b>PKC 只能挖、不能买。</b>PKU 可充值：1 Pi = 10 PKU；提币手续费 5%。</p>
           <p>后期开放 PKC 兑换商品/服务，早挖的人占便宜。</p>
@@ -432,10 +432,10 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
   <h3 style="color:#5b21b6;margin:.2rem 0">📉 挖矿递减图</h3>
   <p id="halving-info" style="font-size:.9rem;color:#4c1d95;margin:.4rem 0">当前阶段：0.5 PKC/小时 · 每人每天产 12 PKC</p>
   <div style="display:flex;align-items:flex-end;justify-content:center;gap:1.2rem;height:120px;margin:.8rem 0">
-    <div><div id="bar1" style="width:44px;height:100px;background:linear-gradient(180deg,#a855f7,#6d28d9);border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">现在<br>12 PKC/天</div></div>
-    <div><div id="bar2" style="width:44px;height:50px;background:#c4b5fd;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">500万<br>6 PKC/天</div></div>
-    <div><div id="bar3" style="width:44px;height:25px;background:#ddd6fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1000万<br>3 PKC/天</div></div>
-    <div><div id="bar4" style="width:44px;height:13px;background:#ede9fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1500万<br>1.5 PKC/天</div></div>
+    <div><div id="bar1" style="width:44px;height:100px;background:linear-gradient(180deg,#a855f7,#6d28d9);border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">0–500万<br>12 PKC/天</div></div>
+    <div><div id="bar2" style="width:44px;height:50px;background:#c4b5fd;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">500–1000万<br>6 PKC/天</div></div>
+    <div><div id="bar3" style="width:44px;height:25px;background:#ddd6fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1000–1500万<br>3 PKC/天</div></div>
+    <div><div id="bar4" style="width:44px;height:13px;background:#ede9fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1500–2100万<br>1.5 PKC/天</div></div>
   </div>
   <p id="halving-next" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">距离下一次减产还差 5,000,000 PKC</p>
   <p id="user-count" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">👥 登录后显示矿工人数</p>
@@ -864,9 +864,8 @@ $("refresh-btn").addEventListener("click", function(){
 });
 
 /* ---------- 页面切换 ---------- */
-function openYangmao(){
+function openYangmao(){location.href='yangmao.html';return;
   $("page-shop").hidden = true;
-  var pm=$("page-mine"); if(pm) pm.hidden = true; var ps=$("page-service"); if(ps) ps.hidden = true; var pa=$("page-apps"); if(pa) pa.hidden = true;
   $("page-yangmao").hidden = false;
   window.scrollTo(0,0);
   renderAll();
