@@ -403,6 +403,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
           <p><b>怎么挖：</b>必须 Pi 登录，每天点一次绿色闪电，24 小时一轮，漏点不补，挖到的 PKC 直接进钱包。</p>
           <p><b>PKC 只能挖、不能买。</b>PKU 可充值：1 Pi = 10 PKU；提币手续费 5%。</p>
           <p>后期开放 PKC 兑换商品/服务，早挖的人占便宜。</p>
+          <p><b>主网同步：</b>PKC 挖矿余额主网同步保留；PKU 为测试余额，主网清零重新充值。</p>
           <button type="button" style="width:100%;padding:.8rem;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:700" onclick="document.getElementById('rules-modal').style.display='none'">知道了</button>
         </div>
       </div>
@@ -508,6 +509,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
     <section class="mine-card">
       <h2>充值 Pi → PKU</h2>
       <p class="mine-note">兑换比例 <b>1 Pi = 10 PKU</b>，充值 Pi 自动兑换为 PKU 到账。</p>
+      <p class="mine-note" style="color:#b45309">⚠️ 当前为测试网：PKC 挖矿余额主网同步保留；PKU 为测试余额，主网清零重新充值。</p>
       <div class="mine-row"><input id="recharge-amt" type="number" min="0" step="0.1" placeholder="输入充值 Pi 数量"><button class="mine-btn" onclick="recharge()">充值</button></div>
       <p class="mine-note" id="recharge-preview"></p>
     </section>
