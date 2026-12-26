@@ -1034,7 +1034,7 @@ function openApps(){
   var py=document.getElementById("page-yangmao");if(py)py.hidden=true;
   document.getElementById("page-apps").hidden=false;
   document.getElementById("apps-grid").innerHTML=ECO_APPS.map(function(a){
-    var pic=a.img?'<img src="'+a.img+'" style="width:100%;height:110px;object-fit:cover;border-radius:12px">'
+    var pic=a.img?'<div style="text-align:center;padding:.4rem 0"><img src="'+a.img+'" style="width:72px;height:72px;object-fit:cover;border-radius:16px"></div>'
       :'<div style="height:110px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:44px">π</div>';
     var btn=a.link?'<a class="mine-btn" style="display:block;text-align:center;text-decoration:none" href="'+a.link+'" target="_blank">打开应用</a>'
       :'<button class="mine-btn" style="width:100%" onclick="showToast(&quot;链接待更新&quot;)">打开应用</button>';
