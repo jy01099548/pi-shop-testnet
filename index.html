@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)); }
+  button,[role="button"],input:not([type="checkbox"],[type="radio"]) { min-height:2.25rem; font-family:inherit; }
+  button { cursor:pointer; border:none; background:none; }
+  a { text-decoration:none; }
+  .font-display { font-family:"Noto Serif SC","Songti SC","STSong",serif; }
+  .font-num { font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace; font-variant-numeric:tabular-nums; }
+  [hidden] { display:none !important; }
+
+  /* ===== 小店首页（紫金） ===== */
+  :root{
+    --shop-bg:#efe9fb; --shop-surface:#fff; --shop-surface2:#f6f1ff; --shop-text:#2a1548;
+    --shop-dim:#7a6a9e; --shop-border:#e2d7f5; --shop-accent:#5b2a86; --gold:#c98a12; --gold-bg:#fdf3dd;
+    --bg:#eef1f4; --surface:#fff; --text:#171c26; --dim:#5b6472; --border:#dde3ea;
+    --accent:#14213d; --on-accent:#fff; --ink-band:#14213d; --ink-band-text:#f4f6fa; --ink-band-dim:#a9b6cc;
+    --tier-s:#d92d20; --tier-a:#e86a17; --tier-b:#1f9d66; --tier-c:#8a93a3;
+    --warn-bg:#fdf0ec; --warn-text:#b42318; --ok-bg:#eaf6f0; --ok-text:#14714a; --chip-bg:#f0f3f7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --shop-bg:#1e1033; --shop-surface:#2a1a47; --shop-surface2:#35215c; --shop-text:#f3eeff;
+      --shop-dim:#b9a8d9; --shop-border:#46306e; --shop-accent:#8b5cf6; --gold:#f5b841; --gold-bg:#3d2c10;
+      --bg:#0d1117; --surface:#171d28; --text:#eef2f8; --dim:#9aa7ba; --border:#283243;
+      --accent:#7ea6e8; --on-accent:#0d1526; --ink-band:#0a1224; --ink-band-dim:#93a5c2;
+      --warn-bg:#3a1d18; --warn-text:#ffb4a2; --ok-bg:#123528; --ok-text:#7fe0b2; --chip-bg:#212b3c;
+    }
+  }
+  #page-shop { min-height:100vh; color:#2a1548;
+    background:linear-gradient(180deg,#341a5c 0,#4b2a7d 210px,#7d5aa8 370px,#c9b8e6 520px,#efe9fb 680px); }
+  .shop-wrap { max-width:68rem; margin:0 auto; padding:2.1rem 1.25rem 4rem; }
+  .shop-hero { text-align:center; }
+  .pi-mark { font-family:Georgia,"Times New Roman",serif; font-size:3.3rem; line-height:1;
+    font-weight:700; color:#f5b841; text-shadow:0 4px 18px rgba(245,184,65,.45); }
+  .shop-name { margin:.45rem 0 0; font-size:2rem; font-weight:800; letter-spacing:.02em; color:#fff; }
+  .shop-tag { margin:.5rem 0 0; font-size:.95rem; color:#e9defc; }
+  .shop-pill { display:inline-block; margin-top:.9rem; background:#f7b731; color:#2a1548;
+    font-size:.82rem; font-weight:700; padding:.42rem 1.15rem; border-radius:999px; } .top-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.3rem;margin-top:1.15rem} .top-nav button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(245,184,65,.6);border-radius:999px;padding:.5rem 1rem;font-weight:700;transition:all .16s} .top-nav button:hover{background:#f5b841;color:#2a1548;transform:translateY(-1px)} .top-nav span{color:#f5b841} :root{--bottom-padding:4.8rem} .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:#fff;box-shadow:0 -4px 20px rgba(0,0,0,.18);padding:.45rem 0 calc(.45rem + env(safe-area-inset-bottom))} .bottom-nav button{flex:1;background:none;border:0;color:#4a3566;font-size:.78rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:.15rem;transition:color .16s} .bottom-nav button i{font-style:normal;font-size:1.25rem;line-height:1} .bottom-nav button:hover,.bottom-nav button:active{color:#b45309}
+
+  .login-bar { margin-top:1.9rem; background:#fff; border-radius:16px; padding:1.05rem 1.2rem;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    box-shadow:0 10px 24px rgba(42,21,72,.18); }
+  .login-bar p { margin:0; font-size:1.02rem; color:#2a1548; }
+  .pi-login-btn { flex-shrink:0; background:#7c3aed; color:#fff; font-weight:700;
+    font-size:.95rem; border-radius:10px; padding:.68rem 1.4rem; }
+  .pi-login-btn:active { opacity:.9; }
+
+  .claim-card { margin-top:1.15rem; text-align:center; border-radius:18px;
+    background:linear-gradient(90deg,#fbbf24,#f59e0b); padding:1.7rem 1rem 1.55rem;
+    box-shadow:0 12px 24px -10px rgba(245,158,11,.55); }
+  .claim-card h2 { margin:0; font-size:1.45rem; font-weight:800; color:#2a1548; }
+  .claim-card p { margin:.55rem 0 0; font-size:.92rem; color:#6b4a08; }
+  .claim-btn { margin-top:1.05rem; background:#2a0a4a; color:#fff; font-weight:700;
+    font-size:1rem; border-radius:999px; padding:.78rem 2.7rem; }
+  .claim-btn:active { opacity:.9; }
+
+  /* 羊毛情报局入口按钮（首页唯一新增） */
+  .yangmao-entry { display:block; width:100%; text-align:left; margin-top:1.15rem; border-radius:18px;
+    background:radial-gradient(120% 90% at 88% -10%,rgba(245,184,65,.5),transparent 55%),
+      linear-gradient(160deg,#2a1548 0%,#5b2a86 58%,#7a3fa0 100%);
+    color:#fff; padding:1.1rem 1.15rem 1rem;
+    box-shadow:0 12px 24px -10px rgba(91,42,134,.55),inset 0 -3px 0 rgba(245,184,65,.65); }
+  .yangmao-entry:active { opacity:.92; }
+  .ye-top { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+  .ye-title { font-size:1.3rem; font-weight:700; }
+  .ye-go { flex-shrink:0; border:1px solid rgba(245,184,65,.6); border-radius:999px;
+    padding:.3rem .85rem; font-size:.85rem; font-weight:600; }
+  .ye-sub { display:block; margin:.3rem 0 0; font-size:.85rem; color:#d9c8f5; }
+  .ye-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin-top:.9rem; }
+  .ye-stat { border-radius:14px; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+    padding:.65rem .8rem; }
+  .ye-stat b { display:block; font-size:1.55rem; line-height:1; color:#ffd97a; }
+  .ye-stat span { display:block; margin-top:.3rem; font-size:.72rem; color:#d9c8f5; }
+
+  .products { display:grid; gap:1.1rem; margin-top:1.15rem; }
+  @media (min-width:640px){ .products{ grid-template-columns:1fr 1fr; } }
+  @media (min-width:1024px){ .products{ grid-template-columns:repeat(4,1fr); } }
+  .product { display:flex; flex-direction:column; background:#fff; border-top:4px solid #7c3aed;
+    border-radius:16px; padding:1.25rem 1.15rem; box-shadow:0 6px 16px rgba(42,21,72,.10); }
+  .product-icon { font-size:2.1rem; line-height:1; }
+  .product h2 { font-size:1.08rem; font-weight:700; margin:.85rem 0 0; color:#2a1548; }
+  .product .intro { margin:.45rem 0 0; font-size:.88rem; color:#7a6a9e; line-height:1.6; }
+  .product .deliver { margin:.8rem 0 0; border-radius:.75rem; background:#f6f1ff;
+    padding:.5rem .75rem; font-size:.75rem; line-height:1.6; color:#2a1548; }
+  .product-foot { display:flex; align-items:center; justify-content:space-between;
+    margin-top:auto; padding-top:1rem; }
+  .price { font-size:1.4rem; font-weight:800; color:#c98a12; }
+  .buy-btn { border-radius:999px; background:#5b2a86; color:#fff; padding:.55rem 1.05rem;
+    font-weight:600; font-size:.9rem; box-shadow:0 4px 10px -2px rgba(91,42,134,.5); }
+  @media (max-width:560px){
+    .shop-wrap { padding:1.6rem .9rem 3.5rem; }
+    .login-bar p { font-size:.92rem; }
+    .pi-login-btn { padding:.62rem 1rem; }
+    .claim-card h2 { font-size:1.28rem; }
+  }
+
+  /* ===== 羊毛情报局二级页（紫金版，与小店首页配色一致） ===== */
+  #page-yangmao { min-height:100vh; background:var(--bg); color:var(--text);
+    --bg:#efe9fb; --surface:#fff; --text:#2a1548; --dim:#7a6a9e; --border:#e2d7f5;
+    --accent:#5b2a86; --on-accent:#fff; --chip-bg:#f6f1ff;
+    --ink-band-text:#fff; --ink-band-dim:#d9c8f5; --ym-gold:#f2c14e; --ym-gold-soft:#ffd97a;
+    --ym-head-grad:radial-gradient(120% 90% at 88% -10%,rgba(245,184,65,.5),transparent 55%),
+      linear-gradient(160deg,#2a1548 0%,#5b2a86 58%,#7a3fa0 100%);
+    --ym-accent-grad:linear-gradient(135deg,#5b2a86,#7c3aed); }
+  @media (prefers-color-scheme: dark){
+    #page-yangmao {
+      --bg:#1e1033; --surface:#2a1a47; --text:#f3eeff; --dim:#b9a8d9; --border:#46306e;
+      --accent:#8b5cf6; --chip-bg:#35215c; --ink-band-dim:#c9b3ec;
+      --ym-head-grad:radial-gradient(120% 90% at 88% -10%,rgba(245,184,65,.38),transparent 55%),
+        linear-gradient(160deg,#180a2e 0%,#3b1d63 58%,#5b2a86 100%);
+      --ym-accent-grad:linear-gradient(135deg,#6d28d9,#8b5cf6); }
+  }
+  .ym-header { background:var(--ym-head-grad); color:var(--ink-band-text);
+    box-shadow:inset 0 -3px 0 rgba(245,184,65,.65); }
+  .ym-head-wrap { max-width:64rem; margin:0 auto; padding:1.25rem 1rem 1.25rem; }
+  .back-btn { display:inline-flex; align-items:center; gap:.35rem; color:var(--ink-band-text);
+    border:1px solid rgba(245,184,65,.6); border-radius:999px; padding:.35rem .9rem;
+    font-size:.875rem; font-weight:600; margin-bottom:1rem; }
+  .back-btn:active { background:rgba(255,255,255,.12); }
+  .ym-head-row { display:flex; align-items:flex-end; justify-content:space-between; gap:.75rem; }
+  .ym-date { font-size:.75rem; letter-spacing:.1em; color:var(--ym-gold); margin:0; }
+  .ym-h1 { font-size:1.875rem; font-weight:700; line-height:1.2; margin:.25rem 0 0; }
+  .ym-total { margin:.25rem 0 0; font-size:.875rem; color:var(--ink-band-dim); }
+  .refresh-btn { flex-shrink:0; border-radius:999px; border:1px solid rgba(245,184,65,.6);
+    color:var(--ink-band-text); padding:.5rem 1rem; font-size:.875rem; font-weight:500; }
+  .refresh-btn:active { background:rgba(255,255,255,.1); }
+  .ym-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin-top:1rem; }
+  .ym-stat { border-radius:1rem; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+    padding:.75rem; text-align:left; color:var(--ink-band-text); }
+  .ym-stat:active { background:rgba(255,255,255,.15); }
+  .ym-stat b { display:block; font-size:1.875rem; line-height:1; color:var(--ym-gold-soft); }
+  .ym-stat span { display:block; margin-top:.25rem; font-size:.75rem; color:var(--ink-band-dim); }
+  .daily { margin-top:1rem; border-radius:1rem; background:rgba(255,255,255,.06);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); padding:.75rem; }
+  .daily h2 { font-size:1rem; font-weight:700; margin:0; color:var(--ym-gold-soft); }
+  .daily-grid { display:grid; gap:.75rem; margin-top:.5rem; }
+  @media (min-width:640px){ .daily-grid{ grid-template-columns:repeat(3,1fr); } }
+  .daily-title { text-align:left; font-size:.75rem; font-weight:700; letter-spacing:.03em;
+    color:var(--ink-band-dim); padding:.2rem 0; min-height:2rem; }
+  .daily ul { list-style:none; margin:.25rem 0 0; padding:0; }
+  .daily li { display:flex; align-items:baseline; gap:.375rem; font-size:.875rem; padding:.14rem 0; }
+  .daily .tier-mini { flex-shrink:0; border-radius:.25rem; padding:0 .25rem; font-size:11px; font-weight:700; color:#fff; }
+  .daily .d-name { min-width:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .daily .d-count { flex-shrink:0; font-size:.75rem; color:#fcd34d; }
+  .daily .d-empty { margin:.25rem 0 0; font-size:.875rem; color:var(--ink-band-dim); }
+
+  .ym-main { max-width:64rem; margin:0 auto; padding:0 1rem 2.5rem; }
+  .ym-sticky { position:sticky; top:0; z-index:10; margin:0 -1rem; padding:.75rem 1rem .5rem;
+    background:color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter:blur(8px); }
+  .search-input { width:100%; border-radius:999px; border:1px solid var(--border); background:var(--surface);
+    color:var(--text); padding:.625rem 1rem; font-size:1rem; outline:none; }
+  .search-input::placeholder { color:var(--dim); }
+  .search-input:focus { border-color:var(--accent); }
+  .sections { display:grid; grid-template-columns:repeat(3,1fr); gap:.375rem; margin-top:.75rem; }
+  @media (min-width:640px){ .sections{ grid-template-columns:repeat(6,1fr); } }
+  .section-btn { border-radius:999px; padding:.5rem .5rem; font-size:.875rem; font-weight:500;
+    background:var(--surface); color:var(--dim); box-shadow:inset 0 0 0 1px var(--border); }
+  .section-btn[aria-pressed="true"] { background:var(--ym-accent-grad); color:var(--on-accent); box-shadow:0 6px 14px -6px rgba(91,42,134,.65); font-weight:700; }
+  .section-btn .cnt { margin-left:.25rem; font-size:.75rem; opacity:.8; }
+  .filters { display:flex; flex-wrap:wrap; gap:.375rem; margin-top:.5rem; align-items:center; }
+  .chip { border-radius:999px; padding:.375rem .75rem; font-size:.75rem; font-weight:500;
+    background:var(--chip-bg); color:var(--dim); min-height:2rem; }
+  .chip[aria-pressed="true"] { background:var(--text); color:var(--bg); font-weight:700; }
+  .chip-sep { display:none; width:1px; height:1.5rem; background:var(--border); margin:0 .25rem; }
+  @media (min-width:640px){ .chip-sep{ display:block; } }
+  .notice { margin:.5rem 0 0; border-radius:.75rem; background:var(--ok-bg); color:var(--ok-text);
+    padding:.5rem .75rem; font-size:.875rem; }
+  .deal-grid { list-style:none; margin:.75rem 0 0; padding:0; display:grid; gap:.75rem; }
+  @media (min-width:640px){ .deal-grid{ grid-template-columns:1fr 1fr; } }
+  .deal { display:flex; flex-direction:column; border-radius:14px; background:var(--surface); padding:1rem;
+    box-shadow:0 4px 14px -6px rgba(42,21,72,.18); outline:1px solid var(--border); }
+  .deal.archived { opacity:.7; }
+  .deal-head { display:flex; align-items:flex-start; gap:.75rem; }
+  .deal-logo { width:3rem; height:3rem; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    border-radius:.75rem; font-size:1.125rem; font-weight:700; color:#fff; }
+  .deal-title-wrap { min-width:0; flex:1; }
+  .deal h3 { font-size:1rem; font-weight:700; line-height:1.35; margin:0; }
+  .deal-meta { margin:.125rem 0 0; font-size:.75rem; color:var(--dim); display:flex; flex-wrap:wrap; gap:.125rem .5rem; }
+  .deal-meta .arch { font-weight:700; color:var(--warn-text); }
+  .tier-badge { flex-shrink:0; transform:rotate(-3deg); border-radius:.375rem; padding:.25rem .5rem;
+    font-size:.75rem; font-weight:700; color:#fff; }
+  .benefit { margin:.75rem 0 0; font-size:.875rem; line-height:1.65; }
+  .deal dl { margin:.75rem 0 0; border-top:1px dashed var(--border); padding-top:.75rem;
+    display:grid; gap:.375rem; font-size:.875rem; }
+  .deal dl > div { display:flex; gap:.5rem; }
+  .deal dt { width:4rem; flex-shrink:0; color:var(--dim); }
+  .deal dd { margin:0; flex:1; min-width:0; }
+  .deal dd.price-dd { font-weight:500; }
+  .perm { font-weight:700; color:var(--ok-text); }
+  .countdown { font-weight:700; color:#b7791f; white-space:nowrap; }
+  .risks { list-style:none; margin:.75rem 0 0; padding:0; display:flex; flex-wrap:wrap; gap:.375rem; }
+  .risks li { border-radius:999px; padding:.25rem .5rem; font-size:11px; font-weight:500; }
+  .risk-on { background:var(--warn-bg); color:var(--warn-text); }
+  .risk-off { background:var(--ok-bg); color:var(--ok-text); }
+  .deal-actions { display:flex; align-items:center; gap:.5rem; margin-top:1rem; padding-top:.25rem; }
+  .claim-link { flex:1; min-height:2.5rem; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; background:var(--ym-accent-grad); color:var(--on-accent); padding:0 .75rem;
+    font-size:.875rem; font-weight:700; box-shadow:0 6px 14px -6px rgba(91,42,134,.65); }
+  .src-link { min-height:2.5rem; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; background:var(--chip-bg); color:var(--dim); padding:0 .75rem; font-size:.875rem; font-weight:500; }
+  .fav-btn { min-width:2.5rem; min-height:2.5rem; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; background:var(--chip-bg); color:var(--dim); font-size:1rem; }
+  .fav-btn[aria-pressed="true"] { background:#fef3c7; color:#d97706; }
+  .claimed-btn { min-height:2.5rem; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; background:var(--chip-bg); color:var(--dim); padding:0 .75rem; font-size:.875rem; font-weight:500; }
+  .claimed-btn[aria-pressed="true"] { background:var(--ok-bg); color:var(--ok-text); }
+  .empty { padding:4rem 0; text-align:center; font-size:.875rem; line-height:1.7; color:var(--dim); }
+  .ym-foot { margin-top:2rem; text-align:center; font-size:.75rem; line-height:1.7; color:var(--dim); }
+
+  .toast { position:fixed; left:1rem; right:1rem; z-index:50; max-width:28rem; margin:0 auto;
+    bottom:calc(1.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-radius:1rem; background:#2a1548; color:#f6f1ff; padding:.75rem 1rem; text-align:center;
+    font-size:.875rem; font-weight:500; box-shadow:0 20px 25px -5px rgba(0,0,0,.3); }
+
+  /* ===== 可点击元素：鼠标悬停 / 按下 / 键盘聚焦反馈 ===== */
+  .pi-login-btn,.claim-btn,.yangmao-entry,.buy-btn,
+  .back-btn,.refresh-btn,.ym-stat,.daily-title,
+  .section-btn,.chip,.claim-link,.src-link,.fav-btn,.claimed-btn,.search-input {
+    transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,
+      border-color .16s ease,color .16s ease,filter .16s ease,opacity .16s ease; }
+  .ye-go { transition:background-color .16s ease,color .16s ease,border-color .16s ease; }
+  a.claim-link,a.src-link { cursor:pointer; }
+
+  /* 键盘聚焦与悬停同等醒目 */
+  .pi-login-btn:focus-visible,.claim-btn:focus-visible,.yangmao-entry:focus-visible,.buy-btn:focus-visible,
+  .back-btn:focus-visible,.refresh-btn:focus-visible,.ym-stat:focus-visible,.daily-title:focus-visible,
+  .section-btn:focus-visible,.chip:focus-visible,.claim-link:focus-visible,.src-link:focus-visible,
+  .fav-btn:focus-visible,.claimed-btn:focus-visible {
+    outline:3px solid #f5b841; outline-offset:2px; }
+  .search-input:focus-visible { outline:3px solid rgba(124,58,237,.35); outline-offset:1px;
+    border-color:var(--accent); box-shadow:0 4px 14px -6px rgba(91,42,134,.45); }
+
+  @media (hover:hover) and (pointer:fine){
+    /* 首页 */
+    .pi-login-btn:hover { background:#6d28d9; transform:translateY(-1px);
+      box-shadow:0 8px 18px -6px rgba(124,58,237,.65); }
+    .claim-btn:hover { background:#3d1266; transform:translateY(-1px);
+      box-shadow:0 10px 20px -8px rgba(42,10,74,.7); }
+    .yangmao-entry:hover { transform:translateY(-2px); filter:brightness(1.08);
+      box-shadow:0 18px 30px -12px rgba(91,42,134,.7),inset 0 -3px 0 rgba(245,184,65,.9); }
+    .yangmao-entry:hover .ye-go { background:#f5b841; color:#2a1548; border-color:#f5b841; }
+    .buy-btn:hover { background:#7c3aed; transform:translateY(-1px);
+      box-shadow:0 8px 16px -4px rgba(91,42,134,.65); }
+
+    /* 羊毛情报局二级页 */
+    .back-btn:hover,.refresh-btn:hover { background:rgba(245,184,65,.22);
+      border-color:#f5b841; transform:translateY(-1px); }
+    .ym-stat:hover { background:rgba(255,255,255,.16); transform:translateY(-2px);
+      box-shadow:inset 0 0 0 1px rgba(245,184,65,.65),0 10px 18px -10px rgba(0,0,0,.55); }
+    .daily-title:hover { color:var(--ym-gold-soft); text-decoration:underline;
+      text-underline-offset:3px; }
+    .search-input:hover { border-color:var(--accent);
+      box-shadow:0 4px 14px -8px rgba(91,42,134,.5); }
+    .section-btn:hover { color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);
+      transform:translateY(-1px); }
+    .section-btn[aria-pressed="true"]:hover { color:var(--on-accent); filter:brightness(1.12);
+      box-shadow:0 8px 16px -6px rgba(91,42,134,.7); }
+    .chip:hover { color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);
+      transform:translateY(-1px); }
+    .chip[aria-pressed="true"]:hover { color:var(--bg); filter:brightness(1.25); }
+    .claim-link:hover { filter:brightness(1.14); transform:translateY(-1px);
+      box-shadow:0 10px 18px -6px rgba(91,42,134,.75); }
+    .src-link:hover,.fav-btn:hover,.claimed-btn:hover { color:var(--accent);
+      box-shadow:inset 0 0 0 1px var(--accent); transform:translateY(-1px); }
+    .fav-btn[aria-pressed="true"]:hover { color:#b45309; box-shadow:inset 0 0 0 1px #d97706; }
+    .claimed-btn[aria-pressed="true"]:hover { color:var(--ok-text);
+      box-shadow:inset 0 0 0 1px var(--ok-text); }
+  }
+
+  /* 按下时回落，给出已按到的手感（触屏同样生效） */
+  .pi-login-btn:active,.claim-btn:active,.buy-btn:active,.back-btn:active,.refresh-btn:active,
+  .section-btn:active,.chip:active,.claim-link:active,.src-link:active,
+  .fav-btn:active,.claimed-btn:active,.daily-title:active {
+    transform:translateY(0) scale(.98); filter:brightness(.96); }
+  .yangmao-entry:active,.ym-stat:active { transform:translateY(0) scale(.995); }
+
+  @media (prefers-reduced-motion:reduce){
+    .pi-login-btn,.claim-btn,.yangmao-entry,.buy-btn,.back-btn,.refresh-btn,.ym-stat,
+    .daily-title,.section-btn,.chip,.claim-link,.src-link,.fav-btn,.claimed-btn,
+    .search-input,.ye-go { transition:none; }
+    .pi-login-btn:hover,.claim-btn:hover,.yangmao-entry:hover,.buy-btn:hover,.back-btn:hover,
+    .refresh-btn:hover,.ym-stat:hover,.section-btn:hover,.chip:hover,.claim-link:hover,
+    .src-link:hover,.fav-btn:hover,.claimed-btn:hover,
+    .pi-login-btn:active,.claim-btn:active,.yangmao-entry:active,.buy-btn:active,
+    .back-btn:active,.refresh-btn:active,.ym-stat:active,.section-btn:active,.chip:active,
+    .claim-link:active,.src-link:active,.fav-btn:active,.claimed-btn:active,
+    .daily-title:active { transform:none; }
+  }
+
+/* ===== 挖矿系统（新增，其余UI不变） ===== */
+.mining-ticker{margin:0 auto 1rem;max-width:42rem;background:rgba(0,0,0,.28);border:1px solid rgba(255,193,7,.45);color:#ffe9a8;border-radius:999px;padding:.55rem 1rem;text-align:center;font-size:.9rem;overflow:hidden;white-space:nowrap}
+.mining-ticker b{color:#7CFC9A}
+.mining-card{position:relative;overflow:hidden;margin-top:1.15rem;text-align:center;border-radius:18px;padding:1.4rem 1.2rem;background:linear-gradient(160deg,#4a1d8f,#2a1450);color:#fff;box-shadow:0 12px 30px rgba(42,20,80,.35)}
+.mining-card::before{content:"";position:absolute;inset:-45%;background:radial-gradient(ellipse 55% 32% at 28% 38%,rgba(192,38,255,.55),transparent 70%),radial-gradient(ellipse 50% 30% at 74% 30%,rgba(124,58,237,.65),transparent 70%),radial-gradient(ellipse 45% 28% at 55% 72%,rgba(34,211,238,.28),transparent 70%),radial-gradient(ellipse 40% 26% at 20% 78%,rgba(236,72,153,.32),transparent 70%);filter:blur(26px);animation:auroraMove 7s ease-in-out infinite alternate;pointer-events:none}
+.mining-card::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 32%,rgba(216,180,254,.34) 46%,rgba(168,85,247,.5) 52%,transparent 66%);filter:blur(18px);animation:auroraSweep 5.5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes auroraMove{from{transform:translate(-4%,-2%) rotate(-3deg) scale(1)}to{transform:translate(4%,3%) rotate(3deg) scale(1.14)}}
+@keyframes auroraSweep{from{transform:translateX(-16%) skewX(-8deg);opacity:.55}to{transform:translateX(16%) skewX(8deg);opacity:1}}
+.mining-card>*{position:relative;z-index:1}
+.mining-card h2{margin:0;font-size:1.45rem;font-weight:800}
+.mining-card .sub{margin:.5rem 0 0;opacity:.9;font-size:.92rem}
+.bolt-wrap{position:relative;width:150px;height:150px;margin:1.1rem auto .4rem}
+.bolt-wrap::before{content:"";position:absolute;inset:-42px;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(192,38,255,.65),transparent 32%,rgba(124,58,237,.7),transparent 58%,rgba(236,72,153,.45),transparent 82%);filter:blur(17px);animation:auroraSpin 6s linear infinite;pointer-events:none}
+@keyframes auroraSpin{to{transform:rotate(360deg)}}
+.bolt{position:relative;width:154px;height:154px;border-radius:50%;border:3px solid rgba(253,224,71,.85);cursor:pointer;color:#fff;background:radial-gradient(circle at 32% 24%,#bbf7d0 0,#4ade80 26%,#22c55e 52%,#15803d 78%,#14532d 100%);box-shadow:inset 0 10px 22px rgba(255,255,255,.45),inset 0 -16px 28px rgba(20,83,45,.65),0 0 0 9px rgba(34,197,94,.16),0 18px 40px rgba(34,197,94,.5);transition:.15s}
+.bolt::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:radial-gradient(ellipse 62% 34% at 36% 16%,rgba(255,255,255,.5),transparent 70%);pointer-events:none}
+.bolt:hover{transform:scale(1.04)} .bolt:active{transform:scale(.96)}
+.bolt svg{position:relative;z-index:1;width:88px;height:88px;filter:drop-shadow(0 4px 6px rgba(120,53,15,.55)) drop-shadow(0 0 14px rgba(250,204,21,.85))}
+.bolt.mining svg{animation:boltGlow 1.2s ease-in-out infinite alternate}
+@keyframes boltGlow{from{filter:drop-shadow(0 4px 6px rgba(120,53,15,.55)) drop-shadow(0 0 10px rgba(250,204,21,.7))}to{filter:drop-shadow(0 4px 8px rgba(120,53,15,.6)) drop-shadow(0 0 24px rgba(253,224,71,1))}}
+.bolt.locked{background:radial-gradient(circle at 32% 24%,#bbf7d0 0,#4ade80 26%,#22c55e 52%,#15803d 78%,#14532d 100%)}
+.bolt{background-size:180% 180%;animation:greenShift 5s ease-in-out infinite alternate}
+@keyframes greenShift{from{background-position:18% 12%}to{background-position:82% 88%}}
+.bolt svg{animation:boltFloat 2.2s ease-in-out infinite}
+@keyframes boltFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
+.bolt.mining{animation:boltPulse 1.4s ease-in-out infinite,greenShift 2.2s ease-in-out infinite alternate;border-color:#fff7ae;transform:scale(1.03)}
+.bolt.mining svg{animation:boltFloat .9s ease-in-out infinite,boltGlow .8s ease-in-out infinite alternate}
+@keyframes boltPulse{0%,100%{box-shadow:0 0 0 8px rgba(34,197,94,.25),0 14px 34px rgba(34,197,94,.45)}50%{box-shadow:0 0 0 22px rgba(34,197,94,.08),0 14px 44px rgba(34,197,94,.75)}}
+.spark{position:absolute;left:50%;top:50%;font-size:20px;pointer-events:none;animation:sparkFly .9s ease-out forwards}
+@keyframes sparkFly{to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+.float-pkc{position:absolute;left:50%;top:6px;transform:translateX(-50%);color:#7CFC9A;font-weight:800;pointer-events:none;animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{to{transform:translate(-50%,-46px);opacity:0}}
+.mining-hint{color:#7CFC9A;font-weight:700;margin:.4rem 0 1rem}
+.mining-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.mining-stats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:.8rem .4rem}
+.mining-stats span{display:block;font-size:.82rem;opacity:.85}
+.mining-stats b{display:block;margin-top:.3rem;font-size:1.02rem}
+.wallet-link{margin-top:1rem;background:none;border:1px solid #f5b841;color:#f5b841;border-radius:999px;padding:.55rem 1.3rem;cursor:pointer;font-weight:700}
+.wallet-link:hover{background:#f5b841;color:#2a1450}
+.login-bar.flash{outline:3px solid #22c55e;outline-offset:3px}
+#page-mine{min-height:100vh;background:linear-gradient(180deg,#3b1470,#6d28a8 320px,#f3eafd 321px);padding:1.2rem 1rem 6rem}
+.mine-wrap{max-width:42rem;margin:0 auto}
+.mine-card{background:#fff;border-radius:18px;padding:1.3rem;margin-top:1rem;box-shadow:0 8px 24px rgba(59,20,112,.14);color:#2a1450}
+.mine-card h2{margin:0 0 .8rem}
+.bal-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.bal{background:linear-gradient(150deg,#4a1d8f,#2a1450);color:#fff;border-radius:16px;padding:1.1rem}
+.bal span{opacity:.85;font-size:.88rem}.bal b{display:block;font-size:1.7rem;margin-top:.3rem}
+.mine-row{display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
+.mine-row input{flex:1;min-width:140px;padding:.75rem 1rem;border:1px solid #d8c9f5;border-radius:999px;font-size:1rem}
+.mine-btn{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0;border-radius:999px;padding:.75rem 1.5rem;font-weight:700;cursor:pointer}
+.mine-btn:hover{background:#f5b841;color:#2a1450}
+.mine-btn:disabled{background:#c9c9d4;cursor:not-allowed;color:#fff}
+.mine-note{color:#6b5a8a;font-size:.9rem;line-height:1.6}
+.record{border-top:1px solid #eee5ff;padding:.65rem 0;display:flex;justify-content:space-between;gap:1rem}
+.profile{display:flex;align-items:center;gap:1rem}
+.profile img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+</style>
+</head>
+<body>
+
+<!-- ============ 一级页：派酷小店（与正式小店一致，只增加羊毛情报局按钮） ============ -->
+<div id="page-shop">
+  <main class="shop-wrap">
+    <div class="mining-ticker">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span></div>
+    <header class="shop-hero">
+      <img src="1798258871923.png" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
+      <h1 class="shop-name">派酷☕咖啡</h1>
+      <p class="shop-tag">Pi AI设计小店 · 用 Pi 买设计</p>
+      <span class="shop-pill">模板 / 文案 / 封面 / 3D 提示词</span><nav class="top-nav"><button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">首页</button><span>｜</span><button type="button" onclick="openYangmao()">羊毛情报</button><span>｜</span><button type="button" onclick="location.href='products.html'">商品</button><span>｜</span><button type="button" onclick="document.getElementById('claim-btn').scrollIntoView({behavior:'smooth',block:'center'})">领取测试币</button><span>｜</span><button type="button" onclick="showToast('🧾 我的订单：付款后保留订单号，联系店主交付')">我的订单</button></nav>
+    </header>
+
+    <section class="login-bar">
+      <p>在 Pi Browser 内打开，点 Pi 登录即可支付</p>
+      <button type="button" class="pi-login-btn" id="pi-login">Pi 登录</button>
+    </section>
+
+
+    <section class="mining-card" id="mining-card">
+      <h2>⚡ 挖矿赚 PKC 积分</h2>
+      <p class="sub">每 24 小时一轮，挖到的 PKC 直接进入钱包余额</p>
+      <div class="bolt-wrap" id="bolt-wrap"><button type="button" class="bolt locked" id="bolt" aria-label="点击闪电挖矿"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset=".55" stop-color="#ffc107"/><stop offset="1" stop-color="#ff8f00"/></linearGradient></defs><path d="M7 2v11h3v9l7-12h-4l4-8z" fill="url(#boltGold)"/></svg></button></div>
+      <p class="mining-hint" id="mining-hint">🔒 请先 Pi 登录，再点击绿色闪电开始挖矿</p>
+      <div class="mining-stats">
+        <div><span>本轮已挖</span><b id="mined">0.0000 PKC</b></div>
+        <div><span>挖矿速度</span><b>0.5 PKC/小时</b></div>
+        <div><span>本轮剩余</span><b id="remain">24:00:00</b></div>
+      </div>
+      <button type="button" class="wallet-link" onclick="openMine()">查看钱包余额 →</button>
+    </section>
+
+    <section class="claim-card">
+      <h2>🎁 免费领取 0.1 测试币</h2>
+      <p>每个钱包领一次，凑满5个钱包开通主网收款</p>
+      <button type="button" class="claim-btn" id="claim-btn">立即领取</button>
+    </section>
+
+    <button type="button" class="yangmao-entry" id="open-yangmao" aria-label="进入羊毛情报局">
+      <span class="ye-top">
+        <span class="ye-title font-display">🐑 羊毛情报局</span>
+        <span class="ye-go">进入 ›</span>
+      </span>
+      <span class="ye-sub" id="ye-sub">今日羊毛情报 · 免费福利一网打尽</span>
+      <span class="ye-stats">
+        <span class="ye-stat"><b class="font-num" id="ye-today">–</b><span>今日新增</span></span>
+        <span class="ye-stat"><b class="font-num" id="ye-s">–</b><span>S级重磅</span></span>
+        <span class="ye-stat"><b class="font-num" id="ye-exp">–</b><span>72h内过期</span></span>
+      </span>
+    </button>
+
+    <section class="products" id="products"></section><p style="margin:1.6rem auto 0;max-width:42rem;text-align:center;font-size:.88rem;line-height:1.7;color:var(--shop-dim);">💡支付走Pi官方弹窗，安全放心；付款后保留订单号，联系店主交付。当前为Testnet测试币，主网开通后收真Pi。</p>
+  </main>
+</div>
+
+<!-- ============ 二级页：羊毛情报局（紫金版，与首页一致） ============ -->
+<div id="page-yangmao" hidden>
+  <header class="ym-header">
+    <div class="ym-head-wrap">
+      <button type="button" class="back-btn" id="back-shop">← 返回小店</button>
+      <div class="ym-head-row">
+        <div>
+          <p class="ym-date font-num" id="ym-date"></p>
+          <h1 class="ym-h1 font-display">今日羊毛情报</h1>
+          <p class="ym-total" id="ym-total"></p>
+        </div>
+        <button type="button" class="refresh-btn" id="refresh-btn" aria-label="刷新情报">刷新</button>
+      </div>
+      <div class="ym-stats" id="ym-stats"></div>
+      <section class="daily" aria-label="福利日报">
+        <h2 class="font-display">福利日报</h2>
+        <div class="daily-grid" id="daily-grid"></div>
+      </section>
+    </div>
+  </header>
+
+  <main class="ym-main">
+    <div class="ym-sticky">
+      <label class="sr-only" for="deal-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">搜索福利</label>
+      <input id="deal-search" class="search-input" type="search" placeholder="搜索福利名称、内容、分类…" />
+      <nav class="sections" id="sections" aria-label="福利专区"></nav>
+      <div class="filters" id="filters" role="group" aria-label="分类与等级筛选"></div>
+    </div>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <div id="deal-area"></div>
+    <p class="ym-foot">领取前请在官方页面再次确认条件与截止时间；涉及绑卡、自动续费的条目已在卡片上逐项标注。</p>
+  </main>
+</div>
+
+
+<div id="page-mine" hidden>
+  <div class="mine-wrap">
+    <button type="button" class="back-btn" onclick="backShop()">← 返回首页</button>
+    <section class="mine-card profile">
+      <img src="1798258871923.png" alt="头像">
+      <div><h2 id="profile-name" style="margin:0">未登录</h2><p class="mine-note" id="profile-sub" style="margin:.3rem 0 0">点首页「Pi 登录」后显示个人资料</p></div>
+    </section>
+    <section class="mine-card">
+      <h2>👛 我的钱包</h2>
+      <div class="bal-grid">
+        <div class="bal"><span>PKC 积分余额</span><b id="bal-pkc">0.0000</b></div>
+        <div class="bal"><span>PKU 余额</span><b id="bal-pku">0.00</b></div>
+      </div>
+      <p class="mine-note">挖矿 PKC 实时进入钱包，余额保存在服务端。当前为 Testnet 测试环境。</p>
+    </section>
+    <section class="mine-card">
+      <h2>充值 Pi → PKU</h2>
+      <p class="mine-note">兑换比例 <b>1 Pi = 10 PKU</b>，充值 Pi 自动兑换为 PKU 到账。</p>
+      <div class="mine-row"><input id="recharge-amt" type="number" min="0" step="0.1" placeholder="输入充值 Pi 数量"><button class="mine-btn" onclick="recharge()">充值</button></div>
+      <p class="mine-note" id="recharge-preview"></p>
+    </section>
+    <section class="mine-card">
+      <h2>提币</h2>
+      <p class="mine-note">提币手续费 <b>5%</b>，到账 = 提币数量 × 95%。</p>
+      <div class="mine-row"><input id="withdraw-amt" type="number" min="0" step="0.1" placeholder="输入提币 PKU 数量"><button class="mine-btn" onclick="withdraw()">提币</button></div>
+      <p class="mine-note" id="withdraw-preview"></p>
+    </section>
+    <section class="mine-card">
+      <h2>兑换</h2>
+      <p class="mine-note">PKC ⇄ PKU 兑换功能暂时不开放。</p>
+      <button class="mine-btn" disabled>兑换暂未开放</button>
+    </section>
+    <section class="mine-card"><h2>钱包记录</h2><div id="records"><p class="mine-note">暂无记录</p></div></section>
+  </div>
+</div>
+
+<nav class="bottom-nav"><button type="button" onclick="backShop();window.scrollTo({top:0,behavior:'smooth'})"><i>🏠</i>首页</button><button type="button" onclick="backShop();setTimeout(function(){document.getElementById('products').scrollIntoView({behavior:'smooth'})},60)"><i>▦</i>应用</button><button type="button" onclick="backShop();setTimeout(function(){document.getElementById('claim-btn').scrollIntoView({behavior:'smooth',block:'center'})},60)"><i>⇄</i>服务</button><button type="button" onclick="openMine()"><i>👤</i>我的</button></nav><div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+var DEALS = [{"id": 1, "name": "七牛 Conatus 每日1亿Token", "category": "Token", "tier": "A", "benefit": "实名认证每日1亿Token，每日00:00重置不结转；单笔充值>100元每日10亿。用尽直接报错，不扣余额、不自动转付费。", "original_price": "免费", "claim_condition": "需登录+实名认证；同一账号所有API Key共享额度", "deadline": 1798732740000, "deadline_label": "2026-12-31 23:59", "official_url": "https://www.qiniu.com/ai/free-models/conatus-2026", "source_url": "https://blog.8ooc.cn/posts/free-offers-current/", "discovered_at": 1798114800000, "verification": "verified", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "七", "logo_color": "#00AAE7"}, {"id": 2, "name": "腾讯云 OpenClaw 免费服务器（今晚截止）", "category": "服务器", "tier": "S", "benefit": "2核4G3M轻量服务器免费30天+1000 AI积分；完成Agent数据迁移并回活动页领奖励再续3个月，最长4个月。每日限量100个。", "original_price": "免费30天", "claim_condition": "腾讯云国内站实名账号；协作者/子用户不可参加；免费期满关自动续费；官方入口见来源页", "deadline": 1798127940000, "deadline_label": "2026-12-24 23:59 北京时间", "official_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "source_url": "https://loria.are.ink/post/deals-07/", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "腾", "logo_color": "#0052D9"}, {"id": 3, "name": "Claude 假期用量翻倍+一次限额重置", "category": "AI会员", "tier": "S", "benefit": "付费档用量按50%计入限额（等效2x）至2027-01-04 08:00北京时间；一次手动reset须2026-12-25 15:59北京时间前在Settings>Usage使用。", "original_price": "付费档权益", "claim_condition": "仅付费档；reset需账号2026-12-21 10:00 PT前创建；Free/API不参与", "deadline": 1798185540000, "deadline_label": "reset至12-25 15:59；2x至1-04", "official_url": "https://loria.are.ink/post/deals-07/", "source_url": "https://www.zaikei.co.jp/article/20261222/883627.html", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Cl", "logo_color": "#D97757"}, {"id": 4, "name": "Devin Cloud $200额度（ChatGPT联动）", "category": "AI会员", "tier": "A", "benefit": "ChatGPT联动领Devin Cloud $200额度，兑换后30天有效；模型消耗自己ChatGPT套餐额度，并非Max套餐免费。", "original_price": "$200额度", "claim_condition": "无需Devin订阅/绑卡；需GitHub与ChatGPT联动；领取前在Devin页面确认", "deadline": 1798991940000, "deadline_label": "兑换至2027-01-03", "official_url": "https://ishizakahiroshi.com/articles/2026/2026-12-24_devin-chatgpt-free-offer/", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "De", "logo_color": "#111827"}, {"id": 5, "name": "WorkBuddy国际版 Kimi K3.2 Flash限免", "category": "AI会员", "tier": "A", "benefit": "国际版零积分使用Kimi-K3.2-Flash至12-26；另Hy4.1 flash限免至2027-01-31。国内版不参加Kimi免费窗口。", "original_price": "限时免费", "claim_condition": "仅workbuddy.ai国际版账号/客户端；以客户端显示为准", "deadline": 1798300740000, "deadline_label": "2026-12-26（时刻未公布）", "official_url": "https://blog.8ooc.cn/posts/free-offers-current/", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 1, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Wo", "logo_color": "#6C5CE7"}, {"id": 6, "name": "微信小程序成长计划二期 10亿Token", "category": "Token", "tier": "B", "benefit": "二期10亿Token+10万张AI生图，6个月有效；仅小程序基础库/云函数/控制台来源消耗，非通用API Key。", "original_price": "免费资源包", "claim_condition": "需小程序/小游戏账号，一账号一次", "deadline": 1798732740000, "deadline_label": "报名至2026-12-31", "official_url": "https://docs.cloudbase.net/en/ai/ai-inspire-plan", "source_url": "https://blog.8ooc.cn/posts/free-offers-current/", "discovered_at": 1798114800000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "微", "logo_color": "#07C160"}, {"id": 7, "name": "腾讯云TokenHub新人体验包", "category": "Token", "tier": "B", "benefit": "所有语言/多模态理解模型各100万Token，领取后1年有效；每主账号每模型限领一次。", "original_price": "免费体验包", "claim_condition": "腾讯云实名主账号", "deadline": 1798732740000, "deadline_label": "领取至2026-12-31", "official_url": "https://cloud.tencent.com/document/product/1823/130053", "source_url": "", "discovered_at": 1798114800000, "verification": "verified", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "腾", "logo_color": "#0052D9"}, {"id": 8, "name": "SCNet超算互联网新客1000万Token", "category": "Token", "tier": "B", "benefit": "新注册用户领1000万Token，30天有效；赠送额度用完后自动扣现金余额，用完前停用。", "original_price": "免费", "claim_condition": "仅活动期新注册用户，每账号1次", "deadline": 1798732740000, "deadline_label": "2026-12-31 23:59", "official_url": "https://www.scnet.cn/home/subject/maas/index.html", "source_url": "", "discovered_at": 1798114800000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "SC", "logo_color": "#0B5FFF"}, {"id": 9, "name": "OpenRouter Inworld免费语音模型", "category": "免费API", "tier": "B", "benefit": "Realtime STT-1.5 (free)、TTS-2 Flash (free)、TTS-2 (free) $0；须选带(free)模型ID。官方未公布截止日。", "original_price": "$0", "claim_condition": "需OpenRouter账号/API Key", "deadline": null, "deadline_label": "官方未公布", "official_url": "https://openrouter.ai/inworld", "source_url": "", "discovered_at": 1798114800000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "OR", "logo_color": "#111827"}, {"id": 10, "name": "Vercel假期包 $10首月（含免费域名一年）", "category": "域名", "tier": "B", "benefit": "首月$10含Pro+Token Pass：至多$100 Token、$20基础设施额度、1个合格域名首年免费。非免费，次月自动续费$25/月。", "original_price": "首月$10", "claim_condition": "仅新团队；需付费绑卡，未经确认不得代付；记得取消自动续费", "deadline": 1799049540000, "deadline_label": "2027-01-03 23:59 PST", "official_url": "https://vercel.com/changelog/holiday-bundle-10-for-pro-and-token-pass", "source_url": "", "discovered_at": 1798114800000, "verification": "verified", "need_card": 1, "need_realname": 0, "auto_renew": 1, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Ve", "logo_color": "#000000"}, {"id": 11, "name": "Epic限免 Fortune Seller+明日神秘游戏", "category": "游戏", "tier": "B", "benefit": "Fortune Seller免费入库至北京时间12-25 00:00；随后Mystery Game 9于12-25 00:00至12-26 00:00免费。", "original_price": "$6.99", "claim_condition": "Epic账号需双重验证；0元结算确认后再提交", "deadline": 1798128000000, "deadline_label": "12-25 00:00北京时间", "official_url": "https://www.techtimes.com/articles/332980/20261224/epic-games-store-free-game-fortune-seller-claim-closes-christmas-eve-morning.htm", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Ep", "logo_color": "#2F2D2E"}, {"id": 12, "name": "Steam两款独立游戏转付费前免费", "category": "游戏", "tier": "C", "benefit": "Farmer Pug Dash与Escape Initiative在12-24转付费前加入Steam库可永久保留；具体切换时刻未公布，入库前确认价格为0。", "original_price": "$2.99/款", "claim_condition": "Steam账号；显示付费价则不要购买", "deadline": 1798127940000, "deadline_label": "2026-12-24转付费", "official_url": "https://www.hypekine.com/news/two-free-steam-games-go-paid-today-and-players-can-keep-them-for-good", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "St", "logo_color": "#171A21"}, {"id": 13, "name": "Manus圣诞Guest Pass 1个月Pro", "category": "AI会员", "tier": "C", "benefit": "凭付费订阅者邀请领1个月Manus Pro（4000 credits），无绑卡/自动续费，12-30前兑换；无邀请无法领取。", "original_price": "1个月Pro", "claim_condition": "必须有付费用户邀请链接；勿购买来源不明邀请码", "deadline": 1798646340000, "deadline_label": "2026-12-30前兑换", "official_url": "https://raisanwall.com/post/manus-christmas-guest-pass-1-month-free-pro", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Ma", "logo_color": "#111827"}, {"id": 14, "name": "AOMEI圣诞21款软件免费", "category": "软件授权", "tier": "C", "benefit": "21款付费软件限时免费至2027-01-08，部分限量激活码先到先得；逐款看授权期限，个人非商用。官方入口见来源页内链接。", "original_price": "限时免费", "claim_condition": "邮箱领取；只从官方页下载", "deadline": 1799423940000, "deadline_label": "2027-01-08", "official_url": "https://www.wongcw.com/news/aomei-s-2026-christmas-carnival-giveaway-2538", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "AO", "logo_color": "#E60012"}, {"id": 15, "name": "WonderFox圣诞软件1年授权", "category": "软件授权", "tier": "C", "benefit": "第一波至12-27含RecoveryFox AI等3款1年授权；第二波12-28至1-04另2款。须2027-01-04前激活。", "original_price": "1年授权", "claim_condition": "Windows；需提交邮箱，未经确认不代提交个人信息；只用官方页", "deadline": 1798387140000, "deadline_label": "第一波至2026-12-27", "official_url": "https://nextgentip.com/guides/wonderfox-christmas-giveaway-2026-free-software", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Wo", "logo_color": "#FF7A00"}, {"id": 16, "name": "支付宝 AI福利社（智谱/蚂蚁/千问）", "category": "AI会员", "tier": "A", "benefit": "支付宝搜AI福利社：智谱7天体验卡、蚂蚁MaaS免费版、千问新人额度等，12-28关窗。千问额度耗尽默认转按量付费，开通后立刻开用完即停。", "original_price": "0元权益", "claim_condition": "智谱卡领取日起7天；遇绑卡步骤先停", "deadline": 1798473540000, "deadline_label": "2026-12-28关窗", "official_url": "https://linux.do/t/topic/3421121/1", "source_url": "", "discovered_at": 1798114800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "支", "logo_color": "#1677FF"}, {"id": 17, "name": "Nutrient文档API $500额度免绑卡", "category": "免费API", "tier": "A", "benefit": "Data Extraction API一次性$500额度，免绑卡，每组织1次，领取日起3个月有效，叠加免费档每月$5。临用再领。", "original_price": "$500额度", "claim_condition": "注册并验证邮箱后领取；仅云API，不含自托管SDK；领取不等于开通付费", "deadline": null, "deadline_label": "领取截止未公布；领后3个月", "official_url": "https://www.nutrient.io/api/data-extraction-api/credits-promo/", "source_url": "", "discovered_at": 1798114800000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Nu", "logo_color": "#5B2EE5"}, {"id": 18, "name": "腾讯云 OpenClaw 云服务器免费 30 天", "category": "服务器", "tier": "S", "benefit": "2核4G3M 轻量云服务器免费 30 天 + 1000 AI 积分；完成 Agent 数据迁移再续 3 个月，最长免费 4 个月。每日限量 100 个，先到先得。", "original_price": "约 ¥90/月", "claim_condition": "腾讯云国内站个人/企业实名主账号（协作者/子用户不可），活动页领取；免费期后按刊例价续费，记得关自动续费", "deadline": 1798127940000, "deadline_label": "北京时间 12月24日 23:59 截止", "official_url": "https://cloud.tencent.com/act/pro/datamigration", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 1, "auto_renew": 1, "region_limit": 1, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "腾", "logo_color": "#0052D9"}, {"id": 19, "name": "Claude 付费档免费额度重置 + 假期 2 倍用量", "category": "AI会员", "tier": "S", "benefit": "付费档 1 次免费额度重置（清 5 小时与周用量），须手动在 Settings > Usage 使用；假期用量按一半计数（2 倍用量）至 2027-01-04 08:00（北京时间）。", "original_price": "以官方为准", "claim_condition": "Pro/Max/Ultra/Team/按席 Enterprise，且账号在 2026-12-21 10:00 PT 前创建；免费版/API 不参加", "deadline": 1798185540000, "deadline_label": "重置须在北京时间 12月25日 15:59 前用掉", "official_url": "https://www.datastudios.org/post/claude-doubles-paid-plan-usage-until-january-3-reset-expires-december-24", "source_url": "https://www.datastudios.org/post/claude-doubles-paid-plan-usage-until-january-3-reset-expires-december-24", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "C", "logo_color": "#D97757"}, {"id": 20, "name": "中国电信 AI STORE 12·12 第二期 1 亿 Token", "category": "Token", "tier": "A", "benefit": "第二期 1 亿 Token，领取后 31 天有效；第三期 12月25日至31日。单源汇总，待官方确认，领取时以活动页为准。", "original_price": "以官方为准", "claim_condition": "仅上海电信手机号", "deadline": 1798127940000, "deadline_label": "北京时间 12月24日 23:59 截止", "official_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "discovered_at": 1798114680000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 1, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "电", "logo_color": "#004EA2"}, {"id": 21, "name": "支付宝 AI 福利社（智谱/千问 Token）", "category": "Token", "tier": "A", "benefit": "智谱 7 天体验卡 2000 积分、至多 6000 万 Token（限从未订阅编程套餐者，领取日起 7 天）；千问新人 100 万 Token，记得开启「用完即停」防自动按量付费。", "original_price": "以官方为准", "claim_condition": "支付宝 AI 福利社领取；智谱限从未订阅编程套餐者，千问限新人", "deadline": 1798473540000, "deadline_label": "12月28日关窗，以官方为准", "official_url": "https://www.allagent.wiki/blog/ai-freebies-20261223/", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261223/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 1, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "支", "logo_color": "#1677FF"}, {"id": 22, "name": "WorkBuddy 内混元 Hy4.1 flash 限时免费", "category": "AI会员", "tier": "A", "benefit": "腾讯混元 Hy4.1 flash 在 WorkBuddy 内限时免费使用，至 2027-01-31。", "original_price": "以官方为准", "claim_condition": "在 WorkBuddy 内使用", "deadline": 1801411140000, "deadline_label": "2027年1月31日截止，以官方为准", "official_url": "https://www.ithome.com/1/046/823.htm", "source_url": "https://www.ithome.com/1/046/823.htm", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "W", "logo_color": "#00B578"}, {"id": 23, "name": "七牛云 Conatus 每天 1 亿 Token", "category": "Token", "tier": "A", "benefit": "实名认证后每天 1 亿 Token 免费额度（单笔充值 >100 元到账可升至每天 10 亿）；每日 0 点重置不结转，用尽停用、不自动转付费。", "original_price": "以官方为准", "claim_condition": "七牛云账号完成实名认证后在活动页开通，模型 ID qiniu/conatus-free", "deadline": 1798732740000, "deadline_label": "北京时间 12月31日 23:59 截止", "official_url": "https://www.qiniu.com/ai/free-models/conatus-2026", "source_url": "https://juejin.cn/post/7714900797033234432", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "七", "logo_color": "#00AAE7"}, {"id": 24, "name": "智谱 ZCode 新用户 5 天体验（每天 800 万 Token）", "category": "Token", "tier": "A", "benefit": "新用户 5 天体验，每天 800 万 Token，仅电脑端。单源汇总，领取时以官方页面为准。", "original_price": "以官方为准", "claim_condition": "ZCode 新用户，电脑端领取使用", "deadline": null, "deadline_label": "以官方为准", "official_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "discovered_at": 1798114680000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "智", "logo_color": "#3859FF"}, {"id": 25, "name": "AOMEI 2026 圣诞嘉年华 21 款软件免费", "category": "软件授权", "tier": "B", "benefit": "21 款付费软件限时免费（备份、分区、清理、远程、AI 修图等），部分限量；下载后须在活动截止前完成激活，多为 1 年期授权。", "original_price": "合计标价约 US$1,212.98", "claim_condition": "官方活动页点 Get it Now 下载，无需注册/绑卡；激活期限以压缩包内说明为准", "deadline": 1799423940000, "deadline_label": "2027年1月8日截止，以官方为准", "official_url": "https://www.wongcw.com/news/aomei-s-2026-christmas-carnival-giveaway-2538", "source_url": "https://www.wongcw.com/news/aomei-s-2026-christmas-carnival-giveaway-2538", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "A", "logo_color": "#E60012"}, {"id": 26, "name": "WonderFox RecoveryFox AI 1 年授权", "category": "软件授权", "tier": "B", "benefit": "RecoveryFox AI 1 年授权免费，第一轮至 12月27日，须在 2027-01-04 前激活，Windows 平台。", "original_price": "US$89.95", "claim_condition": "需邮箱领取授权，2027-01-04 前激活", "deadline": 1798387140000, "deadline_label": "第一轮 12月27日截止，以官方为准", "official_url": "https://www.aipromonow.com/en/promos/wonderfox-recoveryfox-ai-christmas-1-year-free", "source_url": "https://www.aipromonow.com/en/promos/wonderfox-recoveryfox-ai-christmas-1-year-free", "discovered_at": 1798114680000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Wf", "logo_color": "#FF7A00"}, {"id": 27, "name": "OpenRouter 限免 Inworld 语音接口", "category": "免费API", "tier": "B", "benefit": "OpenRouter 上 Inworld 语音接口限时免费，至 12月31日。单源汇总，调用前以 OpenRouter 模型页为准。", "original_price": "以官方为准", "claim_condition": "OpenRouter 账号调用对应模型", "deadline": 1798732740000, "deadline_label": "12月31日截止，以官方为准", "official_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "discovered_at": 1798114680000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Or", "logo_color": "#6467F2"}, {"id": 28, "name": "WorkBuddy 国际版 Kimi-K3.2-Flash 限免", "category": "AI会员", "tier": "B", "benefit": "WorkBuddy 国际版内 Kimi-K3.2-Flash 限时免费，至 12月26日。单源汇总，以产品内显示为准。", "original_price": "以官方为准", "claim_condition": "WorkBuddy 国际版内使用", "deadline": 1798300740000, "deadline_label": "12月26日截止，以官方为准", "official_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261224/", "discovered_at": 1798114680000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "W", "logo_color": "#00B578"}, {"id": 29, "name": "Oracle Cloud Always Free 永久免费服务器", "category": "服务器", "tier": "S", "benefit": "永久免费：Arm Ampere A1 共 2 OCPU / 12GB 内存（可拆 2 台）、2 台 AMD 微型机（各 1GB）、200GB 存储、10TB/月出站流量；另有新账号 US$300 试用额度（30 天）。闲置实例可能被回收。", "original_price": "试用额度 US$300", "claim_condition": "注册 Oracle Cloud 账号；每人限一个免费账号，免费资源须建在注册时选定的 home region", "deadline": null, "deadline_label": "永久免费", "official_url": "https://www.oracle.com/ca-en/cloud/free/", "source_url": "https://trackvps.com/oracle-cloud-free-tier", "discovered_at": 1798114680000, "verification": "verified", "need_card": 1, "need_realname": 0, "auto_renew": 0, "region_limit": 1, "new_user_only": 1, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "O", "logo_color": "#C74634"}, {"id": 30, "name": "GitHub Student Developer Pack 学生包", "category": "软件授权", "tier": "S", "benefit": "在读期间免费：GitHub Pro、Copilot Student、Codespaces 180 核时/月，及 80+ 伙伴权益（Azure US$100 额度免绑卡、JetBrains IDE、免费域名 1 年、Heroku 每月 US$13×24 个月等）。", "original_price": "以官方为准", "claim_condition": "13 岁以上在读学生，用学校邮箱或在读证明通过 GitHub Education 验证", "deadline": null, "deadline_label": "在读期间有效，以官方为准", "official_url": "https://education.github.com/pack", "source_url": "https://www.theaitoolaudit.com/2026/03/github-copilot-for-students-and-teachers.html", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "G", "logo_color": "#24292F"}, {"id": 31, "name": "Google Gemini API 免费层", "category": "免费API", "tier": "A", "benefit": "Free 档多个 Flash 系列模型输入/输出 token 免费，含 Google AI Studio 访问；限速以 AI Studio 控制台为准。注意：免费档内容会被用于改进 Google 产品，敏感数据慎用。", "original_price": "以官方为准", "claim_condition": "Google 账号登录 AI Studio 创建 API Key，无需绑卡", "deadline": null, "deadline_label": "永久免费层，以官方为准", "official_url": "https://aistudio.google.com", "source_url": "https://www.su8.codes/zh/blog/free-llm-api", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 1, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "✦", "logo_color": "#4285F4"}, {"id": 32, "name": "Groq API 免费计划", "category": "免费API", "tier": "A", "benefit": "Free plan：gpt-oss-120b / 20b、qwen3.8-27b 各 10 次/分钟、100 次/天、20 万 token/天，另含 Whisper 语音转写额度；超限返回 429 不扣费。", "original_price": "以官方为准", "claim_condition": "注册 GroqCloud 账号创建 API Key，无需绑卡", "deadline": null, "deadline_label": "永久免费层，以官方为准", "official_url": "https://console.groq.com/docs/rate-limits", "source_url": "https://aiforgeguide.com/groq-api-free-tier/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Gq", "logo_color": "#F55036"}, {"id": 33, "name": "Cloudflare Workers + Workers AI 免费层", "category": "服务器", "tier": "A", "benefit": "Workers Free：10 万请求/天、静态资源不限量，含 KV / D1 免费额度；Workers AI 每天 10,000 Neurons 免费算力（00:00 UTC 重置），超量在免费计划直接报错不扣费。", "original_price": "Workers Paid US$5/月起", "claim_condition": "注册 Cloudflare 账号即可开通，无需绑卡", "deadline": null, "deadline_label": "永久免费层，以官方为准", "official_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/", "source_url": "https://socketjournal.com/cloudflare-workers-free-tier/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Cf", "logo_color": "#F6821F"}, {"id": 34, "name": "JetBrains Student Pack 学生全家桶", "category": "软件授权", "tier": "A", "benefit": "10 个 JetBrains IDE 全功能版（IntelliJ IDEA、PyCharm、WebStorm、GoLand 等）+ JetBrains Academy 课程，在读期间每年免费续期；仅限非商业学习用途。", "original_price": "All Products Pack US$299/年", "claim_condition": "一年以上全日制在读学生，用大学邮箱 / ISIC 卡 / GitHub 学生包验证，无需绑卡", "deadline": null, "deadline_label": "在读期间有效，以官方为准", "official_url": "https://www.jetbrains.com/academy/student-pack/?s=full", "source_url": "https://www.jetbrains.com/academy/student-pack/?s=full", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Jb", "logo_color": "#7C3AED"}, {"id": 35, "name": "OpenRouter 免费模型（:free）", "category": "Token", "tier": "B", "benefit": "一个 Key 调用多个 :free 免费模型：20 次/分钟、50 次/天；累计购买满 US$10 credits 后升至 1,000 次/天（免费调用不消耗 credits）。", "original_price": "以官方为准", "claim_condition": "注册 OpenRouter 账号创建 Key，50 次/天档无需绑卡", "deadline": null, "deadline_label": "永久免费层，以官方为准", "official_url": "https://openrouter.ai/docs/api/reference/limits", "source_url": "https://socketjournal.com/openrouter-free-tier/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Or", "logo_color": "#6467F2"}, {"id": 36, "name": "Epic 假日神秘游戏 #8《Fortune Seller》", "category": "游戏", "tier": "S", "benefit": "哥特风古董店经营 roguelike，限时免费领取，入库后永久保留（无需在窗口内下载）。", "original_price": "US$6.99", "claim_condition": "Epic 账号登录商店点「获取」确认 $0 订单；部分账号需开启双重验证", "deadline": 1798128000000, "deadline_label": "北京时间 12月25日 00:00 截止", "official_url": "https://store.epicgames.com/p/fortune-seller-218103", "source_url": "https://www.techtimes.com/articles/332980/20261224/epic-games-store-free-game-fortune-seller-claim-closes-christmas-eve-morning.htm", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "E", "logo_color": "#2F2D2E"}, {"id": 37, "name": "Epic 假日神秘游戏 #9（待揭晓）", "category": "游戏", "tier": "B", "benefit": "Epic 假日每日神秘游戏第 9 款：北京时间 12月25日 00:00 解锁、仅 24 小时领取窗口，游戏名解锁时揭晓。先收藏，到点去免费游戏页领取。", "original_price": "以官方为准", "claim_condition": "Epic 账号登录免费游戏页领取；部分账号需开启双重验证", "deadline": 1798214400000, "deadline_label": "北京时间 12月26日 00:00 截止", "official_url": "https://store.epicgames.com/free-games", "source_url": "https://www.gamermarkt.com/blog/epic-games-free-games/", "discovered_at": 1798114680000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "?", "logo_color": "#2F2D2E"}, {"id": 38, "name": "Supabase Free 免费后端", "category": "服务器", "tier": "B", "benefit": "2 个活跃项目：每项目 500MB Postgres 数据库、50,000 月活用户、1GB 文件存储、5GB 出站流量，含 Auth 与 Edge Functions。1 周不活跃项目会被暂停（可恢复）。", "original_price": "Pro US$25/月起", "claim_condition": "注册 Supabase 账号创建项目，无需绑卡", "deadline": null, "deadline_label": "永久免费层，以官方为准", "official_url": "https://supabase.com/pricing", "source_url": "https://socketjournal.com/supabase-free-tier/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "S", "logo_color": "#3ECF8E"}, {"id": 39, "name": "Vercel Hobby 免费托管", "category": "服务器", "tier": "B", "benefit": "每月 100GB 传输、100 万函数调用、100 万 CDN 请求、200 个项目；仅限个人/非商业用途，超额不能加购、需等下个周期或升级。", "original_price": "Pro US$20/月", "claim_condition": "注册 Vercel 账号部署项目，无需绑卡；商用须升级 Pro", "deadline": null, "deadline_label": "永久免费层，以官方为准", "official_url": "https://vercel.com/pricing", "source_url": "https://startupcredits.fyi/blog/is-vercel-free/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "▲", "logo_color": "#000000"}, {"id": 40, "name": "NVIDIA NIM 免费推理 API（原型）", "category": "免费API", "tier": "B", "benefit": "加入 NVIDIA 开发者计划后免费调用 build.nvidia.com 托管的 NIM 模型端点（OpenAI 兼容接口）；仅限开发/评估原型，禁止生产商用，官方未公布确切额度。", "original_price": "以官方为准", "claim_condition": "注册 NVIDIA 开发者账号生成 API Key，无需绑卡", "deadline": null, "deadline_label": "以官方为准", "official_url": "https://docs.api.nvidia.com/nim/docs/run-anywhere", "source_url": "https://aliteq.com/nvidia-build-free-hosted-models", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "N", "logo_color": "#76B900"}, {"id": 41, "name": "JS.ORG 免费子域名", "category": "域名", "tier": "C", "benefit": "免费 *.js.org 子域名（CNAME 指向 GitHub Pages 等主机），自 2015 年运营；仅限 JavaScript 生态相关站点，个人主页/作品集不予通过。", "original_price": "以官方为准", "claim_condition": "先建好有实质内容的 JS 相关站点，再向 js-org/js.org 仓库提 PR 申请，审核通过后约 24 小时生效", "deadline": null, "deadline_label": "以官方为准", "official_url": "https://github.com/js-org/js.org", "source_url": "https://volksdroid.app/infrastructure/domains/js-org/", "discovered_at": 1798114680000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "js", "logo_color": "#F7DF1E"}, {"id": 42, "name": "Epic假日神秘游戏#9《Sea of Stars: Sunset Edition》", "category": "游戏", "tier": "S", "benefit": "回合制RPG完整版（含DLC）限时免费领取，入库永久保留；今晚24:00截止，随后神秘游戏#10解锁。", "original_price": "US$34.99", "claim_condition": "Epic账号登录免费游戏页点获取确认$0订单；部分账号需双重验证", "deadline": 1798214400000, "deadline_label": "北京时间12月26日00:00截止", "official_url": "https://store.epicgames.com/free-games", "source_url": "https://www.notebookcheck.net/2026-Christmas-Eve-mystery-free-game-on-Epic-Games-Store-happens-to-be-an-acclaimed-RPG.1488030.0.html", "discovered_at": 1798156800000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "E", "logo_color": "#2F2D2E"}, {"id": 43, "name": "dl.new Free 每周1000万Token", "category": "Token", "tier": "A", "benefit": "每周1000万DeepSeek V4.1 Flash Token（95.5%缓存口径，约100-130次Agent请求），周一00:00 UTC重置；可作API Key调用，用完暂停不扣费。", "original_price": "免费档", "claim_condition": "GitHub账号登录，免绑卡；查账号年龄，每人一账号", "deadline": null, "deadline_label": "长期免费档，以官方为准", "official_url": "https://dl.new/free", "source_url": "https://dl.new/free", "discovered_at": 1798156800000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 1, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "dl", "logo_color": "#111827"}, {"id": 44, "name": "Deepgram $200免费额度免绑卡", "category": "免费API", "tier": "A", "benefit": "新账号$200语音API额度（约4.3万分钟Nova-3转写），不过期；无卡时额度用完返回402不扣费。适合视频字幕/配音。", "original_price": "$200额度", "claim_condition": "注册账号即可，免绑卡、无最低消费", "deadline": null, "deadline_label": "额度不过期，以官方为准", "official_url": "https://deepgram.com/pricing", "source_url": "https://deepgram.com/pricing", "discovered_at": 1798156800000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Dg", "logo_color": "#13EF93"}, {"id": 45, "name": "讯飞星辰 Spark-X2.6 实名领10亿Token", "category": "Token", "tier": "A", "benefit": "实名领10亿Spark-X2.6 Token，领取后约31天有效，仅限该模型；截止口径有冲突（12-31/先到先得），以控制台为准。", "original_price": "免费", "claim_condition": "需实名认证；领取弹窗默认勾选自动按量计费，务必取消勾选；官方入口见来源页", "deadline": 1798732740000, "deadline_label": "2026-12-31 23:59（口径冲突）", "official_url": "https://shop.coolhs.com/blog/china-cloud-api-free-tokens-mega-roundup", "source_url": "https://shop.coolhs.com/blog/china-cloud-api-free-tokens-mega-roundup", "discovered_at": 1798156800000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "讯", "logo_color": "#0B5FFF"}, {"id": 46, "name": "SiliconFlow硅基流动 实名领16元券", "category": "Token", "tier": "B", "benefit": "完成实名在活动中心领16元全平台通用券，领取后180天有效，API/生图/语音可抵；邀请好友双方再各得16元。", "original_price": "¥16券", "claim_condition": "国内站实名认证后手动领取；官方入口见来源页", "deadline": 1798732740000, "deadline_label": "2026-12-31截止", "official_url": "https://aiymao.com/guides/siliconflow-deal-2026-guide/", "source_url": "https://aiymao.com/guides/siliconflow-deal-2026-guide/", "discovered_at": 1798156800000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "硅", "logo_color": "#6C5CE7"}, {"id": 47, "name": "腾讯云轻量服务器0元1个月（WorkBuddy召唤专家）", "category": "服务器", "tier": "A", "benefit": "WorkBuddy个人版召唤「腾讯轻量云专家」、授权腾讯云并完成一次有效对话后，0元新购2核2G4M轻量服务器1个月（北京/上海/广州，每日限量900台0点刷新）；也可0元续费2核2G4M或4核4G3M各1个月。", "original_price": "0元1个月", "claim_condition": "需WorkBuddy个人版+腾讯云实名账号授权，企业版不可；0元结算确认后再提交，免费期后关自动续费", "deadline": 1798732740000, "deadline_label": "2026-12-31 23:59北京时间", "official_url": "https://cloud.tencent.com/act/pro/lighthouseagent", "source_url": "https://yangmaogo.cloud/leads/offer-7b0b311532c4e401", "discovered_at": 1798171200000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 1, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "腾", "logo_color": "#0052D9"}, {"id": 48, "name": "千问办公电商认证送98元标准版会员1个月", "category": "AI会员", "tier": "A", "benefit": "电商从业者（淘宝/拼多多/京东/抖音/小红书等店主运营美工客服）完成店铺认证，新用户/免费老用户送1个月个人标准版会员（98元/月）含2000积分；先电商认证再激活桌面端可再补500积分，顺序别反。", "original_price": "¥98/月", "claim_condition": "需提交店铺后台截图认证，同一手机号限领一次；非电商从业者勿用虚假截图，有追回风险", "deadline": 1798732740000, "deadline_label": "2026-12-31截止", "official_url": "https://help.aliyun.com/zh/qwenwork/cn-activity-ecommerce-certification-benefit", "source_url": "https://vpslu.com/yangmao/qwenwork-ecommerce-certification-standard-month.html", "discovered_at": 1798171200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "千", "logo_color": "#6C5CE7"}, {"id": 49, "name": "Render假期$15云额度（码GITPUSH2027）", "category": "服务器", "tier": "B", "benefit": "新建或免费档workspace在Billing>Credit Balance输入GITPUSH2027得$15额度，抵计算/带宽/数据库/Agent沙箱账单，兑换后2个月有效，每人1次、总量有限。", "original_price": "$15额度", "claim_condition": "需先添加支付方式（绑卡，未经确认不得代绑）；超$15或额度过期后服务自动扣卡，记得停服务", "deadline": 1798963140000, "deadline_label": "2027-01-03 15:59北京时间前兑换", "official_url": "https://render.com/blog/git-push-into-2027", "source_url": "https://render.com/blog/git-push-into-2027", "discovered_at": 1798171200000, "verification": "verified", "need_card": 1, "need_realname": 0, "auto_renew": 1, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Re", "logo_color": "#46E3B7"}, {"id": 50, "name": "AWS Quick新用户免费30天Plus", "category": "AI会员", "tier": "A", "benefit": "邮箱/Google/GitHub等注册即得永久Free档+30天Plus试用（Plus$20-25/月），免AWS账号免绑卡；网传内置Claude Opus 5.5官方未确认，勿当免费Claude API，用量按agent hours计、额度未公布。", "original_price": "Plus $20-25/月", "claim_condition": "新账号自动开通30天Plus，到期降Free或付费；临用再注册别浪费试用期", "deadline": null, "deadline_label": "长期新用户福利，以官方为准", "official_url": "https://aws.amazon.com/quick/pricing/", "source_url": "https://news.sulat.com/2026/11/22/aws-quick-free-plan/", "discovered_at": 1798171200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "AWS", "logo_color": "#FF9900"}, {"id": 51, "name": "CodeRouter五款Qwen编程模型每日100次免费", "category": "免费API", "tier": "B", "benefit": "5款TokenWatt Qwen模型（如tokenwatt-qwen3.8-27b）指定模型名调用$0，262K上下文，每账号每天100次、并发1，至2027-01-06 00:00 UTC。", "original_price": "限时免费", "claim_condition": "注册领Key，须显式指定免费模型名，智能路由不自动选；Direct模式有预付余额时超100次自动按原价扣费", "deadline": 1799193600000, "deadline_label": "2027-01-06 08:00北京时间", "official_url": "https://www.coderouter.io/docs/integrations", "source_url": "https://www.coderouter.io/docs/integrations", "discovered_at": 1798171200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 1, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "CR", "logo_color": "#111827"}, {"id": 52, "name": "Epic移动端《Calico》免费领取", "category": "游戏", "tier": "B", "benefit": "猫咖模拟经营Calico在Epic移动商店限时免费，入库永久保留；Android全球可领，iOS仅欧盟/日本/巴西等地区。", "original_price": "约$11.99", "claim_condition": "Epic账号在移动商店/手机浏览器领取，确认$0订单；部分账号需双重验证", "deadline": 1798732800000, "deadline_label": "北京时间2027-01-01 00:00截止", "official_url": "https://store.epicgames.com/p/calico-android-83faf9", "source_url": "https://theoptimist.news/epic-games-mystery-game/", "discovered_at": 1798171200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 1, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "E", "logo_color": "#2F2D2E"}, {"id": 53, "name": "OpenCode内DeepSeek V4.1 Flash限时免费", "category": "AI会员", "tier": "B", "benefit": "OpenCode客户端选opencode/deepseek-v4.1-flash-free限时$0使用（1214版，约200K上下文），零数据保留；仅限OpenCode内调用、不是通用API Key，每日限额未公布，截止未公布随时收口。", "original_price": "限时免费", "claim_condition": "安装OpenCode后/models选带-free的模型名，不带后缀的同名模型按付费计费", "deadline": null, "deadline_label": "官方未公布截止", "official_url": "https://opencode.ai", "source_url": "https://snabcode.com/en/blog/free-ai-coding-agent-deepseek-v4-1-flash-opencode", "discovered_at": 1798171200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "OC", "logo_color": "#111827"}, {"id": 54, "name": "Sybil 全开放模型限时免费（网页+API）", "category": "免费API", "tier": "A", "benefit": "DeepSeek V4.1 Flash、GLM 5.3 Flash、MiniMax M3.1、Qwen3.8等100+开放模型网页聊天与OpenAI兼容API限时免费（官方称Unbilled preview），免绑卡；2027-01-01 09:00 PT结束，之后无免费档。动态限速，勿传敏感代码。", "original_price": "限时免费", "claim_condition": "邮箱/Google注册建API Key；截止时间为多源一致、官方页未明示", "deadline": 1798822800000, "deadline_label": "2027-01-02 01:00 北京时间", "official_url": "https://sybil.com", "source_url": "https://www.aipromonow.com/en/promos/sybil-all-models-free-chat-api", "discovered_at": 1798200000000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Sy", "logo_color": "#111827"}, {"id": 55, "name": "阿里云百炼新用户超7000万Token", "category": "Token", "tier": "A", "benefit": "新用户开通百炼即发免费额度：华北2（北京）各模型100万Token，合计超7000万，90天有效，仅限实时推理，各模型额度独立。额度耗尽转按量计费，先开用完即停/预算提醒。", "original_price": "免费", "claim_condition": "仅百炼新用户、华北2地域；实名口径两篇官方社区文不一致，以控制台为准", "deadline": null, "deadline_label": "开通后90天（无固定截止日）", "official_url": "https://www.aliyun.com/product/tongyi", "source_url": "https://developer.aliyun.com/article/1805379", "discovered_at": 1798200000000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "百", "logo_color": "#FF6A00"}, {"id": 56, "name": "AssemblyAI 新账号$50语音API额度免绑卡", "category": "免费API", "tier": "A", "benefit": "新账号送$50免费额度，免绑卡、不过期，覆盖录音/实时转写、语音理解与流式TTS（约185-333小时转写）；LLM Gateway不在免费内。官方计费文档2026-12-25核实。", "original_price": "$50额度", "claim_condition": "注册拿API Key自动到账；流式会话开着就计费，用完关会话", "deadline": null, "deadline_label": "官方未公布截止日，额度不过期", "official_url": "https://www.assemblyai.com/pricing", "source_url": "https://www.assemblyai.com/docs/billing-and-pricing", "discovered_at": 1798200000000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "As", "logo_color": "#1B1B4B"}, {"id": 57, "name": "蚂蚁数科DTMaaS新客免费Credits（最高5000）", "category": "Token", "tier": "B", "benefit": "新客免费版1000 Credits+支付宝冬促包2000（开通后1个月有效）+邀请2000（30天有效，活动至12-31），通用GLM/Kimi/MiniMax等；须建Token Plan for Agent类型Key才扣赠送积分。", "original_price": "免费Credits", "claim_condition": "支付宝扫码/实名生态；邀请码须注册后24小时内补录；勿用来源不明邀请链接", "deadline": 1798732740000, "deadline_label": "邀请活动至2026-12-31", "official_url": "https://maas.antdigital.com/console/token-plan-agent", "source_url": "https://saibodan.com/episodes/deals-2026-12-19", "discovered_at": 1798200000000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "蚂", "logo_color": "#1677FF"}, {"id": 58, "name": "Steam《战舰世界》Ishizuchi新手包限免", "category": "游戏", "tier": "B", "benefit": "原价$24.20的Ishizuchi高级战列舰新手包100%免费入库永久保留，含6技能点舰长、港口位与经济加成；本体免费。Steam官方页2026-12-25核实显示$0.00。", "original_price": "$24.20", "claim_condition": "需先把免费本体加入库；每账号限领一次，确认价格$0再入库", "deadline": 1798221600000, "deadline_label": "2026-12-26 02:00 北京时间", "official_url": "https://store.steampowered.com/app/844890/World_of_Warships_Starter_Pack_Ishizuchi/", "source_url": "https://freebees.top/games/world-of-warships-starter-pack-ishizuchi-steam", "discovered_at": 1798200000000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "archived", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "St", "logo_color": "#171A21"}, {"id": 59, "name": "千问办公桌面端首启送30天基础版会员", "category": "AI会员", "tier": "B", "benefit": "未激活过千问办公桌面端的账号下载客户端完成新手任务，送个人基础版会员30天；新注册另送300积分（3个月有效）+每月100积分。与电商认证98元标准版活动可分开看。", "original_price": "30天会员", "claim_condition": "限未激活桌面端且不在付费会员期内的账号；以客户端显示为准", "deadline": null, "deadline_label": "官方未公布截止日", "official_url": "https://www.aliyun.com/product/qwenwork", "source_url": "https://linux.do/t/topic/3429471", "discovered_at": 1798200000000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "千", "logo_color": "#6C3CE9"}, {"id": 60, "name": "阿里云ECS免费试用 个人300元额度", "category": "服务器", "tier": "B", "benefit": "个人实名新用户300元ECS试用额度（企业660元），3个月有效、每小时抵扣上限约0.833元，连续开机约15天而非免费3个月；另每月公网流量额度。学生通道另有300元券。", "original_price": "300元额度", "claim_condition": "须实名且从未付费/试用过ECS；额度耗尽转按量付费，用完及时释放实例", "deadline": null, "deadline_label": "领取后3个月（无固定截止日）", "official_url": "https://free.aliyun.com", "source_url": "https://developer.aliyun.com/article/1804555", "discovered_at": 1798200000000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "阿", "logo_color": "#FF6A00"}, {"id": 61, "name": "Grok/X Premium 14天免费试用（邀请制）", "category": "AI会员", "tier": "C", "benefit": "经美国付费订阅者邀请链接，新用户14天Premium免费（原价$30/月）；须美国地区+美国发行的银行卡，自动续费。国内用户基本用不了，仅作情报记录，未经确认不得绑卡。", "original_price": "$30/月", "claim_condition": "必须有美国订阅者邀请链接；试用结束自动扣$30/月", "deadline": null, "deadline_label": "官方未公布截止日", "official_url": "https://docs.grok.com/x-subscription/referral-program", "source_url": "https://linux.do/t/topic/3429471", "discovered_at": 1798200000000, "verification": "pending", "need_card": 1, "need_realname": 0, "auto_renew": 1, "region_limit": 1, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Gr", "logo_color": "#000000"}, {"id": 62, "name": "Epic神秘游戏#10《DEATHLOOP》免费入库", "category": "游戏", "tier": "S", "benefit": "标准版原价$59.99，24小时内0元领取永久保留；今晚24:00（北京时间12-27 00:00）截止，随后神秘游戏#11解锁。", "original_price": "$59.99", "claim_condition": "Epic账号需双重验证；在Epic商店搜索DEATHLOOP，确认0元再下单（豪华版不在活动内）", "deadline": 1798300800000, "deadline_label": "2026-12-27 00:00北京时间", "official_url": "https://www.notebookcheck.net/Well-rated-1960s-themed-FPS-headlines-as-2026-Christmas-mystery-free-game-on-Epic-Games-Store.1488527.0.html", "source_url": "https://www.gamermarkt.com/blog/epic-games-free-games/", "discovered_at": 1798243200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Ep", "logo_color": "#2F2D2E"}, {"id": 63, "name": "Perplexity付费用户假期10万编程积分", "category": "AI会员", "tier": "A", "benefit": "付费Mac/Windows App与CLI用户自动到账100,000积分（按官方100积分=$1约合$1000），用于Perplexity for Engineering编程Agent，过期作废。", "original_price": "约$1000额度", "claim_condition": "仅现有付费订阅用户（Pro/Max等），免费档没有；登录桌面App/CLI查用量页确认", "deadline": 1798963140000, "deadline_label": "2027-01-03 15:59北京时间", "official_url": "https://www.aipromonow.com/en/promos/perplexity-100000-free-coding-credits-holiday", "source_url": "https://www.allagent.wiki/blog/ai-freebies-20261225/", "discovered_at": 1798243200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Px", "logo_color": "#20808D"}, {"id": 64, "name": "Replit Pro免费2个月（企业邮箱新用户）", "category": "AI会员", "tier": "A", "benefit": "新用户用合格企业域名邮箱注册并验证，送2个月Pro（月付价$100/月，约$200价值），免绑卡，含最多10个并行Agent任务。", "original_price": "$100/月", "claim_condition": "仅新注册+合格企业邮箱，个人邮箱不行；免绑卡；用工作邮箱前遵守雇主规定", "deadline": 1798790340000, "deadline_label": "2027-01-01 15:59北京时间前注册", "official_url": "https://replit.com/holiday-promo-2026", "source_url": "https://freeaihub.org/en/benefits/replit-pro-2-months-free-holiday-2026/", "discovered_at": 1798243200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Re", "logo_color": "#F26207"}, {"id": 65, "name": "GOG《Memoria》免费入库", "category": "游戏", "tier": "B", "benefit": "原价$19.99指向点击冒险，GOG冬季特卖限免，领取后DRM-free永久保留。", "original_price": "$19.99", "claim_condition": "登录GOG后从首页giveaway横幅领取（游戏页可能仍显示价格）；领取会订阅营销邮件，可在隐私设置关", "deadline": 1798466400000, "deadline_label": "2026-12-28 22:00北京时间", "official_url": "https://www.gog.com/en/game/memoria?page=7", "source_url": "https://gamenotif.com/en/news/memoria-free-gog/", "discovered_at": 1798243200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "GO", "logo_color": "#86328A"}, {"id": 66, "name": "Revolut用户领ChatGPT Go免费3-12个月", "category": "AI会员", "tier": "B", "benefit": "Standard/Plus受邀用户3个月、Premium等6个月、Metal/Ultra12个月（Ultra另赠好友12个月），到期自动转付费须提前取消。", "original_price": "ChatGPT Go月费", "claim_condition": "地区限制（英/日/新等市场）+需Revolut账户，Standard/Plus需受邀；近3个月有ChatGPT订阅不可领；自动续费", "deadline": 1816905540000, "deadline_label": "2027-07-29（以所在地区条款为准）", "official_url": "https://www.revolut.com/news/revolut_partners_with_openai_to_bring_chatgpt_go_to_millions_of_customers/", "source_url": "https://www.revolut.com/en-JP/legal/chatgpt-3-months-trial-offer/", "discovered_at": 1798243200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 1, "region_limit": 1, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Rv", "logo_color": "#0666EB"}, {"id": 67, "name": "Google Cloud Express Mode Gemini免费90天免绑卡", "category": "免费API", "tier": "A", "benefit": "符合条件的新Google Cloud用户用@gmail.com账号开通Express Mode，免绑卡免费调用Gemini平台API最长90天（有配额限制），到期未绑账单则停用。", "original_price": "免费90天", "claim_condition": "仅新用户+个人@gmail.com账号，Workspace账号不行；免绑卡", "deadline": null, "deadline_label": "开通后90天（无固定截止日）", "official_url": "https://docs.cloud.google.cn/gemini/platform/models/start/express-mode", "source_url": "https://ping4u.cc/deals/daily", "discovered_at": 1798243200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "G", "logo_color": "#4285F4"}, {"id": 68, "name": "You.com搜索API新用户$100免费额度免绑卡", "category": "免费API", "tier": "A", "benefit": "注册送$10，绑定GitHub或工作邮箱验证再送$90，合计$100（约2万次搜索API），免费额度60天有效；另有免Key MCP每天100次。", "original_price": "$100额度", "claim_condition": "免绑卡；$90需GitHub/工作邮箱验证（授权第三方账号前先确认）；赠送额度不可用于Inference Router", "deadline": null, "deadline_label": "官方未公布截止；额度领后60天", "official_url": "https://you.com/startup-grant", "source_url": "https://tahoo.tech/resources/you-com-api-100-free-credits-web-search", "discovered_at": 1798243200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 1, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Yo", "logo_color": "#111827"}, {"id": 69, "name": "移动云MoMA未领用户2500万Token免费试用", "category": "Token", "tier": "B", "benefit": "未领取过的用户领2500万Token，确认后30天有效，仅部分自营模型可用，限速3000 Token/分钟，同一身份只领一次。", "original_price": "免费体验包", "claim_condition": "需移动云账号实名+手机号；不在免费名单的模型照常计费，领取前在控制台确认", "deadline": 1798732740000, "deadline_label": "2026-12-31前领取", "official_url": "https://lanmao.ai/o/ecloud-moma-25m-tokens-trial/", "source_url": "https://saibodan.com/episodes/deals-2026-12-25", "discovered_at": 1798243200000, "verification": "pending", "need_card": 0, "need_realname": 1, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "移", "logo_color": "#0085D0"}, {"id": 70, "name": "TRAE中国版免费积分（每月500+每日签到50）", "category": "AI会员", "tier": "B", "benefit": "免费档每月登录送500积分（当月有效），每日签到50积分（31天有效），新用户另有一次性注册积分（各渠道口径1000-2000不一，以账号显示为准）。", "original_price": "免费档", "claim_condition": "仅TRAE中国版内消耗，不可提现/转国际版；积分规则官方近期下调过", "deadline": null, "deadline_label": "长期免费档，以客户端为准", "official_url": "https://forum.trae.cn/t/topic/615008/2", "source_url": "https://saibodan.com/episodes/deals-2026-12-25", "discovered_at": 1798243200000, "verification": "pending", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "Tr", "logo_color": "#32F08C"}, {"id": 71, "name": "Steam《I Missed the Apocalypse》转付费前免费", "category": "游戏", "tier": "C", "benefit": "2027-01-12起转为€4.99付费，此前加入Steam库可永久保留含全部更新。", "original_price": "€4.99", "claim_condition": "Steam账号入库即可，无需下载；页面标注需第三方Bork One账号", "deadline": 1799683140000, "deadline_label": "2027-01-12转付费（建议1-11前入库）", "official_url": "https://store.steampowered.com/news/app/4901850", "source_url": "https://gamerant.com/free-pc-steam-games-right-now-missed-apocalypse/", "discovered_at": 1798243200000, "verification": "verified", "need_card": 0, "need_realname": 0, "auto_renew": 0, "region_limit": 0, "new_user_only": 0, "permanent": 0, "status": "active", "favorited": 0, "claimed": 0, "claimed_at": null, "logo_text": "St", "logo_color": "#171A21"}];
+var user=null;function piReady(){try{Pi.init({version:"2.0",sandbox:true});return true}catch(e){showToast("请在 Pi Browser 中打开本页");return false}}async function login(){if(!piReady())return;try{var auth=await Pi.authenticate(["username","payments","wallet_address"],function(p){});user=auth.user;window.accessToken=auth.accessToken;if(window.loadWallet)loadWallet();document.getElementById("pi-login").textContent="👤 "+user.username;showToast("✅ 已登录："+user.username)}catch(e){showToast("登录失败："+(e.message||e))}}async function claim(){if(!user){await login();if(!user)return}try{showToast("⏳ 正在发送 0.1 测试 Pi…");var r=await fetch("/api/payout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:user.username})});var d=await r.json();showToast(d.ok?("🎉 已到账 0.1 测试 Pi！交易ID："+d.txid):("⚠️ "+d.error))}catch(e){showToast("领取失败："+e.message)}}async function buy(slug,price,name){if(!user){await login();if(!user)return}try{await Pi.createPayment({amount:price,memo:"购买 "+name,metadata:{productId:slug}},{onReadyForServerApproval:function(id){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})})},onReadyForServerCompletion:function(id,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid})}).then(function(){showToast("🎉 购买成功："+name)})},onCancel:function(){showToast("已取消支付")},onError:function(e){showToast("支付失败："+(e.message||e))}})}catch(e){showToast("支付失败："+(e.message||e))}}var PRODUCTS = [
+  { slug:"template", icon:"📦", name:"AI设计抄作业模板包", pricePi:2,
+    intro:"30个设计网站+提示词+封面版式参考，抄风格做落地页，Muse 做设计不再土气。",
+    deliverables:"灵感网站合集（30站）· 落地页提示词模板 · 封面卡片版式参考" },
+  { slug:"copycheck", icon:"🔍", name:"文案巡查服务", pricePi:2,
+    intro:"错别字/违规词/限流风险逐句巡查，改到能安全发布。",
+    deliverables:"巡查报告 · 风险句标注 · 修改后文案（1篇，500字内）" },
+  { slug:"cover", icon:"🎨", name:"小红书封面卡片定制", pricePi:5,
+    intro:"封面+卡片组图，按你的选题定制，大字标题、强对比版式，收藏率拉满。",
+    deliverables:"封面卡片 3 张（3:4）· 标题文案 3 版 · 配套发布文案" },
+  { slug:"prompt3d", icon:"🚀", name:"3D网站提示词包", pricePi:3,
+    intro:"10条可复制提示词+风格参考，轨道相机、玻璃拟态、滚动叙事，丢给 AI 直接生成。",
+    deliverables:"3D 场景提示词 10 条 · 动效组件提示词 · 落地页结构模板" }
+];
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+
+var toastTimer = null;
+function showToast(msg){
+  var t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 3600);
+}
+
+/* ---------- 小店首页 ---------- */
+$("products").innerHTML = PRODUCTS.map(function(p){
+  return '<article class="product">' +
+    '<div class="product-icon" aria-hidden="true">'+p.icon+'</div>' +
+    '<h2>'+esc(p.name)+'</h2>' +
+    '<p class="intro">'+esc(p.intro)+'</p>' +
+    '<p class="deliver"><b>交付内容：</b>'+esc(p.deliverables)+'</p>' +
+    '<div class="product-foot"><span class="price">π '+p.pricePi+'</span>' +
+    '<button type="button" class="buy-btn" data-buy="'+esc(p.name)+'">用 Pi 购买</button></div>' +
+    '</article>';
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function(btn){
+  btn.addEventListener("click", function(){
+    var nm=btn.getAttribute("data-buy");var pr=PRODUCTS.filter(function(x){return x.name===nm})[0];buy(pr?pr.slug:nm,pr?pr.pricePi:0,nm);
+  });
+});
+$("pi-login").addEventListener("click", function(){
+  login();
+});
+$("claim-btn").addEventListener("click", function(){
+  claim();
+});
+
+/* ---------- 羊毛情报局 ---------- */
+var SECTIONS = [
+  { key:"today", label:"今日新增", empty:"今天还没有新收录的福利。定时搜索跑完后，新情报会出现在这里。" },
+  { key:"hot", label:"重磅福利", empty:"暂无 S / A 级重磅福利。" },
+  { key:"expiring", label:"即将过期", empty:"未来 72 小时内没有要过期的福利，可以慢慢挑。" },
+  { key:"permanent", label:"永久免费", empty:"暂无永久免费条目。" },
+  { key:"claimed", label:"已领取", empty:"还没标记过已领取。在卡片上点「标记已领取」，这里会留档。" },
+  { key:"favorites", label:"我的收藏", empty:"还没收藏任何福利。点卡片上的星标，先存后领。" }
+];
+var CATEGORIES = ["全部","AI会员","免费API","Token","服务器","域名","软件授权","游戏","平台会员"];
+var TIERS = ["全部","S","A","B","C"];
+var TIER_RANK = { S:0, A:1, B:2, C:3 };
+var TIER_LABEL = { S:"S级 · 重磅", A:"A级 · 高价值", B:"B级 · 值得领", C:"C级 · 顺手领" };
+
+var state = { section:"hot", search:"", category:"全部", tier:"全部" };
+var now = Date.now();
+
+function beijingDay(t){
+  return new Intl.DateTimeFormat("en-CA",{ timeZone:"Asia/Shanghai" }).format(new Date(t));
+}
+function fmtBeijing(t){
+  return new Intl.DateTimeFormat("zh-CN",{ timeZone:"Asia/Shanghai", month:"numeric", day:"numeric",
+    hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date(t));
+}
+function countdown(deadline, at){
+  var diff = deadline - at;
+  if (diff <= 0) return "已截止";
+  var s = Math.floor(diff/1000), d = Math.floor(s/86400),
+      h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  function pad(n){ return String(n).padStart(2,"0"); }
+  return d > 0 ? "剩 "+d+"天 "+pad(h)+":"+pad(m)+":"+pad(sec)
+               : "剩 "+pad(h)+":"+pad(m)+":"+pad(sec);
+}
+function inSection(deal, section, at){
+  var active = deal.status === "active";
+  switch(section){
+    case "today": return active && beijingDay(deal.discovered_at) === beijingDay(at);
+    case "hot": return active && (deal.tier==="S" || deal.tier==="A");
+    case "expiring": return active && deal.deadline && deal.deadline > at && deal.deadline - at <= 72*3600*1000;
+    case "permanent": return active && !!deal.permanent;
+    case "claimed": return !!deal.claimed;
+    case "favorites": return !!deal.favorited;
+  }
+  return false;
+}
+function sortDeals(a,b){
+  if (TIER_RANK[a.tier] !== TIER_RANK[b.tier]) return TIER_RANK[a.tier]-TIER_RANK[b.tier];
+  var da = a.deadline || Infinity, db = b.deadline || Infinity;
+  if (da !== db) return da-db;
+  return b.discovered_at - a.discovered_at;
+}
+function activeDeals(){ return DEALS.filter(function(d){ return d.status==="active"; }); }
+function stats(){
+  var act = activeDeals();
+  return {
+    today: act.filter(function(d){ return inSection(d,"today",now); }).length,
+    sTier: act.filter(function(d){ return d.tier==="S"; }).length,
+    expiring: act.filter(function(d){ return inSection(d,"expiring",now); }).length,
+    total: act.length,
+    claimed: DEALS.filter(function(d){ return d.claimed; }).length
+  };
+}
+
+function renderEntry(){
+  var s = stats();
+  $("ye-today").textContent = s.today;
+  $("ye-s").textContent = s.sTier;
+  $("ye-exp").textContent = s.expiring;
+  $("ye-sub").textContent = "今日羊毛情报 · 在册有效福利 "+s.total+" 条（12月26日预览数据）";
+}
+
+function dailyList(title, deals, empty, withCountdown, target){
+  var items = deals.length === 0
+    ? '<p class="d-empty">'+esc(empty)+'</p>'
+    : '<ul>' + deals.map(function(d){
+        return '<li><span class="tier-mini font-num" style="background:var(--tier-'+d.tier.toLowerCase()+')">'+d.tier+'</span>' +
+          '<span class="d-name">'+esc(d.name)+'</span>' +
+          (withCountdown && d.deadline ? '<span class="d-count font-num">'+countdown(d.deadline, now)+'</span>' : '') +
+          '</li>';
+      }).join("") + '</ul>';
+  return '<div><button type="button" class="daily-title" data-goto="'+target+'">'+esc(title)+' ›</button>'+items+'</div>';
+}
+
+function renderHeader(){
+  var s = stats(), act = activeDeals();
+  $("ym-date").innerHTML =
+    esc(new Intl.DateTimeFormat("zh-CN",{ timeZone:"Asia/Shanghai", month:"long", day:"numeric", weekday:"long" }).format(new Date(now))) +
+    ' · 北京时间 <span class="font-num">' +
+    esc(new Intl.DateTimeFormat("zh-CN",{ timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false }).format(new Date(now))) +
+    '</span>';
+  $("ym-total").textContent = "在册有效福利 "+s.total+" 条 · 已领取留档 "+s.claimed+" 条";
+  $("ym-stats").innerHTML = [
+    { label:"今日新增", value:s.today, target:"today" },
+    { label:"S级重磅", value:s.sTier, target:"hot" },
+    { label:"72h内过期", value:s.expiring, target:"expiring" }
+  ].map(function(x){
+    return '<button type="button" class="ym-stat" data-goto="'+x.target+'" aria-label="查看'+x.label+'专区，共'+x.value+'条">' +
+      '<b class="font-num">'+x.value+'</b><span>'+x.label+'</span></button>';
+  }).join("");
+
+  var todayNew = act.filter(function(d){ return inSection(d,"today",now); }).sort(sortDeals);
+  var expiring = act.filter(function(d){ return inSection(d,"expiring",now); })
+                    .sort(function(a,b){ return a.deadline-b.deadline; });
+  var top3 = act.filter(function(d){ return !d.claimed; }).sort(sortDeals).slice(0,3);
+  $("daily-grid").innerHTML =
+    dailyList("今日新增 "+todayNew.length+" 条", todayNew.slice(0,3), "今日暂无新增", false, "today") +
+    dailyList("即将过期 "+expiring.length+" 条", expiring.slice(0,3), "72 小时内无过期", true, "expiring") +
+    dailyList("最值得领取 Top 3", top3, "暂无在册福利", false, "hot");
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(btn){
+    btn.addEventListener("click", function(){
+      state.section = btn.getAttribute("data-goto");
+      renderAll();
+      document.querySelector(".ym-sticky").scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+  });
+}
+
+function renderFilters(){
+  $("sections").innerHTML = SECTIONS.map(function(s){
+    var cnt = DEALS.filter(function(d){ return inSection(d, s.key, now); }).length;
+    return '<button type="button" class="section-btn" data-section="'+s.key+'" aria-pressed="'+(state.section===s.key)+'">' +
+      s.label+'<span class="cnt font-num">'+cnt+'</span></button>';
+  }).join("");
+  $("filters").innerHTML =
+    CATEGORIES.map(function(c){
+      return '<button type="button" class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(state.category===c)+'">'+esc(c)+'</button>';
+    }).join("") +
+    '<span class="chip-sep" aria-hidden="true"></span>' +
+    TIERS.map(function(t){
+      return '<button type="button" class="chip" data-tier="'+t+'" aria-pressed="'+(state.tier===t)+'" ' +
+        'aria-label="'+(t==="全部"?"全部等级":"只看"+t+"级")+'">'+(t==="全部"?"全部等级":t+"级")+'</button>';
+    }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-section]"), function(b){
+    b.addEventListener("click", function(){ state.section = b.getAttribute("data-section"); renderAll(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"), function(b){
+    b.addEventListener("click", function(){ state.category = b.getAttribute("data-cat"); renderAll(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tier]"), function(b){
+    b.addEventListener("click", function(){ state.tier = b.getAttribute("data-tier"); renderAll(); });
+  });
+}
+
+function dealCard(deal){
+  var archived = deal.status === "archived";
+  var risks = [
+    { on:deal.need_card, onLabel:"需绑卡", offLabel:"免绑卡" },
+    { on:deal.need_realname, onLabel:"需实名/验证", offLabel:"免实名" },
+    { on:deal.auto_renew, onLabel:"自动续费", offLabel:"无自动续费" },
+    { on:deal.region_limit, onLabel:"地区限制", offLabel:"无地区限制" },
+    { on:deal.new_user_only, onLabel:"新用户限定", offLabel:"不限新老" }
+  ];
+  var deadlineHtml;
+  if (deal.permanent && !deal.deadline) deadlineHtml = '<span class="perm">永久免费</span>';
+  else if (deal.deadline) deadlineHtml = esc(fmtBeijing(deal.deadline))+"（北京时间）· "+esc(deal.deadline_label) +
+    (archived ? "" : ' <span class="countdown font-num">'+countdown(deal.deadline, now)+'</span>');
+  else deadlineHtml = esc(deal.deadline_label);
+
+  return '<li class="deal'+(archived?" archived":"")+'">' +
+    '<div class="deal-head">' +
+      '<span class="deal-logo" aria-hidden="true" style="background:'+esc(deal.logo_color)+
+        (deal.logo_color==="#F7DF1E" ? ";color:#171c26" : "")+'">'+esc(deal.logo_text || deal.name.slice(0,1))+'</span>' +
+      '<div class="deal-title-wrap"><h3 class="font-display">'+esc(deal.name)+'</h3>' +
+      '<p class="deal-meta"><span>'+esc(deal.category)+'</span><span aria-hidden="true">·</span>' +
+      '<span>'+(deal.verification==="verified"?"已核实":"待核实")+'</span><span aria-hidden="true">·</span>' +
+      '<span>发现于 '+esc(fmtBeijing(deal.discovered_at))+'</span>' +
+      (archived ? '<span class="arch">已失效归档</span>' : '') +
+      (deal.claimed && deal.claimed_at ? '<span>已领取 '+esc(fmtBeijing(deal.claimed_at))+'</span>' : '') +
+      '</p></div>' +
+      '<span class="tier-badge" style="background:var(--tier-'+deal.tier.toLowerCase()+')">'+TIER_LABEL[deal.tier]+'</span>' +
+    '</div>' +
+    '<p class="benefit">'+esc(deal.benefit)+'</p>' +
+    '<dl>' +
+      '<div><dt>原价</dt><dd class="price-dd font-num">'+esc(deal.original_price)+'</dd></div>' +
+      '<div><dt>领取条件</dt><dd>'+esc(deal.claim_condition || "以官方页面为准")+'</dd></div>' +
+      '<div><dt>截止时间</dt><dd>'+deadlineHtml+'</dd></div>' +
+    '</dl>' +
+    '<ul class="risks" aria-label="风险标注">' + risks.map(function(r){
+        return '<li class="'+(r.on?"risk-on":"risk-off")+'">'+(r.on?"⚠ "+r.onLabel:r.offLabel)+'</li>';
+      }).join("") + '</ul>' +
+    '<div class="deal-actions">' +
+      '<a class="claim-link" href="'+esc(deal.official_url)+'" target="_blank" rel="noreferrer" aria-label="去官方页面领取：'+esc(deal.name)+'">官方领取 ↗</a>' +
+      (deal.source_url ? '<a class="src-link" href="'+esc(deal.source_url)+'" target="_blank" rel="noreferrer" aria-label="查看来源：'+esc(deal.name)+'">来源</a>' : '') +
+      '<button type="button" class="fav-btn" data-fav="'+deal.id+'" aria-pressed="'+(!!deal.favorited)+'" aria-label="'+(deal.favorited?"取消收藏：":"收藏：")+esc(deal.name)+'">'+(deal.favorited?"★":"☆")+'</button>' +
+      '<button type="button" class="claimed-btn" data-claimed="'+deal.id+'" aria-pressed="'+(!!deal.claimed)+'" aria-label="'+(deal.claimed?"取消已领取标记：":"标记已领取：")+esc(deal.name)+'">'+(deal.claimed?"✓ 已领取":"标记已领取")+'</button>' +
+    '</div></li>';
+}
+
+function setNotice(msg){
+  var n = $("notice");
+  if (!msg) { n.hidden = true; return; }
+  n.textContent = msg; n.hidden = false;
+}
+
+function renderDeals(){
+  var q = state.search.trim().toLowerCase();
+  var visible = DEALS
+    .filter(function(d){ return inSection(d, state.section, now); })
+    .filter(function(d){ return state.category==="全部" || d.category===state.category; })
+    .filter(function(d){ return state.tier==="全部" || d.tier===state.tier; })
+    .filter(function(d){ return !q || (d.name+" "+d.benefit+" "+d.category).toLowerCase().indexOf(q) !== -1; })
+    .sort(state.section==="expiring"
+      ? function(a,b){ return (a.deadline||0)-(b.deadline||0); }
+      : sortDeals);
+  if (visible.length === 0){
+    var msg = (state.search || state.category!=="全部" || state.tier!=="全部")
+      ? "当前筛选下没有符合的福利，换个关键词或清掉筛选试试。"
+      : SECTIONS.filter(function(s){ return s.key===state.section; })[0].empty;
+    $("deal-area").innerHTML = '<p class="empty">'+esc(msg)+'</p>';
+    return;
+  }
+  $("deal-area").innerHTML = '<ul class="deal-grid">' + visible.map(dealCard).join("") + '</ul>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fav]"), function(b){
+    b.addEventListener("click", function(){
+      var deal = DEALS.filter(function(d){ return d.id == b.getAttribute("data-fav"); })[0];
+      deal.favorited = deal.favorited ? 0 : 1;
+      setNotice(deal.favorited ? "已收藏「"+deal.name+"」" : "已取消收藏「"+deal.name+"」");
+      renderAll();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-claimed]"), function(b){
+    b.addEventListener("click", function(){
+      var deal = DEALS.filter(function(d){ return d.id == b.getAttribute("data-claimed"); })[0];
+      deal.claimed = deal.claimed ? 0 : 1;
+      deal.claimed_at = deal.claimed ? Date.now() : null;
+      setNotice(deal.claimed ? "「"+deal.name+"」已标记为已领取，留档在已领取专区"
+                             : "已取消「"+deal.name+"」的已领取标记");
+      renderAll();
+    });
+  });
+}
+
+function renderAll(){ renderEntry(); renderHeader(); renderFilters(); renderDeals(); }
+
+$("deal-search").addEventListener("input", function(e){ state.search = e.target.value; renderDeals(); });
+$("refresh-btn").addEventListener("click", function(){
+  now = Date.now(); renderAll();
+  setNotice("情报已刷新，过期条目已自动归档。");
+});
+
+/* ---------- 页面切换 ---------- */
+function openYangmao(){
+  $("page-shop").hidden = true;
+  var pm=$("page-mine"); if(pm) pm.hidden = true;
+  $("page-yangmao").hidden = false;
+  window.scrollTo(0,0);
+  renderAll();
+}
+function backShop(){
+  $("page-yangmao").hidden = true;
+  var pm=$("page-mine"); if(pm) pm.hidden = true;
+  $("page-shop").hidden = false;
+  window.scrollTo(0,0);
+  renderEntry();
+}
+$("open-yangmao").addEventListener("click", openYangmao);
+$("back-shop").addEventListener("click", backShop);
+
+renderAll();
+setInterval(function(){
+  now = Date.now();
+  if (!$("page-yangmao").hidden){ renderHeader(); renderDeals(); }
+}, 1000);
+</script>
+
+<script>
+/* ===== 挖矿系统逻辑（预览演示余额） ===== */
+var wallet={pkc:0,pku:0}, mining={on:false,start:0,base:0}, totalMined=0, records=[];
+function fmt(n,d){return n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function renderWallet(){
+  document.getElementById("bal-pkc").textContent=fmt(wallet.pkc,4);
+  document.getElementById("bal-pku").textContent=fmt(wallet.pku,2);
+  document.getElementById("ticker-total").textContent=fmt(totalMined,4)+" PKC";
+  var r=document.getElementById("records");
+  r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
+}
+function addRecord(t,v){records.unshift([t,v]);renderWallet()}
+window.loadWallet=async function(){
+  if(!window.accessToken)return;
+  try{
+    var r=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken})});
+    var d=await r.json();if(!d.ok)return;
+    wallet.pkc=d.pkc;wallet.pku=d.pku;records=d.records||[];totalMined=d.totalMined||0;
+    if(d.mining){mining.on=true;mining.start=d.mineStart;mining.base=d.pkc-d.mined;
+      document.getElementById("bolt").classList.add("mining");
+      document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
+    unlockMining();renderWallet();
+  }catch(e){}
+};
+function openMine(){
+  document.getElementById("page-shop").hidden=true;
+  document.getElementById("page-yangmao").hidden=true;
+  document.getElementById("page-mine").hidden=false;
+  document.getElementById("profile-name").textContent=user?("👤 "+user.username):"未登录";
+  document.getElementById("profile-sub").textContent=user?"Pi 账号已登录 · 钱包与订单在这里看":"点首页「Pi 登录」后显示个人资料";
+  renderWallet();window.scrollTo(0,0);
+}
+function unlockMining(){
+  var b=document.getElementById("bolt");b.classList.remove("locked");
+  if(!mining.on)document.getElementById("mining-hint").textContent="点击绿色闪电开始挖矿";
+  document.getElementById("ticker-status").textContent=mining.on?"挖矿进行中，PKC 实时入钱包":"已登录，可以开始挖矿";
+}
+document.getElementById("pi-login").addEventListener("click",function(e){
+  var previewDemo = location.protocol==="file:" || /muse\.ai|localhost/.test(location.hostname);
+  if(previewDemo && !user){
+    e.stopImmediatePropagation();
+    user={username:"zi（预览）"};
+    document.getElementById("pi-login").textContent="👤 "+user.username;
+    showToast("✅ 预览演示登录成功");unlockMining();
+  }
+},true);
+setInterval(function(){ if(user) unlockMining(); },800);
+document.getElementById("bolt").addEventListener("click",function(){
+  if(!user){
+    showToast("🔒 请先 Pi 登录，登录后才能挖矿");
+    var bar=document.querySelector(".login-bar");bar.classList.add("flash");
+    bar.scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(function(){bar.classList.remove("flash")},1800);return;
+  }
+  var wrap=document.getElementById("bolt-wrap");
+  for(var i=0;i<10;i++){var sp=document.createElement("span");sp.className="spark";sp.textContent="✨";
+    sp.style.setProperty("--x",(Math.cos(i/10*6.28)*95)+"px");sp.style.setProperty("--y",(Math.sin(i/10*6.28)*95)+"px");
+    wrap.appendChild(sp);(function(el){setTimeout(function(){el.remove()},950)})(sp);}
+  var f=document.createElement("span");f.className="float-pkc";f.textContent=mining.on?"⚡ 挖矿中":"⚡ 开始挖矿";
+  wrap.appendChild(f);setTimeout(function(){f.remove()},1450);
+  if(!mining.on){
+    mining.on=true;mining.start=Date.now();mining.base=wallet.pkc;
+    if(window.accessToken){fetch("/api/mine/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken})}).then(function(r){return r.json()}).then(function(d){if(d.ok){mining.start=d.mineStart;mining.base=d.pkc-d.mined;wallet.pku=d.pku;records=d.records||records;totalMined=d.totalMined||totalMined;renderWallet()}}).catch(function(){});}
+    this.classList.add("mining");
+    document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";
+    document.getElementById("ticker-status").textContent="挖矿进行中，PKC 实时入钱包";
+    addRecord("开始挖矿（24小时一轮）","+12 PKC/轮");showToast("⛏️ 开始挖矿，24小时挖 12 PKC");
+  }else showToast("⛏️ 挖矿进行中，本轮剩余 "+document.getElementById("remain").textContent);
+});
+setInterval(function(){
+  if(!mining.on)return;
+  var elapsed=(Date.now()-mining.start)/1000, mined=Math.min(12,elapsed*0.5/3600);
+  wallet.pkc=mining.base+mined;totalMined=Math.max(totalMined,wallet.pkc);
+  document.getElementById("mined").textContent=fmt(mined,4)+" PKC";
+  var left=Math.max(0,86400-elapsed),h=Math.floor(left/3600),m=Math.floor(left%3600/60),sec=Math.floor(left%60);
+  document.getElementById("remain").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+  if(left<=0){mining.on=false;document.getElementById("bolt").classList.remove("mining");
+    document.getElementById("mining-hint").textContent="本轮挖矿完成，点击闪电开始下一轮";
+    addRecord("挖矿一轮完成","+12.0000 PKC");}
+  renderWallet();
+},500);
+async function recharge(){
+  if(!user){showToast("🔒 请先 Pi 登录再充值");return}
+  var amt=parseFloat(document.getElementById("recharge-amt").value);
+  if(!(amt>0)){showToast("请输入充值 Pi 数量");return}
+  if(window.accessToken){
+    try{await Pi.createPayment({amount:amt,memo:"充值 Pi 兑换 PKU",metadata:{type:"recharge-pku"}},{
+      onReadyForServerApproval:function(id){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})})},
+      onReadyForServerCompletion:function(id,txid){fetch("/api/recharge/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,paymentId:id,txid:txid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 充值成功，PKU 已到账")}else showToast("充值核对失败")})},
+      onCancel:function(){showToast("已取消充值")},onError:function(e){showToast("充值失败："+(e.message||e))}});}catch(e){showToast("充值失败："+(e.message||e))}
+    return;
+  }
+  wallet.pku+=amt*10;addRecord("充值 "+amt+" Pi 自动兑换","+"+fmt(amt*10,2)+" PKU");
+  showToast("✅ 充值成功，"+fmt(amt*10,2)+" PKU 已到账（预览演示）");
+}
+async function withdraw(){
+  if(!user){showToast("🔒 请先 Pi 登录再提币");return}
+  var amt=parseFloat(document.getElementById("withdraw-amt").value);
+  if(!(amt>0)){showToast("请输入提币 PKU 数量");return}
+  if(amt>wallet.pku){showToast("PKU 余额不足");return}
+  if(window.accessToken){
+    showToast("⏳ 提币处理中…");
+    try{var r=await fetch("/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,amount:amt})});
+      var d=await r.json();
+      if(d.ok){wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 提币成功，到账 "+fmt(d.piAmount,4)+" Pi")}
+      else showToast(d.error||"提币失败");
+    }catch(e){showToast("提币失败")}
+    return;
+  }
+  wallet.pku-=amt;addRecord("提币 "+fmt(amt,2)+" PKU（手续费5%）","到账 "+fmt(amt*0.95,2));
+  showToast("✅ 提币成功，扣5%手续费，实际到账 "+fmt(amt*0.95,2)+"（预览演示）");
+}
+document.getElementById("recharge-amt").addEventListener("input",function(){
+  var a=parseFloat(this.value);document.getElementById("recharge-preview").textContent=a>0?("自动兑换到账："+fmt(a*10,2)+" PKU"):"";});
+document.getElementById("withdraw-amt").addEventListener("input",function(){
+  var a=parseFloat(this.value);document.getElementById("withdraw-preview").textContent=a>0?("手续费 "+fmt(a*0.05,2)+"，实际到账 "+fmt(a*0.95,2)):"";});
+renderWallet();
+</script>
+</body>
+</html>

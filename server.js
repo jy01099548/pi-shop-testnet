@@ -1,0 +1,141 @@
+import express from "express";
+import fs from "fs";
+import PiNetworkPkg from "pi-backend";
+const PiNetwork = PiNetworkPkg.default || PiNetworkPkg;
+const app = express();
+app.use(express.json());
+app.use(express.static("."));
+
+const KEY = () => (process.env.PI_API_KEY || "").trim();
+const SEED = () => (process.env.PI_WALLET_SEED || "").trim();
+
+/* ===== 钱包/挖矿数据（服务端保存） ===== */
+const DB_FILE = "./wallet-db.json";
+let db = { users: {}, processed: {} };
+try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); } catch (e) {}
+function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
+function getUser(uid, username) {
+  if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [] };
+  if (username) db.users[uid].username = username;
+  return db.users[uid];
+}
+function settle(u) {
+  if (!u.mineStart) return 0;
+  const elapsed = (Date.now() - u.mineStart) / 1000;
+  const mined = Math.min(12, elapsed * 0.5 / 3600);
+  if (elapsed >= 86400) {
+    u.pkc += 12; u.mineStart = 0;
+    u.records.unshift(["挖矿一轮完成", "+12.0000 PKC"]);
+    saveDb(); return 0;
+  }
+  return mined;
+}
+function walletView(u) {
+  const mined = settle(u);
+  const totalMined = Object.values(db.users).reduce((s, x) => s + x.pkc + (x.mineStart ? Math.min(12, (Date.now() - x.mineStart) / 1000 * 0.5 / 3600) : 0), 0);
+  return {
+    pkc: u.pkc + mined, pku: u.pku, mined,
+    mineStart: u.mineStart, mining: !!u.mineStart,
+    totalMined, records: u.records.slice(0, 30)
+  };
+}
+async function verifyUser(accessToken) {
+  if (!accessToken) return null;
+  const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!r.ok) return null;
+  const me = await r.json();
+  return me && me.uid ? me : null;
+}
+
+app.post("/api/wallet", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  res.json({ ok: true, username: me.username, ...walletView(getUser(me.uid, me.username)) });
+});
+
+app.post("/api/mine/start", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username);
+  settle(u);
+  if (!u.mineStart) {
+    u.mineStart = Date.now();
+    u.records.unshift(["开始挖矿（24小时一轮）", "+12 PKC/轮"]);
+    saveDb();
+  }
+  res.json({ ok: true, ...walletView(u) });
+});
+
+app.post("/api/recharge/complete", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const paymentId = req.body.paymentId;
+  if (db.processed[paymentId]) return res.json({ ok: true, ...walletView(getUser(me.uid, me.username)) });
+  const cr = await fetch(`https://api.minepi.com/v2/payments/${paymentId}/complete`, {
+    method: "POST",
+    headers: { Authorization: `Key ${KEY()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ txid: req.body.txid })
+  });
+  if (!cr.ok) return res.status(cr.status).send(await cr.text());
+  const pr = await fetch(`https://api.minepi.com/v2/payments/${paymentId}`, { headers: { Authorization: `Key ${KEY()}` } });
+  const payment = await pr.json();
+  const amount = Number(payment.amount);
+  if (!pr.ok || !(amount > 0) || payment.user_uid !== me.uid || !payment.metadata || payment.metadata.type !== "recharge-pku") {
+    return res.status(400).json({ ok: false, error: "充值订单核对失败" });
+  }
+  const u = getUser(me.uid, me.username);
+  u.pku += amount * 10;
+  db.processed[paymentId] = true;
+  u.records.unshift([`充值 ${amount} Pi 自动兑换`, `+${(amount * 10).toFixed(2)} PKU`]);
+  saveDb();
+  res.json({ ok: true, ...walletView(u) });
+});
+
+app.post("/api/withdraw", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const amount = Number(req.body.amount);
+  const u = getUser(me.uid, me.username);
+  settle(u);
+  if (!(amount > 0)) return res.status(400).json({ ok: false, error: "请输入提币数量" });
+  if (amount > u.pku) return res.status(400).json({ ok: false, error: "PKU 余额不足" });
+  const piAmount = amount / 10 * 0.95;
+  u.pku -= amount; saveDb();
+  try {
+    const pi = new PiNetwork(KEY(), SEED());
+    const id = await pi.createPayment({ amount: piAmount, memo: "PKU提币（扣5%手续费）", metadata: { type: "pku-withdraw" }, uid: me.uid });
+    const txid = await pi.submitPayment(id);
+    await pi.completePayment(id, txid);
+    u.records.unshift([`提币 ${amount.toFixed(2)} PKU（手续费5%）`, `到账 ${piAmount.toFixed(4)} Pi`]);
+    saveDb();
+    res.json({ ok: true, piAmount, txid, ...walletView(u) });
+  } catch (e) {
+    u.pku += amount; saveDb();
+    res.status(500).json({ ok: false, error: "提币失败，PKU 已退回" });
+  }
+});
+
+app.post("/api/approve", async (req, res) => {
+  const r = await fetch(`https://api.minepi.com/v2/payments/${req.body.paymentId || req.body.id}/approve`, { method: "POST", headers: { Authorization: `Key ${KEY()}` } });
+  res.status(r.status).send(await r.text());
+});
+app.post("/api/complete", async (req, res) => {
+  const r = await fetch(`https://api.minepi.com/v2/payments/${req.body.paymentId || req.body.id}/complete`, {
+    method: "POST",
+    headers: { Authorization: `Key ${KEY()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ txid: req.body.txid })
+  });
+  res.status(r.status).send(await r.text());
+});
+app.post("/api/payout", async (req, res) => {
+  try {
+    const pi = new PiNetwork(KEY(), SEED());
+    const id = await pi.createPayment({ amount: 0.1, memo: "测试币奖励", metadata: { type: "a2u-test" }, uid: req.body.uid });
+    const txid = await pi.submitPayment(id);
+    await pi.completePayment(id, txid);
+    res.json({ ok: true, id, txid });
+  } catch (e) {
+    res.status(500).send("领取失败：" + (e.response ? e.response.status + " " + JSON.stringify(e.response.data) : e.message || e));
+  }
+});
+app.listen(process.env.PORT || 3000);
