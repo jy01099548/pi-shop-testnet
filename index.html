@@ -434,7 +434,7 @@
     <div><div id="bar4" style="width:44px;height:13px;background:#ede9fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1500万<br>1.5/天</div></div>
   </div>
   <p id="halving-next" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">距离下一次减产还差 5,000,000 PKC</p>
-  <p id="user-count" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">👥 已有 0 位矿工加入</p>
+  <p id="user-count" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">👥 登录后显示矿工人数</p>
 </section>
   </main>
 </div>
@@ -884,7 +884,7 @@ function renderWallet(){
   document.getElementById("bal-pku").textContent=fmt(wallet.pku,2);
   document.getElementById("ticker-total").textContent=fmt(totalMined,4)+" PKC";
   var sp=document.getElementById("mine-speed");if(sp)sp.textContent=mineRate+" PKC/小时";var rs=document.getElementById("rules-speed");if(rs)rs.textContent=mineRate;
-  var hi=document.getElementById("halving-info");if(hi){var stage=totalMined>=15000000?4:totalMined>=10000000?3:totalMined>=5000000?2:1;var nextAt=[5000000,10000000,15000000,21000000][stage-1];var remain=Math.max(0,nextAt-totalMined);var perDay=mineRate*24;hi.textContent="当前第 "+stage+" 阶段："+mineRate+" PKC/小时 · 每人每天产 "+perDay+" PKC · 全站已挖 "+fmt(totalMined,2)+" PKC";var hn=document.getElementById("halving-next");if(hn)hn.textContent=stage<4?("距离下一次减产还差 "+fmt(remain,2)+" PKC，约需 "+Math.ceil(remain/perDay).toLocaleString()+" 人·天挖满"):"已到最后阶段，挖完 2100 万为止";var uc=document.getElementById("user-count");if(uc)uc.textContent="👥 已有 "+userCount+" 位矿工加入";for(var bi=1;bi<=4;bi++){var bar=document.getElementById("bar"+bi);if(bar)bar.style.outline=(bi===stage?"3px solid #f59e0b":"none")}}
+  var hi=document.getElementById("halving-info");if(hi){var stage=totalMined>=15000000?4:totalMined>=10000000?3:totalMined>=5000000?2:1;var nextAt=[5000000,10000000,15000000,21000000][stage-1];var remain=Math.max(0,nextAt-totalMined);var perDay=mineRate*24;hi.textContent="当前第 "+stage+" 阶段："+mineRate+" PKC/小时 · 每人每天产 "+perDay+" PKC · 全站已挖 "+fmt(totalMined,2)+" PKC";var hn=document.getElementById("halving-next");if(hn)hn.textContent=stage<4?("距离下一次减产还差 "+fmt(remain,2)+" PKC，约需 "+Math.ceil(remain/perDay).toLocaleString()+" 人·天挖满"):"已到最后阶段，挖完 2100 万为止";var uc=document.getElementById("user-count");if(uc)uc.textContent=window.accessToken?("👥 已有 "+userCount+" 位矿工加入"):"👥 登录后显示矿工人数";for(var bi=1;bi<=4;bi++){var bar=document.getElementById("bar"+bi);if(bar)bar.style.outline=(bi===stage?"3px solid #f59e0b":"none")}}
   var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc,4)+" PKC";
   var r=document.getElementById("records");
   r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
@@ -1123,7 +1123,6 @@ async function sendSuggest(){
   fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,text:v})})
   .then(function(r){return r.json()}).then(function(d){if(d.ok){document.getElementById("suggest-input").value="";document.getElementById("suggest-done").textContent="✅ 已提交，谢谢你的建议！"}else showToast(d.error||"提交失败")}).catch(function(){showToast("提交失败")});
 }
-fetch("/api/stats").then(function(r){return r.json()}).then(function(d){if(d.ok){totalMined=Math.max(totalMined,d.totalMined||0);userCount=d.userCount||0;if(d.rate&&!mining.on)mineRate=d.rate;renderWallet()}}).catch(function(){});
 renderWallet();
 </script>
 </body>
