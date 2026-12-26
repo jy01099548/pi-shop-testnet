@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羊毛情报局 · 今日情报60条</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(900px 500px at 50% -100px,#6d28a8,transparent),linear-gradient(180deg,#1c0533,#2a0a4a 45%,#16032a);color:#fff7e0;min-height:100vh}
+.wrap{max-width:1060px;margin:auto;padding:22px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.back{color:#f5c542;text-decoration:none;border:1px solid #f5c54288;border-radius:999px;padding:8px 14px;font-weight:700;background:#ffffff10}
+.hero{text-align:center;padding:34px 12px 10px}.hero .ico{font-size:58px}.hero h1{margin:8px 0 6px;font-size:42px;letter-spacing:2px;background:linear-gradient(90deg,#ffe9a3,#f5c542,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#e9d8ff;margin:6px 0}.badge{display:inline-block;background:linear-gradient(135deg,#f5c542,#ffdf7e);color:#2a0a4a;font-weight:900;border-radius:999px;padding:8px 18px;margin-top:10px;box-shadow:0 8px 24px #f5c54244}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.stat{background:#ffffff12;border:1px solid #f5c54255;border-radius:16px;padding:16px;text-align:center}.stat b{display:block;font-size:26px;color:#f5c542}.stat span{font-size:13px;color:#e9d8ff}
+.tools{position:sticky;top:0;z-index:5;background:#220743ee;backdrop-filter:blur(8px);padding:12px 0;border-radius:0 0 16px 16px}
+#q{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #f5c542;background:#16032a;color:#fff7e0;font-size:16px;outline:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tab{border:1px solid #f5c54288;background:transparent;color:#ffe9a3;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}.tab.on{background:linear-gradient(135deg,#f5c542,#ffdf7e);color:#2a0a4a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+.card{background:linear-gradient(160deg,#3b1166,#240743);border:1px solid #f5c54266;border-radius:18px;padding:16px;box-shadow:0 10px 26px #00000055;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#f5c542}
+.card .row{display:flex;justify-content:space-between;align-items:center}.no{color:#f5c542;font-weight:900}.cat{background:#f5c542;color:#2a0a4a;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px}
+.card h3{margin:12px 0 8px;font-size:18px;line-height:1.4}.card p{margin:0;color:#e9d8ff;font-size:14px;line-height:1.6;min-height:44px}
+.heat{margin-top:12px;color:#ffdf7e;font-size:13px}.bar{height:6px;background:#ffffff22;border-radius:99px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a855f7,#f5c542)}
+.tip{margin-top:26px;background:#f5c54218;border:1px dashed #f5c542;border-radius:16px;padding:16px;color:#ffe9a3;line-height:1.7;font-size:14px}
+.empty{text-align:center;color:#e9d8ff;padding:40px 0;display:none}
+@media(max-width:560px){.hero h1{font-size:32px}.stats{gap:8px}.stat b{font-size:20px}}
+</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="index.html">← 返回 Pi 小店</a><span id="today"></span></div>
+<header class="hero"><div class="ico">🐑</div><h1>羊毛情报局</h1><p>紫金版 · 每日精选优惠线索，先核实再下单</p><span class="badge">🔥 今日情报 60 条</span></header>
+<section class="stats"><div class="stat"><b>60</b><span>今日情报</span></div><div class="stat"><b>6</b><span>情报分类</span></div><div class="stat"><b id="shown">60</b><span>当前展示</span></div></section>
+<div class="tools"><input id="q" placeholder="🔍 搜索情报：如 优惠券 / 会员 / 满减…"><div class="tabs" id="tabs"></div></div>
+<main class="grid" id="grid"></main><div class="empty" id="empty">没有找到相关情报，换个关键词试试 🐑</div>
+<div class="tip">⚠️ 温馨提示：本页为优惠线索汇总展示，活动规则、库存与价格以各平台活动页实时信息为准；领取前请核对适用范围与有效期，谨防过期与第三方诈骗链接。</div>
+</div>
+<script>
+const DATA={
+"电商优惠":["大促满减叠加攻略","店铺优惠券集中领取","百亿补贴专区上新","限时秒杀整点开抢","以旧换新补贴加码","品牌会员日专享价","直播间专属优惠券","拼单返现活动开启","清仓特价专区更新","新用户首单立减"],
+"外卖出行":["外卖红包每日可领","奶茶第二杯半价","打车优惠券包上线","共享单车骑行卡特惠","火车票学生优惠提醒","酒店周末特价房","机票盲盒活动开启","加油满减优惠汇总","停车缴费立减活动","租车新人礼包"],
+"银行支付":["信用卡刷卡返现活动","移动支付随机立减","数字人民币红包领取","银行积分兑换好礼","分期免息活动汇总","话费充值立减优惠","水电燃气缴费优惠","医保电子凭证活动","公积金提取提醒","新开户礼包汇总"],
+"影视会员":["视频会员联合套餐","音乐会员学生特惠","阅读会员限时折扣","云盘扩容优惠活动","办公软件会员促销","动漫会员联名活动","体育赛事观赛包","有声书会员特惠","儿童内容会员专区","会员自动续费提醒"],
+"游戏福利":["热门手游签到奖励","游戏月卡优惠活动","平台游戏折扣季","免费游戏限时领取","电竞赛事观赛福利","游戏皮肤限时返场","云游戏体验活动","主机游戏促销汇总","棋牌休闲活动奖励","游戏周边优惠专区"],
+"生活服务":["超市会员日优惠","便利店第二件半价","鲜花绿植特价专区","宠物用品满减活动","家政服务新人优惠","快递寄件优惠券","洗车美容团购特惠","健身房体验卡活动","口腔检查团购汇总","摄影写真限时套餐"]};
+const DESC=["入口已更新，建议先领券再下单，注意有效期。","限时活动，库存有限，看到合适的尽快锁定。","可与平台优惠叠加时更划算，下单前核对结算价。","新人与老用户规则不同，请以活动页说明为准。","整点或每日刷新，未抢到可蹲下一轮。"];
+const items=[];Object.entries(DATA).forEach(([cat,list])=>list.forEach(t=>items.push({cat,t,d:DESC[items.length%DESC.length],h:72+((items.length*7)%28)})));
+let cur="全部";const grid=document.getElementById("grid"),tabs=document.getElementById("tabs"),q=document.getElementById("q");
+document.getElementById("today").textContent=new Date().toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
+["全部",...Object.keys(DATA)].forEach(c=>{const b=document.createElement("button");b.className="tab"+(c===cur?" on":"");b.textContent=c;b.onclick=()=>{cur=c;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.textContent===c));render()};tabs.appendChild(b)});
+function render(){const k=q.value.trim();const list=items.filter(x=>(cur==="全部"||x.cat===cur)&&(!k||x.t.includes(k)||x.cat.includes(k)));document.getElementById("shown").textContent=list.length;document.getElementById("empty").style.display=list.length?"none":"block";grid.innerHTML=list.map(x=>`<article class="card"><div class="row"><span class="no">#${String(items.indexOf(x)+1).padStart(2,"0")}</span><span class="cat">${x.cat}</span></div><h3>${x.t}</h3><p>${x.d}</p><div class="heat">🔥 热度 ${x.h}</div><div class="bar"><i style="width:${x.h}%"></i></div></article>`).join("")}
+q.addEventListener("input",render);render();
+</script></body></html>
