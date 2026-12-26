@@ -299,6 +299,8 @@
 /* ===== 挖矿系统（新增，其余UI不变） ===== */
 .mining-ticker{margin:0 auto 1rem;max-width:42rem;background:rgba(0,0,0,.28);border:1px solid rgba(255,193,7,.45);color:#ffe9a8;border-radius:999px;padding:.55rem 1rem;text-align:center;font-size:.9rem;overflow:hidden;white-space:nowrap}
 .mining-ticker b{color:#7CFC9A}
+.mining-ticker .ticker-inner{display:inline-block;padding-left:100%;animation:tickerScroll 14s linear infinite}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .mining-card{position:relative;overflow:hidden;margin-top:1.15rem;text-align:center;border-radius:18px;padding:1.4rem 1.2rem;background:linear-gradient(160deg,#4a1d8f,#2a1450);color:#fff;box-shadow:0 12px 30px rgba(42,20,80,.35)}
 .mining-card::before{content:"";position:absolute;inset:-45%;background:radial-gradient(ellipse 55% 32% at 28% 38%,rgba(192,38,255,.55),transparent 70%),radial-gradient(ellipse 50% 30% at 74% 30%,rgba(124,58,237,.65),transparent 70%),radial-gradient(ellipse 45% 28% at 55% 72%,rgba(34,211,238,.28),transparent 70%),radial-gradient(ellipse 40% 26% at 20% 78%,rgba(236,72,153,.32),transparent 70%);filter:blur(26px);animation:auroraMove 7s ease-in-out infinite alternate;pointer-events:none}
 .mining-card::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 32%,rgba(216,180,254,.34) 46%,rgba(168,85,247,.5) 52%,transparent 66%);filter:blur(18px);animation:auroraSweep 5.5s ease-in-out infinite alternate;pointer-events:none}
@@ -359,7 +361,7 @@
 <!-- ============ 一级页：派酷小店（与正式小店一致，只增加羊毛情报局按钮） ============ -->
 <div id="page-shop">
   <main class="shop-wrap">
-    <div class="mining-ticker">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span></div>
+    <div class="mining-ticker"><span class="ticker-inner">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span></span></div>
     <header class="shop-hero">
       <img src="1798258871923.png" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
       <h1 class="shop-name">派酷☕咖啡</h1>
