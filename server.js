@@ -179,4 +179,21 @@ app.post("/api/payout", async (req, res) => {
     res.status(500).send("领取失败：" + (e.response ? e.response.status + " " + JSON.stringify(e.response.data) : e.message || e));
   }
 });
+
+app.get("/api/plaza", (req,res)=>{ res.json({ok:true,messages:(db.plaza||[]).slice(-50)}); });
+app.post("/api/plaza/send", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const text=String(req.body.text||"").trim().slice(0,300); if(!text) return res.json({ok:false,error:"内容为空"});
+  if(!db.plaza) db.plaza=[];
+  db.plaza.push({name:me.username,text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
+  saveDb(); res.json({ok:true});
+});
+app.post("/api/suggest", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const text=String(req.body.text||"").trim().slice(0,500); if(!text) return res.json({ok:false,error:"内容为空"});
+  if(!db.suggestions) db.suggestions=[];
+  db.suggestions.push({name:me.username,text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  saveDb(); res.json({ok:true});
+});
 app.listen(process.env.PORT || 3000);
