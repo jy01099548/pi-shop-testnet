@@ -916,7 +916,7 @@ window.loadWallet=async function(){
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
     if(d.profile)applyProfile(d.profile);
-    unlockMining();renderWallet();saveLocal();
+    unlockMining();renderWallet();saveLocal();if(window.syncStats)syncStats();
   }catch(e){}
 };
 function openMine(){
@@ -1123,6 +1123,8 @@ async function sendSuggest(){
   fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,text:v})})
   .then(function(r){return r.json()}).then(function(d){if(d.ok){document.getElementById("suggest-input").value="";document.getElementById("suggest-done").textContent="✅ 已提交，谢谢你的建议！"}else showToast(d.error||"提交失败")}).catch(function(){showToast("提交失败")});
 }
+window.syncStats=function(){if(!window.accessToken)return;fetch("/api/stats").then(function(r){return r.json()}).then(function(d){if(d.ok){totalMined=Math.max(totalMined,d.totalMined||0);userCount=d.userCount||0;if(d.rate&&!mining.on)mineRate=d.rate;renderWallet()}}).catch(function(){})}
+setInterval(syncStats,30000);
 renderWallet();
 </script>
 </body>
