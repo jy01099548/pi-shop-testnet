@@ -522,6 +522,15 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
       <p class="mine-note">PKC ⇄ PKU 兑换功能暂时不开放。</p>
       <button class="mine-btn" disabled>兑换暂未开放</button>
     </section>
+    <section class="mine-card">
+      <h2>🎁 邀请好友得 PKC</h2>
+      <p class="mine-note">我的邀请码：<b id="invite-code" style="font-size:1.1rem;color:#7c3aed">登录后显示</b>
+      <button class="mine-btn" onclick="copyInvite()">复制邀请码</button></p>
+      <p class="mine-note" id="invite-stats">已邀请 0 人 · 累计邀请奖励 0 PKC</p>
+      <p class="mine-note">· 朋友填你的邀请码：你得 3 PKC，朋友得 5 PKC<br>· 朋友第一次挖矿：朋友再得 5 PKC<br>· 朋友挖满 24 小时：你再得 7 PKC</p>
+      <div class="mine-row" id="invite-bind-row"><input id="invite-input" type="text" placeholder="填朋友的邀请码"><button class="mine-btn" onclick="bindInvite()">绑定得 5 PKC</button></div>
+      <p class="mine-note" id="invite-bound" hidden>✅ 你已绑定邀请码</p>
+    </section>
     <section class="mine-card"><h2>钱包记录</h2><div id="records"><p class="mine-note">暂无记录</p></div></section>
   </div>
 </div>
@@ -920,6 +929,10 @@ window.loadWallet=async function(){
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
     if(d.profile)applyProfile(d.profile);
+    if(d.inviteCode){document.getElementById("invite-code").textContent=d.inviteCode;
+      document.getElementById("invite-stats").textContent="已邀请 "+(d.inviteCount||0)+" 人 · 累计邀请奖励 "+fmt(d.inviteReward||0,2)+" PKC";
+      document.getElementById("invite-bind-row").hidden=!!d.invitedBy;
+      document.getElementById("invite-bound").hidden=!d.invitedBy;}
     unlockMining();renderWallet();saveLocal();if(window.syncStats)syncStats();
   }catch(e){}
 };
@@ -1034,6 +1047,13 @@ document.getElementById("avatar-input").addEventListener("change",function(){
   };
   img.src=url;
 });
+function copyInvite(){var c=document.getElementById("invite-code").textContent;if(c&&c!=="登录后显示"){navigator.clipboard&&navigator.clipboard.writeText(c);showToast("✅ 邀请码已复制："+c)}else showToast("请先 Pi 登录")}
+async function bindInvite(){
+  if(!window.accessToken){showToast("🔒 请先 Pi 登录");return}
+  var code=document.getElementById("invite-input").value.trim();if(!code){showToast("请输入邀请码");return}
+  try{var r=await fetch("/api/invite/bind",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,code:code})});
+  var d=await r.json();if(d.ok){showToast("✅ 绑定成功，+5 PKC 已到账");loadWallet()}else showToast(d.error||"绑定失败")}catch(e){showToast("绑定失败")}
+}
 async function saveProfile(){
   if(!user){showToast("🔒 请先 Pi 登录再修改资料");return}
   var pr={nickname:document.getElementById("profile-nickname").value.trim(),

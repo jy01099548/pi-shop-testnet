@@ -19,6 +19,9 @@ function getUser(uid, username) {
   if (!db.users[uid].profile) db.users[uid].profile = { nickname: "", bio: "", avatar: "" };
   if (!db.users[uid].friends) db.users[uid].friends = [];
   if (!db.users[uid].friendReqs) db.users[uid].friendReqs = [];
+  if (!db.users[uid].inviteCode) db.users[uid].inviteCode = ("PKC" + uid.replace(/[^a-zA-Z0-9]/g,"").slice(0,6)).toUpperCase();
+  if (db.users[uid].inviteCount==null) db.users[uid].inviteCount = 0;
+  if (db.users[uid].inviteReward==null) db.users[uid].inviteReward = 0;
   if (username) db.users[uid].username = username;
   return db.users[uid];
 }
@@ -32,6 +35,11 @@ function settle(u) {
   if (elapsed >= 86400) {
     u.pkc += rate*24; u.mineStart = 0;
     u.records.unshift(["挖矿一轮完成", "+"+(rate*24).toFixed(4)+" PKC"]);
+    if (u.invitedBy && !u.inviteRoundRewarded) {
+      const inv = db.users[u.invitedBy];
+      if (inv) { inv.pkc += 7; inv.inviteReward = (inv.inviteReward||0) + 7; inv.records.unshift(["邀请好友挖满一轮奖励", "+7.0000 PKC"]); }
+      u.inviteRoundRewarded = true;
+    }
     saveDb(); return 0;
   }
   return mined;
@@ -42,7 +50,7 @@ function walletView(u) {
   return {
     pkc: u.pkc + mined, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), profile: u.profile || { nickname: "", bio: "", avatar: "" }
+    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {
@@ -102,6 +110,7 @@ app.post("/api/mine/start", async (req, res) => {
     u.mineRate=currentRate();
     u.mineStart = Date.now();
     u.records.unshift(["开始挖矿（24小时一轮）", "+"+(u.mineRate*24)+" PKC/轮"]);
+    if (u.invitedBy && !u.inviteFirstMineRewarded) { u.pkc += 5; u.inviteReward = (u.inviteReward||0) + 5; u.inviteFirstMineRewarded = true; u.records.unshift(["受邀首次挖矿奖励", "+5.0000 PKC"]); }
     saveDb();
   }
   res.json({ ok: true, ...walletView(u) });
@@ -180,6 +189,21 @@ app.post("/api/payout", async (req, res) => {
   }
 });
 
+app.post("/api/invite/bind", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const code=String(req.body.code||"").trim().toUpperCase(); if(!code) return res.json({ok:false,error:"请输入邀请码"});
+  const u=getUser(me.uid,me.username);
+  if(u.invitedBy) return res.json({ok:false,error:"你已绑定过邀请码"});
+  if(code===u.inviteCode) return res.json({ok:false,error:"不能邀请自己"});
+  const invUid=Object.keys(db.users).find(k=>db.users[k].inviteCode===code);
+  if(!invUid) return res.json({ok:false,error:"邀请码不存在"});
+  const inv=db.users[invUid];
+  u.invitedBy=invUid; u.pkc+=5; u.inviteReward=(u.inviteReward||0)+5;
+  u.records.unshift(["填写邀请码奖励","+5.0000 PKC"]);
+  inv.pkc+=3; inv.inviteCount=(inv.inviteCount||0)+1; inv.inviteReward=(inv.inviteReward||0)+3;
+  inv.records.unshift(["邀请好友绑定奖励","+3.0000 PKC"]);
+  saveDb(); res.json({ok:true,...walletView(u)});
+});
 app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate()})});
 app.get("/api/plaza", (req,res)=>{ res.json({ok:true,messages:(db.plaza||[]).slice(-50)}); });
 app.post("/api/plaza/send", async (req,res)=>{
