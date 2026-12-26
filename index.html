@@ -822,18 +822,34 @@ function renderWallet(){
   var r=document.getElementById("records");
   r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
 }
-function addRecord(t,v){records.unshift([t,v]);renderWallet()}
+function addRecord(t,v){records.unshift([t,v]);renderWallet();saveLocal()}
+function saveLocal(){
+  if(!user)return;
+  try{localStorage.setItem("pkc_wallet_"+user.username,JSON.stringify({
+    pkc:mining.on?mining.base:wallet.pkc,pku:wallet.pku,
+    mineStart:mining.on?mining.start:0,records:records,totalMined:totalMined}))}catch(e){}
+}
+function loadLocal(){
+  if(!user)return null;
+  try{return JSON.parse(localStorage.getItem("pkc_wallet_"+user.username)||"null")}catch(e){return null}
+}
 window.loadWallet=async function(){
   if(!window.accessToken)return;
   try{
     var r=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken})});
     var d=await r.json();if(!d.ok)return;
+    var local=loadLocal();
+    if(local && ((local.pkc||0)>d.pkc || (local.pku||0)>d.pku || (local.mineStart && !d.mining))){
+      var rr=await fetch("/api/wallet/restore",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({accessToken:window.accessToken,pkc:local.pkc,pku:local.pku,mineStart:local.mineStart,records:local.records})});
+      var rd=await rr.json();if(rd.ok)d=rd;
+    }
     wallet.pkc=d.pkc;wallet.pku=d.pku;records=d.records||[];totalMined=d.totalMined||0;
     if(d.mining){mining.on=true;mining.start=d.mineStart;mining.base=d.pkc-d.mined;
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
     if(d.profile)applyProfile(d.profile);
-    unlockMining();renderWallet();
+    unlockMining();renderWallet();saveLocal();
   }catch(e){}
 };
 function openMine(){
@@ -878,7 +894,7 @@ document.getElementById("bolt").addEventListener("click",function(){
     this.classList.add("mining");
     document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";
     document.getElementById("ticker-status").textContent="挖矿进行中，PKC 实时入钱包";
-    addRecord("开始挖矿（24小时一轮）","+12 PKC/轮");showToast("⛏️ 开始挖矿，24小时挖 12 PKC");
+    addRecord("开始挖矿（24小时一轮）","+12 PKC/轮");saveLocal();showToast("⛏️ 开始挖矿，24小时挖 12 PKC");
   }else showToast("⛏️ 挖矿进行中，本轮剩余 "+document.getElementById("remain").textContent);
 });
 setInterval(function(){
@@ -891,7 +907,7 @@ setInterval(function(){
   if(left<=0){mining.on=false;document.getElementById("bolt").classList.remove("mining");
     document.getElementById("mining-hint").textContent="本轮挖矿完成，点击闪电开始下一轮";
     addRecord("挖矿一轮完成","+12.0000 PKC");}
-  renderWallet();
+  renderWallet();saveLocal();
 },500);
 async function recharge(){
   if(!user){showToast("🔒 请先 Pi 登录再充值");return}

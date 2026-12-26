@@ -10,7 +10,7 @@ const KEY = () => (process.env.PI_API_KEY || "").trim();
 const SEED = () => (process.env.PI_WALLET_SEED || "").trim();
 
 /* ===== 钱包/挖矿数据（服务端保存） ===== */
-const DB_FILE = "./wallet-db.json";
+const DB_FILE = process.env.WALLET_DB || (fs.existsSync("/data") ? "/data/wallet-db.json" : "./wallet-db.json");
 let db = { users: {}, processed: {} };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); } catch (e) {}
 function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
@@ -67,6 +67,23 @@ app.post("/api/profile", async (req, res) => {
   u.profile = { nickname, bio, avatar: avatar || u.profile.avatar || "" };
   saveDb();
   res.json({ ok: true, profile: u.profile });
+});
+
+app.post("/api/wallet/restore", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username);
+  settle(u);
+  const pkc = Number(req.body.pkc), pku = Number(req.body.pku), mineStart = Number(req.body.mineStart);
+  if (pkc > u.pkc && pkc < 100000) u.pkc = pkc;
+  if (pku > u.pku && pku < 100000) u.pku = pku;
+  if (!u.mineStart && mineStart > 0 && Date.now() - mineStart < 86400000 && mineStart <= Date.now()) u.mineStart = mineStart;
+  if (Array.isArray(req.body.records)) {
+    const seen = new Set(u.records.map(r => r.join("|")));
+    req.body.records.slice(0, 30).forEach(r => { if (Array.isArray(r) && !seen.has(r.join("|"))) u.records.push([String(r[0]).slice(0,60), String(r[1]).slice(0,40)]); });
+  }
+  saveDb();
+  res.json({ ok: true, ...walletView(u) });
 });
 
 app.post("/api/mine/start", async (req, res) => {
