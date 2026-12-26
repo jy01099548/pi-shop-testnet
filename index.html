@@ -1037,7 +1037,7 @@ function openApps(){
     var pic=a.img?'<img src="'+a.img+'" style="width:100%;height:110px;object-fit:cover;border-radius:12px">'
       :'<div style="height:110px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:44px">π</div>';
     var btn=a.link?'<a class="mine-btn" style="display:block;text-align:center;text-decoration:none" href="'+a.link+'" target="_blank">打开应用</a>'
-      :'<button class="mine-btn" style="width:100%" onclick="showToast('链接待更新，敬请期待')">打开应用</button>';
+      :'<button class="mine-btn" style="width:100%" onclick="showToast(&quot;链接待更新&quot;)">打开应用</button>';
     return '<section class="mine-card" style="margin:0">'+pic+'<h3 style="margin:.6rem 0 .2rem">'+a.name+'</h3><p class="mine-note">'+a.desc+'</p>'+btn+'</section>';
   }).join("");
   window.scrollTo(0,0);
