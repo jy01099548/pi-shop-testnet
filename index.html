@@ -1087,7 +1087,7 @@ function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function openService(){
   document.getElementById("page-shop").hidden=true;
   ["page-mine","page-apps","page-yangmao"].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});
-  document.getElementById("page-service").hidden=false;window.scrollTo(0,0);loadPlaza();
+  document.getElementById("page-service").hidden=false;window.scrollTo(0,0);loadPlaza();if(!window.accessToken&&localStorage.getItem("pi_user")&&window.login)login();
 }
 function loadPlaza(){
   fetch("/api/plaza").then(function(r){return r.json()}).then(function(d){
@@ -1096,13 +1096,15 @@ function loadPlaza(){
     box.scrollTop=box.scrollHeight;
   }).catch(function(){});
 }
-function sendPlaza(){
+async function sendPlaza(){
+  if(!window.accessToken&&window.login)await login();
   if(!window.accessToken){showToast("请先 Pi 登录再聊天");return}
   var v=document.getElementById("plaza-input").value.trim();if(!v)return;
   fetch("/api/plaza/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,text:v})})
   .then(function(r){return r.json()}).then(function(d){if(d.ok){document.getElementById("plaza-input").value="";loadPlaza()}else showToast(d.error||"发送失败")}).catch(function(){showToast("发送失败")});
 }
-function sendSuggest(){
+async function sendSuggest(){
+  if(!window.accessToken&&window.login)await login();
   if(!window.accessToken){showToast("请先 Pi 登录再提交");return}
   var v=document.getElementById("suggest-input").value.trim();if(!v){showToast("先写下建议");return}
   fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,text:v})})
