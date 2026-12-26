@@ -42,7 +42,7 @@ function walletView(u) {
   return {
     pkc: u.pkc + mined, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, records: u.records.slice(0, 30), profile: u.profile || { nickname: "", bio: "", avatar: "" }
+    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {

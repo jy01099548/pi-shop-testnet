@@ -424,6 +424,18 @@
     </button>
 
     <section class="products" id="products"></section><p style="margin:1.6rem auto 0;max-width:42rem;text-align:center;font-size:.88rem;line-height:1.7;color:var(--shop-dim);">💡支付走Pi官方弹窗，安全放心；付款后保留订单号，联系店主交付。当前为Testnet测试币，主网开通后收真Pi。</p>
+<section style="margin:1.2rem auto;max-width:42rem;background:rgba(255,255,255,.75);border:1px solid #e9d5ff;border-radius:18px;padding:1rem;text-align:center">
+  <h3 style="color:#5b21b6;margin:.2rem 0">📉 挖矿递减图</h3>
+  <p id="halving-info" style="font-size:.9rem;color:#4c1d95;margin:.4rem 0">当前阶段：0.5 PKC/小时 · 每人每天产 12 PKC</p>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:1.2rem;height:120px;margin:.8rem 0">
+    <div><div id="bar1" style="width:44px;height:100px;background:linear-gradient(180deg,#a855f7,#6d28d9);border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">现在<br>12/天</div></div>
+    <div><div id="bar2" style="width:44px;height:50px;background:#c4b5fd;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">500万<br>6/天</div></div>
+    <div><div id="bar3" style="width:44px;height:25px;background:#ddd6fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1000万<br>3/天</div></div>
+    <div><div id="bar4" style="width:44px;height:13px;background:#ede9fe;border-radius:8px 8px 0 0;margin:auto"></div><div style="font-size:.78rem;margin-top:.3rem">1500万<br>1.5/天</div></div>
+  </div>
+  <p id="halving-next" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">距离下一次减产还差 5,000,000 PKC</p>
+  <p id="user-count" style="font-size:.88rem;color:#6d28d9;margin:.3rem 0">👥 已有 0 位矿工加入</p>
+</section>
   </main>
 </div>
 
@@ -865,13 +877,14 @@ setInterval(function(){
 
 <script>
 /* ===== 挖矿系统逻辑（预览演示余额） ===== */
-var mineRate=0.5;var wallet={pkc:0,pku:0}, mining={on:false,start:0,base:0}, totalMined=0, records=[];
+var mineRate=0.5,userCount=0;var wallet={pkc:0,pku:0}, mining={on:false,start:0,base:0}, totalMined=0, records=[];
 function fmt(n,d){return n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d})}
 function renderWallet(){
   document.getElementById("bal-pkc").textContent=fmt(wallet.pkc,4);
   document.getElementById("bal-pku").textContent=fmt(wallet.pku,2);
   document.getElementById("ticker-total").textContent=fmt(totalMined,4)+" PKC";
   var sp=document.getElementById("mine-speed");if(sp)sp.textContent=mineRate+" PKC/小时";var rs=document.getElementById("rules-speed");if(rs)rs.textContent=mineRate;
+  var hi=document.getElementById("halving-info");if(hi){var stage=totalMined>=15000000?4:totalMined>=10000000?3:totalMined>=5000000?2:1;var nextAt=[5000000,10000000,15000000,21000000][stage-1];var remain=Math.max(0,nextAt-totalMined);var perDay=mineRate*24;hi.textContent="当前第 "+stage+" 阶段："+mineRate+" PKC/小时 · 每人每天产 "+perDay+" PKC · 全站已挖 "+fmt(totalMined,2)+" PKC";var hn=document.getElementById("halving-next");if(hn)hn.textContent=stage<4?("距离下一次减产还差 "+fmt(remain,2)+" PKC，约需 "+Math.ceil(remain/perDay).toLocaleString()+" 人·天挖满"):"已到最后阶段，挖完 2100 万为止";var uc=document.getElementById("user-count");if(uc)uc.textContent="👥 已有 "+userCount+" 位矿工加入";for(var bi=1;bi<=4;bi++){var bar=document.getElementById("bar"+bi);if(bar)bar.style.outline=(bi===stage?"3px solid #f59e0b":"none")}}
   var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc,4)+" PKC";
   var r=document.getElementById("records");
   r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
@@ -898,7 +911,7 @@ window.loadWallet=async function(){
         body:JSON.stringify({accessToken:window.accessToken,pkc:local.pkc,pku:local.pku,mineStart:local.mineStart,records:local.records})});
       var rd=await rr.json();if(rd.ok)d=rd;
     }
-    wallet.pkc=d.pkc;if(d.rate)mineRate=d.rate;wallet.pku=d.pku;records=d.records||[];totalMined=d.totalMined||0;
+    wallet.pkc=d.pkc;if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||[];totalMined=d.totalMined||0;
     if(d.mining){mining.on=true;mining.start=d.mineStart;mining.base=d.pkc-d.mined;
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
@@ -944,7 +957,7 @@ document.getElementById("bolt").addEventListener("click",function(){
   wrap.appendChild(f);setTimeout(function(){f.remove()},1450);
   if(!mining.on){
     mining.on=true;mining.start=Date.now();mining.base=wallet.pkc;
-    if(window.accessToken){fetch("/api/mine/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken})}).then(function(r){return r.json()}).then(function(d){if(d.ok){mining.start=d.mineStart;mining.base=d.pkc-d.mined;if(d.rate)mineRate=d.rate;wallet.pku=d.pku;records=d.records||records;totalMined=d.totalMined||totalMined;renderWallet()}}).catch(function(){});}
+    if(window.accessToken){fetch("/api/mine/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken})}).then(function(r){return r.json()}).then(function(d){if(d.ok){mining.start=d.mineStart;mining.base=d.pkc-d.mined;if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;totalMined=d.totalMined||totalMined;renderWallet()}}).catch(function(){});}
     this.classList.add("mining");
     document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";
     document.getElementById("ticker-status").textContent="挖矿进行中，PKC 实时入钱包";
@@ -970,7 +983,7 @@ async function recharge(){
   if(window.accessToken){
     try{await Pi.createPayment({amount:amt,memo:"充值 Pi 兑换 PKU",metadata:{type:"recharge-pku"}},{
       onReadyForServerApproval:function(id){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})})},
-      onReadyForServerCompletion:function(id,txid){fetch("/api/recharge/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,paymentId:id,txid:txid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(d.rate)mineRate=d.rate;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 充值成功，PKU 已到账")}else showToast("充值核对失败")})},
+      onReadyForServerCompletion:function(id,txid){fetch("/api/recharge/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,paymentId:id,txid:txid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 充值成功，PKU 已到账")}else showToast("充值核对失败")})},
       onCancel:function(){showToast("已取消充值")},onError:function(e){showToast("充值失败："+(e.message||e))}});}catch(e){showToast("充值失败："+(e.message||e))}
     return;
   }
@@ -986,7 +999,7 @@ async function withdraw(){
     showToast("⏳ 提币处理中…");
     try{var r=await fetch("/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,amount:amt})});
       var d=await r.json();
-      if(d.ok){if(d.rate)mineRate=d.rate;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 提币成功，到账 "+fmt(d.piAmount,4)+" Pi")}
+      if(d.ok){if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 提币成功，到账 "+fmt(d.piAmount,4)+" Pi")}
       else showToast(d.error||"提币失败");
     }catch(e){showToast("提币失败")}
     return;
