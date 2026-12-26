@@ -448,8 +448,20 @@
   <div class="mine-wrap">
     <button type="button" class="back-btn" onclick="backShop()">← 返回首页</button>
     <section class="mine-card profile">
-      <img src="1798258871923.png" alt="头像">
+      <img id="profile-avatar" src="1798258871923.png" alt="头像">
       <div><h2 id="profile-name" style="margin:0">未登录</h2><p class="mine-note" id="profile-sub" style="margin:.3rem 0 0">点首页「Pi 登录」后显示个人资料</p></div>
+    </section>
+    <section class="mine-card">
+      <h2>个人资料修改</h2>
+      <div class="mine-row" style="align-items:center">
+        <img id="avatar-preview" src="1798258871923.png" alt="头像预览" style="width:64px;height:64px;border-radius:50%;object-fit:cover">
+        <label class="mine-btn" for="avatar-input" style="display:inline-block">上传头像</label>
+        <input id="avatar-input" type="file" accept="image/*" hidden>
+      </div>
+      <div class="mine-row"><input id="profile-nickname" type="text" maxlength="24" placeholder="昵称"></div>
+      <div class="mine-row"><input id="profile-bio" type="text" maxlength="80" placeholder="个人简介"></div>
+      <div class="mine-row"><button class="mine-btn" onclick="saveProfile()">保存资料</button></div>
+      <p class="mine-note">头像会自动裁成圆形，保存后在「我的」页面显示。</p>
     </section>
     <section class="mine-card">
       <h2>👛 我的钱包</h2>
@@ -820,6 +832,7 @@ window.loadWallet=async function(){
     if(d.mining){mining.on=true;mining.start=d.mineStart;mining.base=d.pkc-d.mined;
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
+    if(d.profile)applyProfile(d.profile);
     unlockMining();renderWallet();
   }catch(e){}
 };
@@ -915,6 +928,40 @@ document.getElementById("recharge-amt").addEventListener("input",function(){
   var a=parseFloat(this.value);document.getElementById("recharge-preview").textContent=a>0?("自动兑换到账："+fmt(a*10,2)+" PKU"):"";});
 document.getElementById("withdraw-amt").addEventListener("input",function(){
   var a=parseFloat(this.value);document.getElementById("withdraw-preview").textContent=a>0?("手续费 "+fmt(a*0.05,2)+"，实际到账 "+fmt(a*0.95,2)):"";});
+var pendingAvatar="";
+function applyProfile(pr){
+  if(pr.avatar){document.getElementById("profile-avatar").src=pr.avatar;document.getElementById("avatar-preview").src=pr.avatar;}
+  if(pr.nickname){document.getElementById("profile-nickname").value=pr.nickname;document.getElementById("profile-name").textContent=pr.nickname;}
+  if(pr.bio){document.getElementById("profile-bio").value=pr.bio;document.getElementById("profile-sub").textContent=pr.bio;}
+}
+document.getElementById("avatar-input").addEventListener("change",function(){
+  var file=this.files&&this.files[0];if(!file)return;
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    var c=document.createElement("canvas");c.width=c.height=256;
+    var side=Math.min(img.width,img.height);
+    c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);
+    pendingAvatar=c.toDataURL("image/jpeg",0.85);
+    document.getElementById("avatar-preview").src=pendingAvatar;
+    URL.revokeObjectURL(url);showToast("头像已选好，点保存资料生效");
+  };
+  img.src=url;
+});
+async function saveProfile(){
+  if(!user){showToast("🔒 请先 Pi 登录再修改资料");return}
+  var pr={nickname:document.getElementById("profile-nickname").value.trim(),
+          bio:document.getElementById("profile-bio").value.trim(),avatar:pendingAvatar};
+  if(window.accessToken){
+    try{var r=await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({accessToken:window.accessToken,nickname:pr.nickname,bio:pr.bio,avatar:pr.avatar})});
+      var d=await r.json();
+      if(d.ok){applyProfile(d.profile);pendingAvatar="";showToast("✅ 个人资料已保存")}
+      else showToast(d.error||"保存失败");
+    }catch(e){showToast("保存失败")}
+    return;
+  }
+  applyProfile(pr);pendingAvatar="";showToast("✅ 个人资料已保存（预览演示）");
+}
 renderWallet();
 </script>
 </body>

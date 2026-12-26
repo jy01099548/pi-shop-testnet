@@ -15,7 +15,8 @@ let db = { users: {}, processed: {} };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); } catch (e) {}
 function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
 function getUser(uid, username) {
-  if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [] };
+  if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [], profile: { nickname: "", bio: "", avatar: "" } };
+  if (!db.users[uid].profile) db.users[uid].profile = { nickname: "", bio: "", avatar: "" };
   if (username) db.users[uid].username = username;
   return db.users[uid];
 }
@@ -36,7 +37,7 @@ function walletView(u) {
   return {
     pkc: u.pkc + mined, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, records: u.records.slice(0, 30)
+    totalMined, records: u.records.slice(0, 30), profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {
@@ -51,6 +52,21 @@ app.post("/api/wallet", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
   res.json({ ok: true, username: me.username, ...walletView(getUser(me.uid, me.username)) });
+});
+
+app.post("/api/profile", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const nickname = String(req.body.nickname || "").slice(0, 24);
+  const bio = String(req.body.bio || "").slice(0, 80);
+  const avatar = String(req.body.avatar || "");
+  if (avatar && (!avatar.startsWith("data:image/") || avatar.length > 400000)) {
+    return res.status(400).json({ ok: false, error: "头像图片过大" });
+  }
+  const u = getUser(me.uid, me.username);
+  u.profile = { nickname, bio, avatar: avatar || u.profile.avatar || "" };
+  saveDb();
+  res.json({ ok: true, profile: u.profile });
 });
 
 app.post("/api/mine/start", async (req, res) => {
