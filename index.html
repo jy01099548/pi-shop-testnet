@@ -378,6 +378,11 @@
       <p class="sub">每 24 小时一轮，挖到的 PKC 直接进入钱包余额</p>
       <div class="bolt-wrap" id="bolt-wrap"><button type="button" class="bolt locked" id="bolt" aria-label="点击闪电挖矿"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset=".55" stop-color="#ffc107"/><stop offset="1" stop-color="#ff8f00"/></linearGradient></defs><path d="M7 2v11h3v9l7-12h-4l4-8z" fill="url(#boltGold)"/></svg></button></div>
       <p class="mining-hint" id="mining-hint">🔒 请先 Pi 登录，再点击绿色闪电开始挖矿</p>
+      <div style="text-align:center;margin:.6rem 0;padding:.7rem;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(253,224,71,.55)">
+        <div style="font-size:.85rem;opacity:.9">💎 我的总资产（挖矿总 PKC）</div>
+        <div id="total-assets" style="font-size:1.9rem;font-weight:800;color:#fde68a;line-height:1.25">0.0000 PKC</div>
+        <div style="font-size:.78rem;opacity:.85">实时动态增长 · 已进入钱包余额</div>
+      </div>
       <div class="mining-stats">
         <div><span>本轮已挖</span><b id="mined">0.0000 PKC</b></div>
         <div><span>挖矿速度</span><b>0.5 PKC/小时</b></div>
@@ -833,6 +838,7 @@ function renderWallet(){
   document.getElementById("bal-pkc").textContent=fmt(wallet.pkc,4);
   document.getElementById("bal-pku").textContent=fmt(wallet.pku,2);
   document.getElementById("ticker-total").textContent=fmt(totalMined,4)+" PKC";
+  var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc,4)+" PKC";
   var r=document.getElementById("records");
   r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
 }
