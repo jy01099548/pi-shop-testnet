@@ -22,24 +22,27 @@ function getUser(uid, username) {
   if (username) db.users[uid].username = username;
   return db.users[uid];
 }
+const TOTAL_SUPPLY=21000000;
+function totalMinedAll(){return Object.values(db.users).reduce((sum,x)=>sum+x.pkc+(x.mineStart?Math.min((x.mineRate||0.5)*24,(Date.now()-x.mineStart)/1000*(x.mineRate||0.5)/3600):0),0)}
+function currentRate(){const t=totalMinedAll();if(t>=15000000)return 0.0625;if(t>=10000000)return 0.125;if(t>=5000000)return 0.25;return 0.5}
 function settle(u) {
   if (!u.mineStart) return 0;
   const elapsed = (Date.now() - u.mineStart) / 1000;
-  const mined = Math.min(12, elapsed * 0.5 / 3600);
+  const rate=u.mineRate||0.5; const mined = Math.min(rate*24, elapsed * rate / 3600);
   if (elapsed >= 86400) {
-    u.pkc += 12; u.mineStart = 0;
-    u.records.unshift(["挖矿一轮完成", "+12.0000 PKC"]);
+    u.pkc += rate*24; u.mineStart = 0;
+    u.records.unshift(["挖矿一轮完成", "+"+(rate*24).toFixed(4)+" PKC"]);
     saveDb(); return 0;
   }
   return mined;
 }
 function walletView(u) {
   const mined = settle(u);
-  const totalMined = Object.values(db.users).reduce((s, x) => s + x.pkc + (x.mineStart ? Math.min(12, (Date.now() - x.mineStart) / 1000 * 0.5 / 3600) : 0), 0);
+  const totalMined = totalMinedAll();
   return {
     pkc: u.pkc + mined, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, records: u.records.slice(0, 30), profile: u.profile || { nickname: "", bio: "", avatar: "" }
+    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, records: u.records.slice(0, 30), profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {
@@ -95,8 +98,10 @@ app.post("/api/mine/start", async (req, res) => {
   const u = getUser(me.uid, me.username);
   settle(u);
   if (!u.mineStart) {
+    if(totalMinedAll()>=TOTAL_SUPPLY)return res.json({ok:false,error:"PKC 已挖完"});
+    u.mineRate=currentRate();
     u.mineStart = Date.now();
-    u.records.unshift(["开始挖矿（24小时一轮）", "+12 PKC/轮"]);
+    u.records.unshift(["开始挖矿（24小时一轮）", "+"+(u.mineRate*24)+" PKC/轮"]);
     saveDb();
   }
   res.json({ ok: true, ...walletView(u) });
