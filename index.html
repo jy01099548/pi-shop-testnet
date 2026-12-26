@@ -969,7 +969,7 @@ document.getElementById("bolt").addEventListener("click",function(){
 setInterval(function(){
   if(!mining.on)return;
   var elapsed=(Date.now()-mining.start)/1000, mined=Math.min(mineRate*24,elapsed*mineRate/3600);
-  wallet.pkc=mining.base+mined;totalMined=Math.max(totalMined,wallet.pkc);
+  wallet.pkc=mining.base+mined;var __d=mined-(window.__lastMined||0);if(__d>0&&__d<0.01)totalMined+=__d;window.__lastMined=mined;
   document.getElementById("mined").textContent=fmt(mined,4)+" PKC";
   var left=Math.max(0,86400-elapsed),h=Math.floor(left/3600),m=Math.floor(left%3600/60),sec=Math.floor(left%60);
   document.getElementById("remain").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
@@ -1131,7 +1131,7 @@ async function sendSuggest(){
   .then(function(r){return r.json()}).then(function(d){if(d.ok){document.getElementById("suggest-input").value="";document.getElementById("suggest-done").textContent="✅ 已提交，谢谢你的建议！"}else showToast(d.error||"提交失败")}).catch(function(){showToast("提交失败")});
 }
 window.syncStats=function(){if(!window.accessToken)return;fetch("/api/stats").then(function(r){return r.json()}).then(function(d){if(d.ok){totalMined=Math.max(totalMined,d.totalMined||0);userCount=d.userCount||0;if(d.rate&&!mining.on)mineRate=d.rate;renderWallet()}}).catch(function(){})}
-setInterval(syncStats,30000);
+setInterval(syncStats,5000);
 renderWallet();
 </script>
 </body>
