@@ -528,6 +528,8 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
       <h2>🎁 邀请好友得 PKC</h2>
       <p class="mine-note">我的邀请码：<b id="invite-code" style="font-size:1.1rem;color:#7c3aed">登录后显示</b>
       <button class="mine-btn" onclick="copyInvite()">复制邀请码</button></p>
+      <p class="mine-note">我的邀请链接：<span id="invite-link" style="word-break:break-all;color:#7c3aed">登录后显示</span></p>
+      <p><button class="mine-btn" onclick="copyInviteLink()">🔗 复制邀请链接</button></p>
       <p class="mine-note" id="invite-stats">已邀请 0 人 · 累计邀请奖励 0 PKC</p>
       <p class="mine-note">· 朋友填你的邀请码：你得 3 PKC，朋友得 5 PKC<br>· 朋友第一次挖矿：朋友再得 5 PKC<br>· 朋友挖满 24 小时：你再得 7 PKC</p>
       <div class="mine-row" id="invite-bind-row"><input id="invite-input" type="text" placeholder="填朋友的邀请码"><button class="mine-btn" onclick="bindInvite()">绑定得 5 PKC</button></div>
@@ -930,7 +932,7 @@ window.loadWallet=async function(){
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
     if(d.profile)applyProfile(d.profile);
-    if(d.inviteCode){document.getElementById("invite-code").textContent=d.inviteCode;
+    if(d.inviteCode){document.getElementById("invite-code").textContent=d.inviteCode;document.getElementById("invite-link").textContent=location.origin+location.pathname+"?ref="+d.inviteCode;var _ref=localStorage.getItem("pkc-ref");if(_ref&&!d.invitedBy&&_ref!==d.inviteCode){localStorage.removeItem("pkc-ref");fetch("/api/invite/bind",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,code:_ref})}).then(function(r){return r.json()}).then(function(j){if(j.ok){showToast("🎁 邀请绑定成功 +5 PKC");loadWallet()}else showToast(j.error||"绑定失败")}).catch(function(){})}
       document.getElementById("invite-stats").textContent="已邀请 "+(d.inviteCount||0)+" 人 · 累计邀请奖励 "+fmt(d.inviteReward||0,2)+" PKC";
       document.getElementById("invite-bind-row").hidden=!!d.invitedBy;
       document.getElementById("invite-bound").hidden=!d.invitedBy;}
@@ -1048,6 +1050,8 @@ document.getElementById("avatar-input").addEventListener("change",function(){
   };
   img.src=url;
 });
+function copyInviteLink(){var c=document.getElementById("invite-link").textContent;if(c&&c!=="登录后显示"){navigator.clipboard&&navigator.clipboard.writeText(c);showToast("✅ 邀请链接已复制，发给好友吧")}else showToast("请先 Pi 登录")}
+(function(){var ref=new URLSearchParams(location.search).get("ref");if(ref){localStorage.setItem("pkc-ref",ref);showToast("🎁 已收到邀请，Pi 登录后自动绑定得奖励")}})();
 function copyInvite(){var c=document.getElementById("invite-code").textContent;if(c&&c!=="登录后显示"){navigator.clipboard&&navigator.clipboard.writeText(c);showToast("✅ 邀请码已复制："+c)}else showToast("请先 Pi 登录")}
 async function bindInvite(){
   if(!window.accessToken){showToast("🔒 请先 Pi 登录");return}
