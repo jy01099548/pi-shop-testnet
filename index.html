@@ -979,6 +979,32 @@ async function saveProfile(){
   applyProfile(pr);pendingAvatar="";showToast("✅ 个人资料已保存（预览演示）");
 }
 
+/* 回到首页保持登录：记住登录状态，自动恢复并显示挖矿数量 */
+(function(){
+  try{
+    var savedUser=localStorage.getItem("pi_user");
+    if(savedUser){
+      document.getElementById("pi-login").textContent="👤 "+savedUser;
+      var local=null;
+      try{local=JSON.parse(localStorage.getItem("pkc_wallet_"+savedUser)||"null")}catch(e){}
+      if(local){
+        wallet.pkc=local.pkc||0;wallet.pku=local.pku||0;records=local.records||[];totalMined=local.totalMined||0;
+        if(local.mineStart && Date.now()-local.mineStart<86400000){
+          mining.on=true;mining.start=local.mineStart;mining.base=local.pkc||0;
+          document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";
+        }
+        renderWallet();
+      }
+      if(window.Pi && typeof login==="function"){login();}
+    }
+  }catch(e){}
+})();
+setInterval(function(){
+  try{if(user && user.username && window.accessToken){
+    localStorage.setItem("pi_user",user.username);
+  }}catch(e){}
+},1000);
+
 renderWallet();
 </script>
 </body>
