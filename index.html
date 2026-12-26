@@ -299,6 +299,8 @@
 /* ===== 挖矿系统（新增，其余UI不变） ===== */
 .mining-ticker{margin:0 auto 1rem;max-width:42rem;background:rgba(0,0,0,.28);border:1px solid rgba(255,193,7,.45);color:#ffe9a8;border-radius:999px;padding:.55rem 1rem;text-align:center;font-size:.9rem;overflow:hidden;white-space:nowrap}
 .mining-ticker b{color:#7CFC9A}
+img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes logoFlip{0%,70%{transform:rotateY(0)}85%{transform:rotateY(360deg)}100%{transform:rotateY(360deg)}}
 .mining-ticker .ticker-inner{display:inline-block;padding-left:100%;animation:tickerScroll 14s linear infinite}
 @keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .mining-card{position:relative;overflow:hidden;margin-top:1.15rem;text-align:center;border-radius:18px;padding:1.4rem 1.2rem;background:linear-gradient(160deg,#4a1d8f,#2a1450);color:#fff;box-shadow:0 12px 30px rgba(42,20,80,.35)}
@@ -363,7 +365,7 @@
   <main class="shop-wrap">
     <div class="mining-ticker"><span class="ticker-inner">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span></span></div>
     <header class="shop-hero">
-      <img src="1798258871923.png" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
+      <img src="logo.jpg" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
       <h1 class="shop-name">派酷☕咖啡</h1>
       <p class="shop-tag">Pi AI设计小店 · 用 Pi 买设计</p>
       <span class="shop-pill">模板 / 文案 / 封面 / 3D 提示词</span><nav class="top-nav"><button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">首页</button><span>｜</span><button type="button" onclick="openYangmao()">羊毛情报</button><span>｜</span><button type="button" onclick="location.href='products.html'">商品</button><span>｜</span><button type="button" onclick="document.getElementById('claim-btn').scrollIntoView({behavior:'smooth',block:'center'})">领取测试币</button><span>｜</span><button type="button" onclick="showToast('🧾 我的订单：付款后保留订单号，联系店主交付')">我的订单</button></nav>
