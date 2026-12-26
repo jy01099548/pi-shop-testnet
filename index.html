@@ -44,7 +44,7 @@
   .shop-name { margin:.45rem 0 0; font-size:2rem; font-weight:800; letter-spacing:.02em; color:#fff; }
   .shop-tag { margin:.5rem 0 0; font-size:.95rem; color:#e9defc; }
   .shop-pill { display:inline-block; margin-top:.9rem; background:#f7b731; color:#2a1548;
-    font-size:.82rem; font-weight:700; padding:.42rem 1.15rem; border-radius:999px; }
+    font-size:.82rem; font-weight:700; padding:.42rem 1.15rem; border-radius:999px; } .top-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.3rem;margin-top:1.15rem} .top-nav button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(245,184,65,.6);border-radius:999px;padding:.5rem 1rem;font-weight:700;transition:all .16s} .top-nav button:hover{background:#f5b841;color:#2a1548;transform:translateY(-1px)} .top-nav span{color:#f5b841}
 
   .login-bar { margin-top:1.9rem; background:#fff; border-radius:16px; padding:1.05rem 1.2rem;
     display:flex; align-items:center; justify-content:space-between; gap:1rem;
@@ -306,7 +306,7 @@
       <img src="1798258871923.png" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
       <h1 class="shop-name">派酷☕咖啡</h1>
       <p class="shop-tag">Pi AI设计小店 · 用 Pi 买设计</p>
-      <span class="shop-pill">模板 / 文案 / 封面 / 3D 提示词</span>
+      <span class="shop-pill">模板 / 文案 / 封面 / 3D 提示词</span><nav class="top-nav"><button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">首页</button><span>｜</span><button type="button" onclick="openYangmao()">羊毛情报</button><span>｜</span><button type="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">商品</button><span>｜</span><button type="button" onclick="document.getElementById('claim-btn').scrollIntoView({behavior:'smooth',block:'center'})">领取测试币</button><span>｜</span><button type="button" onclick="showToast('🧾 我的订单：付款后保留订单号，联系店主交付')">我的订单</button></nav>
     </header>
 
     <section class="login-bar">
