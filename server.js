@@ -245,12 +245,12 @@ app.post("/api/suggest", async (req,res)=>{
 function getWorld(u){if(!u.world)u.world={heroes:[],eggs:0,scrolls:0,shards:0,starter:false};return u.world}
 function heroRate(t){return 0.05*Math.pow(2,t-1)}
 function worldPending(u){var now=Date.now();return getWorld(u).heroes.reduce(function(s,h){return s+heroRate(h.tier)*Math.min(24,(now-h.since)/3600000)},0)}
-function worldView(u){settle(u);return {pkc:u.pkc,pending:worldPending(u),world:getWorld(u),market:(db.market||[]).map(function(x){return {id:x.id,type:x.type,tier:x.tier,price:x.price,seller:x.sellerName}})}}
+function worldView(u){var mined=settle(u);return {pkc:u.pkc+mined,pending:worldPending(u),world:getWorld(u),market:(db.market||[]).map(function(x){return {id:x.id,type:x.type,tier:x.tier,price:x.price,seller:x.sellerName}})}}
 app.post("/api/world",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});res.json({ok:true,...worldView(getUser(me.uid,me.username))})});
 app.post("/api/world/act",async(req,res)=>{
  var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
  var u=getUser(me.uid,me.username);settle(u);var w=getWorld(u);var kind=req.body.kind;var msg="";
- function spend(n){if(u.pkc<n)return false;u.pkc-=n;return true}
+ function spend(n){if(u.pkc+settle(u)<n)return false;u.pkc-=n;return true}
  if(kind==="starter"){if(w.starter)return res.json({ok:false,error:"新手礼包已领过"});w.starter=true;w.eggs++;msg="🎁 已领 1 颗金蛋，去孵化吧"}
  else if(kind==="buyHero"){if(!spend(10))return res.json({ok:false,error:"PKC 不足，先去挖矿"});w.heroes.push({tier:1,since:Date.now()});msg="☕ 咖啡师已上岗，开始产 PKC"}
  else if(kind==="claim"){var amt=worldPending(u);if(amt<0.001)return res.json({ok:false,error:"暂无可领取产出"});u.pkc+=amt;w.heroes.forEach(function(h){h.since=Date.now()});u.records.unshift(["派酷世界产出领取","+"+amt.toFixed(4)+" PKC"]);msg="🎉 已领取 "+amt.toFixed(3)+" PKC"}
