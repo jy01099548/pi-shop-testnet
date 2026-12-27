@@ -5,8 +5,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#7c3aed55,transparent),linear-gradient(180deg,#160a2e,#241047 55%,#160a2e);color:#f5f0ff;min-height:100vh;padding-bottom:86px}
 .wrap{max-width:520px;margin:auto;padding:16px}
-.hero{position:relative;border-radius:24px;padding:22px 18px;background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#b45309);overflow:hidden;box-shadow:0 18px 40px #0008}
-.hero:before{content:"☕";position:absolute;right:-10px;top:-28px;font-size:150px;opacity:.18;transform:rotate(12deg)}
+.hero{position:relative;border-radius:24px;padding:22px 18px;background:linear-gradient(180deg,#160a2e22,#160a2ecc),url(world-banner.jpg) center/cover;overflow:hidden;box-shadow:0 18px 40px #0008;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.art{width:100%;border-radius:18px;display:block;animation:floaty 3s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.hero-face{width:100%;height:130px;border-radius:14px;background:url(world-heroes.jpg) no-repeat;background-size:500% 100%;margin-bottom:8px;box-shadow:inset 0 0 0 1px #ffffff33}
 .hero h1{margin:0;font-size:30px;letter-spacing:1px}.hero p{margin:8px 0 0;opacity:.92;line-height:1.6;font-size:14px}
 .pill{display:inline-block;background:#f5b841;color:#2a1548;font-weight:800;border-radius:999px;padding:3px 12px;font-size:12px;margin-bottom:10px}
 .bar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
@@ -50,7 +50,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   <section class="page on" id="page-home">
     <div class="card"><h2>🎁 新手礼包</h2><p>第一次进世界，免费领 1 颗金蛋，孵化你的第一位咖啡师。</p>
       <button class="btn" onclick="act('starter')">免费领金蛋</button></div>
-    <div class="card"><h2>☕ 咖啡师商店</h2><p>一阶咖啡师 <b>10 PKC</b>，每小时产 <b>0.05 PKC</b>，最高累计 24 小时，随时领取。阶位越高产出翻倍。</p>
+    <div class="card"><img class="art" src="world-heroes.jpg" alt="咖啡师图鉴" style="margin-bottom:12px"><h2>☕ 咖啡师商店</h2><p>一阶咖啡师 <b>10 PKC</b>，每小时产 <b>0.05 PKC</b>，最高累计 24 小时，随时领取。阶位越高产出翻倍。</p>
       <button class="btn" onclick="act('buyHero')">10 PKC 买一位咖啡师</button>
       <button class="btn ghost" onclick="act('claim')">领取全部产出</button></div>
     <div class="card"><h2>👥 我的咖啡师</h2><div class="grid" id="heroes"><p class="small">登录后显示</p></div></div>
@@ -65,7 +65,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   </section>
 
   <section class="page" id="page-summon">
-    <div class="card" style="text-align:center"><div style="font-size:84px" id="dragon">🐉</div>
+    <div class="card" style="text-align:center"><img class="art" id="dragon" src="world-dragon.jpg" alt="召唤神龙">
       <h2>召唤神龙</h2><p>2 PKC 一次 · 金蛋5% 卷轴15% 碎片80%</p>
       <p id="summon-result" style="font-size:17px;color:#fcd34d;font-weight:800"></p>
       <button class="btn" onclick="act('summon')">召唤一次（2 PKC）</button>
@@ -74,7 +74,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   </section>
 
   <section class="page" id="page-forge">
-    <div class="card" style="text-align:center"><div style="font-size:76px">🥚</div><h2>金蛋孵化</h2>
+    <div class="card" style="text-align:center"><img class="art" src="world-egg.jpg" alt="金蛋"><h2>金蛋孵化</h2>
       <p id="egg-info">登录后显示</p><p id="hatch-result" style="color:#fcd34d;font-weight:800"></p>
       <button class="btn" onclick="act('hatch')">孵化一颗金蛋</button></div>
     <div class="card"><h2>🔥 合成工坊</h2><p>3 张卷轴 + 5 PKC，把一位咖啡师升一阶（产出翻倍）。</p>
@@ -114,7 +114,7 @@ function render(){if(!state)return;
  document.getElementById("c-heroes").textContent=state.world.heroes.length;
  document.getElementById("c-pending").textContent=state.pending.toFixed(3);
  var h=document.getElementById("heroes");
- h.innerHTML=state.world.heroes.length?state.world.heroes.map(function(x){return '<div class="hero-card t'+x.tier+'"><div class="face">'+FACES[x.tier]+'</div><div class="rarity">'+x.tier+'阶 · '+NAMES[x.tier]+'</div><div class="small">产出 '+(0.05*Math.pow(2,x.tier-1)).toFixed(2)+' PKC/时</div></div>'}).join(""):'<p class="small">还没有咖啡师，先领新手金蛋或买一位。</p>';
+ h.innerHTML=state.world.heroes.length?state.world.heroes.map(function(x){return '<div class="hero-card t'+x.tier+'"><div class="hero-face" style="background-position:'+((x.tier-1)*25)+'% 50%"></div><div class="rarity">'+x.tier+'阶 · '+NAMES[x.tier]+'</div><div class="small">产出 '+(0.05*Math.pow(2,x.tier-1)).toFixed(2)+' PKC/时</div></div>'}).join(""):'<p class="small">还没有咖啡师，先领新手金蛋或买一位。</p>';
  var w=state.world;
  document.getElementById("materials").innerHTML="🥚 金蛋 × "+w.eggs+"　📜 卷轴 × "+w.scrolls+"　🧩 碎片 × "+w.shards;
  document.getElementById("egg-info").textContent="可孵化金蛋 × "+w.eggs;
