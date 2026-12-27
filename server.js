@@ -248,9 +248,9 @@ app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),us
 app.get("/api/plaza", (req,res)=>{ res.json({ok:true,messages:(db.plaza||[]).slice(-50)}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
-  const text=String(req.body.text||"").trim().slice(0,300); if(!text) return res.json({ok:false,error:"内容为空"});
+  const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
   if(!db.plaza) db.plaza=[];
-  db.plaza.push({name:me.username,text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const pu=getUser(me.uid,me.username); db.plaza.push({name:me.username,avatar:(pu.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
   if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
   saveDb(); res.json({ok:true});
 });
@@ -281,6 +281,43 @@ app.post("/api/redpacket/claim", async (req,res)=>{
   const got=rp.leftCount===1?rp.left:Math.max(1,Math.floor(Math.random()*(rp.left-rp.leftCount+1))+1);
   rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; u.pkc+=got;
   saveDb(); res.json({ok:true,got,...walletView(u)});
+});
+
+function findUserByName(name){return Object.values(db.users).find(u=>u.username===name)}
+app.get("/api/user-profile",(req,res)=>{const u=findUserByName(String(req.query.name||""));if(!u)return res.json({ok:false,error:"用户不存在"});res.json({ok:true,username:u.username,profile:u.profile||{}})});
+app.post("/api/friend/request", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const target=findUserByName(String(req.body.name||"").trim()); if(!target) return res.json({ok:false,error:"用户不存在"});
+  if(target.username===me.username) return res.json({ok:false,error:"不能加自己"});
+  const u=getUser(me.uid,me.username); if((u.friends||[]).includes(target.username)) return res.json({ok:false,error:"已经是好友"});
+  if(!target.friendReqs)target.friendReqs=[]; if(!target.friendReqs.includes(me.username))target.friendReqs.push(me.username);
+  saveDb(); res.json({ok:true});
+});
+app.post("/api/friend/list", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username); res.json({ok:true,friends:u.friends||[],requests:u.friendReqs||[]});
+});
+app.post("/api/friend/accept", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username); const name=String(req.body.name||"");
+  u.friendReqs=(u.friendReqs||[]).filter(n=>n!==name);
+  if(!u.friends)u.friends=[]; if(!u.friends.includes(name))u.friends.push(name);
+  const other=findUserByName(name); if(other){if(!other.friends)other.friends=[];if(!other.friends.includes(me.username))other.friends.push(me.username);}
+  saveDb(); res.json({ok:true,friends:u.friends,requests:u.friendReqs});
+});
+app.post("/api/dm/send", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username); const to=String(req.body.to||"");
+  if(!(u.friends||[]).includes(to)) return res.json({ok:false,error:"成为好友后才能私聊"});
+  const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
+  if(!db.dms)db.dms=[]; db.dms.push({from:me.username,to,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  if(db.dms.length>1000)db.dms=db.dms.slice(-1000); saveDb(); res.json({ok:true});
+});
+app.post("/api/dm/list", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const other=String(req.body.other||"");
+  const msgs=(db.dms||[]).filter(m=>(m.from===me.username&&m.to===other)||(m.from===other&&m.to===me.username)).slice(-50);
+  res.json({ok:true,messages:msgs});
 });
 app.post("/api/suggest", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
