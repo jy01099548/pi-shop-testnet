@@ -254,6 +254,34 @@ app.post("/api/plaza/send", async (req,res)=>{
   if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
   saveDb(); res.json({ok:true});
 });
+
+app.post("/api/friend/add", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username); const name=String(req.body.name||"").trim().slice(0,40);
+  if(!name||name===me.username) return res.json({ok:false,error:"请输入好友用户名"});
+  if(!u.friends)u.friends=[]; if(!u.friends.includes(name))u.friends.push(name);
+  saveDb(); res.json({ok:true,friends:u.friends});
+});
+app.post("/api/redpacket/send", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username); settle(u);
+  const amount=Math.floor(Number(req.body.amount)||0), count=Math.min(20,Math.max(1,Math.floor(Number(req.body.count)||1)));
+  if(!(amount>=count)) return res.json({ok:false,error:"红包金额至少等于个数"});
+  if(u.pkc<amount) return res.json({ok:false,error:"PKC 不足"});
+  u.pkc-=amount; if(!db.plaza)db.plaza=[]; if(!db.redpackets)db.redpackets={};
+  const id="rp"+Date.now(); db.redpackets[id]={from:me.username,amount,left:amount,count,leftCount:count,claimed:{}};
+  db.plaza.push({name:me.username,text:"🧧 发了一个 "+amount+" PKC 红包（"+count+"个），点我领取",type:"redpacket",rp:id,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  saveDb(); res.json({ok:true,...walletView(u)});
+});
+app.post("/api/redpacket/claim", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const rp=(db.redpackets||{})[req.body.id]; if(!rp||rp.leftCount<=0) return res.json({ok:false,error:"红包已领完"});
+  if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包"});
+  const u=getUser(me.uid,me.username); settle(u);
+  const got=rp.leftCount===1?rp.left:Math.max(1,Math.floor(Math.random()*(rp.left-rp.leftCount+1))+1);
+  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; u.pkc+=got;
+  saveDb(); res.json({ok:true,got,...walletView(u)});
+});
 app.post("/api/suggest", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,500); if(!text) return res.json({ok:false,error:"内容为空"});
