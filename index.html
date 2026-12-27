@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js">async function doExchange(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.pku=d.pku;records=d.records||records;document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast('✅ 兑换成功 +'+a+' PKU')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}</script>
+<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js">async function doExchange(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.totalEarned=d.totalEarned||d.pkc;wallet.pku=d.pku;records=d.records||records;document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast('✅ 兑换成功 +'+a+' PKU')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}</script>
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
@@ -911,7 +911,7 @@ setInterval(function(){
 var mineRate=0.5,userCount=0;var wallet={pkc:0,pku:0}, mining={on:false,start:0,base:0}, totalMined=0, records=[];
 function fmt(n,d){return n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d})}
 function renderWallet(){
-  document.getElementById("bal-pkc").textContent=fmt(wallet.pkc,4);
+  document.getElementById("bal-pkc").textContent=fmt(wallet.totalEarned||wallet.pkc,4);
   document.getElementById("bal-pku").textContent=fmt(wallet.pku,2);var av=document.getElementById("bal-available");if(av){av.textContent=fmt(wallet.pkc+wallet.pku*100,4)+" PKC";document.getElementById("bal-available-sub").textContent="可用 PKC "+fmt(wallet.pkc,4)+" · 可用 PKU "+fmt(wallet.pku,2)+"（1 PKU=100 PKC）"}
   document.getElementById("ticker-total").textContent=fmt(totalMined,4)+" PKC";
   var sp=document.getElementById("mine-speed");if(sp)sp.textContent=mineRate+" PKC/小时";var rs=document.getElementById("rules-speed");if(rs)rs.textContent=mineRate;
@@ -942,7 +942,7 @@ window.loadWallet=async function(){
         body:JSON.stringify({accessToken:window.accessToken,pkc:local.pkc,pku:local.pku,mineStart:local.mineStart,records:local.records})});
       var rd=await rr.json();if(rd.ok)d=rd;
     }
-    wallet.pkc=d.pkc;if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||[];totalMined=d.totalMined||0;
+    wallet.pkc=d.pkc;wallet.totalEarned=d.totalEarned||d.pkc;if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||[];totalMined=d.totalMined||0;
     if(d.mining){mining.on=true;mining.start=d.mineStart;mining.base=d.pkc-d.mined;
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}

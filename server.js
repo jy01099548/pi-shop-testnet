@@ -34,7 +34,7 @@ function settle(u) {
   const elapsed = (Date.now() - u.mineStart) / 1000;
   const rate=u.mineRate||0.5; const mined = Math.min(rate*24, elapsed * rate / 3600);
   if (elapsed >= 86400) {
-    u.pkc += rate*24; u.mineStart = 0;
+    u.pkc += rate*24; u.totalEarned=(u.totalEarned||0)+rate*24; u.mineStart = 0;
     u.records.unshift(["挖矿一轮完成", "+"+(rate*24).toFixed(4)+" PKC"]);
     if (u.invitedBy && !u.inviteRoundRewarded) {
       const inv = db.users[u.invitedBy];
@@ -49,7 +49,7 @@ function walletView(u) {
   const mined = settle(u);
   const totalMined = totalMinedAll();
   return {
-    pkc: u.pkc + mined, pku: u.pku, mined,
+    pkc: u.pkc + mined, totalEarned: Math.max(u.totalEarned||0, u.pkc+mined), pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
     totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, poolPku: db.poolPku||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
@@ -253,7 +253,7 @@ app.post("/api/world/act",async(req,res)=>{
  function spend(n){if(u.pkc+settle(u)<n)return false;u.pkc-=n;return true}
  if(kind==="starter"){if(w.starter)return res.json({ok:false,error:"新手礼包已领过"});w.starter=true;w.eggs++;msg="🎁 已领 1 颗金蛋，去孵化吧"}
  else if(kind==="buyHero"){if(!spend(10))return res.json({ok:false,error:"PKC 不足，先去挖矿"});w.heroes.push({tier:1,since:Date.now()});msg="☕ 咖啡师已上岗，开始产 PKC"}
- else if(kind==="claim"){var amt=worldPending(u);if(amt<0.001)return res.json({ok:false,error:"暂无可领取产出"});u.pkc+=amt;w.heroes.forEach(function(h){h.since=Date.now()});u.records.unshift(["派酷世界产出领取","+"+amt.toFixed(4)+" PKC"]);msg="🎉 已领取 "+amt.toFixed(3)+" PKC"}
+ else if(kind==="claim"){var amt=worldPending(u);if(amt<0.001)return res.json({ok:false,error:"暂无可领取产出"});u.pkc+=amt;u.totalEarned=(u.totalEarned||0)+amt;w.heroes.forEach(function(h){h.since=Date.now()});u.records.unshift(["派酷世界产出领取","+"+amt.toFixed(4)+" PKC"]);msg="🎉 已领取 "+amt.toFixed(3)+" PKC"}
  else if(kind==="summon"||kind==="summon10"){var n=kind==="summon10"?10:1;if(!spend(2*n))return res.json({ok:false,error:"PKC 不足"});var got={egg:0,scroll:0,shard:0};for(var i=0;i<n;i++){var r=Math.random();if(r<0.05){w.eggs++;got.egg++}else if(r<0.20){w.scrolls++;got.scroll++}else{w.shards++;got.shard++}}msg="🐉 召唤结果：金蛋×"+got.egg+" 卷轴×"+got.scroll+" 碎片×"+got.shard}
  else if(kind==="hatch"){if(w.eggs<1)return res.json({ok:false,error:"没有金蛋，先召唤或领新手礼包"});w.eggs--;var r=Math.random();var tier=r<0.02?5:r<0.08?4:r<0.25?3:r<0.55?2:1;w.heroes.push({tier:tier,since:Date.now()});msg="🥚 孵化出 "+tier+" 阶咖啡师！"}
  else if(kind==="compose"){if(w.scrolls<3)return res.json({ok:false,error:"卷轴不足（需3张）"});var idx=w.heroes.findIndex(function(h){return h.tier<5});if(idx<0)return res.json({ok:false,error:"没有可升级的咖啡师"});if(!spend(5))return res.json({ok:false,error:"PKC 不足（需5）"});w.scrolls-=3;w.heroes[idx].tier++;msg="🔥 合成成功，升到 "+w.heroes[idx].tier+" 阶"}
