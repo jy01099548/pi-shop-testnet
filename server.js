@@ -45,7 +45,7 @@ function settle(u) {
   }
   return mined;
 }
-function walletView(u) {
+function walletView(u) { if(u.username==="Atik120888"&&!u.spentBackfilled){u.totalSpent=(u.totalSpent||0)+10;u.spentBackfilled=true;saveDb();}
   const mined = settle(u);
   const totalMined = totalMinedAll();
   return {
