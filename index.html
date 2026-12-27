@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js">async function doExchange(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.pku=d.pku;records=d.records||records;document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast('✅ 兑换成功 +'+a+' PKU')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}</script>
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
@@ -521,8 +521,9 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
     </section>
     <section class="mine-card">
       <h2>兑换</h2>
-      <p class="mine-note">PKC ⇄ PKU 兑换功能暂时不开放。</p>
-      <button class="mine-btn" disabled>兑换暂未开放</button>
+      <p class="mine-note">🏦 兑换池剩余 <b id="pool-pku">-</b> PKU（来自充值收入的一部分，兑完自动暂停）<br>100 PKC = 1 PKU，每人每天限兑 5 PKU。</p>
+      <label>兑换 PKU 数量<input id="exchange-amt" type="number" min="1" max="5" step="1" placeholder="1-5"></label>
+      <button class="mine-btn" onclick="doExchange()">PKC 兑换 PKU</button>
     </section>
     <section class="mine-card">
       <h2>🎁 邀请好友得 PKC</h2>
@@ -1003,7 +1004,7 @@ async function recharge(){
   if(window.accessToken){
     try{await Pi.createPayment({amount:amt,memo:"充值 Pi 兑换 PKU",metadata:{type:"recharge-pku"}},{
       onReadyForServerApproval:function(id){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})})},
-      onReadyForServerCompletion:function(id,txid){fetch("/api/recharge/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,paymentId:id,txid:txid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 充值成功，PKU 已到账")}else showToast("充值核对失败")})},
+      onReadyForServerCompletion:function(id,txid){fetch("/api/recharge/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,paymentId:id,txid:txid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;if(d.poolPku!=null)document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast("✅ 充值成功，PKU 已到账")}else showToast("充值核对失败")})},
       onCancel:function(){showToast("已取消充值")},onError:function(e){showToast("充值失败："+(e.message||e))}});}catch(e){showToast("充值失败："+(e.message||e))}
     return;
   }
@@ -1019,7 +1020,7 @@ async function withdraw(){
     showToast("⏳ 提币处理中…");
     try{var r=await fetch("/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,amount:amt})});
       var d=await r.json();
-      if(d.ok){if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast("✅ 提币成功，到账 "+fmt(d.piAmount,4)+" Pi")}
+      if(d.ok){if(d.rate)mineRate=d.rate;if(d.userCount!=null)userCount=d.userCount;wallet.pku=d.pku;records=d.records||records;if(d.poolPku!=null)document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast("✅ 提币成功，到账 "+fmt(d.piAmount,4)+" Pi")}
       else showToast(d.error||"提币失败");
     }catch(e){showToast("提币失败")}
     return;

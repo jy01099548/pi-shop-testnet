@@ -13,6 +13,7 @@ const SEED = () => (process.env.PI_WALLET_SEED || "").trim();
 const DB_FILE = process.env.WALLET_DB || (fs.existsSync("/data") ? "/data/wallet-db.json" : "./wallet-db.json");
 let db = { users: {}, processed: {}, messages: [] };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); if(!db.messages)db.messages=[]; } catch (e) {}
+if(db.poolPku==null)db.poolPku=500; /* 测试网兑换池种子 500 PKU，主网改为充值收入注入 */
 function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
 function getUser(uid, username) {
   if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [], friends: [], friendReqs: [], profile: { nickname: "", bio: "", avatar: "" } };
@@ -50,7 +51,7 @@ function walletView(u) {
   return {
     pkc: u.pkc + mined, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
+    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, poolPku: db.poolPku||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {
@@ -134,11 +135,29 @@ app.post("/api/recharge/complete", async (req, res) => {
     return res.status(400).json({ ok: false, error: "充值订单核对失败" });
   }
   const u = getUser(me.uid, me.username);
-  u.pku += amount * 10;
+  u.pku += amount * 10; db.poolPku=(db.poolPku||0)+amount; /* 充值收入10%注入兑换池(1Pi充10PKU,注1PKU) */
   db.processed[paymentId] = true;
   u.records.unshift([`充值 ${amount} Pi 自动兑换`, `+${(amount * 10).toFixed(2)} PKU`]);
   saveDb();
   res.json({ ok: true, ...walletView(u) });
+});
+
+
+app.post("/api/exchange", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username); settle(u);
+  const want = Math.floor(Number(req.body.pku)||0);
+  const today = new Date().toISOString().slice(0,10);
+  if(u.exchangeDay!==today){u.exchangeDay=today;u.exchangeToday=0}
+  if(!(want>0)) return res.status(400).json({ok:false,error:"请输入兑换数量"});
+  if(want>5-(u.exchangeToday||0)) return res.status(400).json({ok:false,error:"每人每天限兑 5 PKU，今天还能兑 "+Math.max(0,5-(u.exchangeToday||0))+" PKU"});
+  if(want>(db.poolPku||0)) return res.status(400).json({ok:false,error:"兑换池只剩 "+(db.poolPku||0)+" PKU，本轮兑完暂停"});
+  if(u.pkc<want*100) return res.status(400).json({ok:false,error:"PKC 不足，需要 "+(want*100)+" PKC"});
+  u.pkc-=want*100; u.pku+=want; db.poolPku-=want; u.exchangeToday=(u.exchangeToday||0)+want;
+  u.records.unshift(["PKC 兑换 PKU","-"+(want*100)+" PKC / +"+want+" PKU"]);
+  saveDb();
+  res.json({ok:true,...walletView(u)});
 });
 
 app.post("/api/withdraw", async (req, res) => {
