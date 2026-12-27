@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js">async function doExchangePkc(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-pkc-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange-pkc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.totalSpent=d.totalSpent||0;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast('✅ 兑换成功 +'+(a*100)+' PKC')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}async function doExchange(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.totalEarned=d.totalEarned||d.pkc;wallet.totalSpent=d.totalSpent||0;wallet.pku=d.pku;records=d.records||records;document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast('✅ 兑换成功 +'+a+' PKU')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}</script>
+<title>派酷小店羊毛预览</title><script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
@@ -538,7 +538,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
       <h2>兑换</h2>
       <p class="mine-note">🏦 兑换池剩余 <b id="pool-pku">-</b> PKU（来自充值收入的一部分，兑完自动暂停）<br>100 PKC = 1 PKU，每人每天限兑 5 PKU。</p>
       <label>兑换 PKU 数量<input id="exchange-amt" type="number" min="1" max="5" step="1" placeholder="输入 1-5" style="width:100%;box-sizing:border-box;padding:.85rem 1rem;border:1.5px solid #c4b5fd;border-radius:999px;font-size:1rem;margin-top:.4rem"></label>
-      <button class="mine-btn" onclick="doExchange()">PKC 兑换 PKU</button><label>PKU 兑换 PKC 数量（1 PKU=100 PKC）<input id="exchange-pkc-amt" type="number" min="1" step="1" placeholder="输入 PKU 数量" style="width:100%;box-sizing:border-box;padding:.85rem 1rem;border:1.5px solid #c4b5fd;border-radius:999px;font-size:1rem;margin-top:.4rem"></label><button class="mine-btn" onclick="doExchangePkc()">PKU 兑换 PKC 到余额</button>
+      <button class="mine-btn" onclick="doExchange()">PKC 兑换 PKU</button><label style="display:block;margin-top:1rem">PKU 兑换 PKC 数量（1 PKU=100 PKC）<input id="exchange-pkc-amt" type="number" min="1" step="1" placeholder="输入 PKU 数量" style="width:100%;box-sizing:border-box;padding:.85rem 1rem;border:1.5px solid #c4b5fd;border-radius:999px;font-size:1rem;margin-top:.4rem"></label><button class="mine-btn" onclick="doExchangePkc()">PKU 兑换 PKC 到余额</button>
     </section>
     <section class="mine-card">
       <h2>🎁 邀请好友得 PKC</h2>
@@ -1176,6 +1176,4 @@ async function sendSuggest(){
 window.syncStats=function(){fetch("/api/stats").then(function(r){return r.json()}).then(function(d){if(d.ok){totalMined=Math.max(totalMined,d.totalMined||0);userCount=d.userCount||0;if(d.rate&&!mining.on)mineRate=d.rate;if(d.poolPku!=null){var pe=document.getElementById("pool-pku");if(pe)pe.textContent=d.poolPku}renderWallet()}}).catch(function(){})}
 setInterval(syncStats,5000);
 renderWallet();
-</script>
-</body>
-</html>
+<script>async function doExchangePkc(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-pkc-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange-pkc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.totalSpent=d.totalSpent||0;wallet.pku=d.pku;records=d.records||records;renderWallet();showToast('✅ 兑换成功 +'+(a*100)+' PKC')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}async function doExchange(){if(!window.accessToken){showToast('请先 Pi 登录');return}var a=parseInt(document.getElementById('exchange-amt').value);if(!(a>0)){showToast('请输入兑换数量');return}try{var r=await fetch('/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:window.accessToken,pku:a})});var d=await r.json();if(d.ok){wallet.pkc=d.pkc;wallet.totalEarned=d.totalEarned||d.pkc;wallet.totalSpent=d.totalSpent||0;wallet.pku=d.pku;records=d.records||records;document.getElementById('pool-pku').textContent=d.poolPku;renderWallet();showToast('✅ 兑换成功 +'+a+' PKU')}else showToast(d.error||'兑换失败')}catch(e){showToast('网络错误，稍后再试')}}</script>
