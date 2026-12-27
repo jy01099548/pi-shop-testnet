@@ -330,7 +330,7 @@ app.post("/api/group/join", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
   if(!g.members.includes(me.username)){if(g.members.length>=g.cap)return res.json({ok:false,error:"群已满 "+g.cap+" 人，群主花 PKU 升级上限"});g.members.push(me.username);}
-  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap},messages:g.msgs.slice(-50)});
+  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""},messages:g.msgs.slice(-50)});
 });
 app.post("/api/group/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
@@ -353,6 +353,16 @@ app.post("/api/chat/list", async (req,res)=>{
   const dms=(u.friends||[]).map(f=>{const ms=(db.dms||[]).filter(m=>(m.from===me.username&&m.to===f)||(m.from===f&&m.to===me.username));const last=ms[ms.length-1];const fu=findUserByName(f);return {type:"dm",name:f,avatar:(fu&&fu.profile&&fu.profile.avatar)||"",last:last?last.text:"",time:last?last.time:""}});
   const plazaLast=(db.plaza||[])[(db.plaza||[]).length-1];
   res.json({ok:true,chats:[{type:"plaza",name:"派酷社区广场",last:plazaLast?plazaLast.name+": "+String(plazaLast.text).slice(0,30):"",time:plazaLast?plazaLast.time:""}],dms,groups:(db.groups||[]).map(g=>({type:"group",id:g.id,name:g.name,count:g.members.length,cap:g.cap,last:g.msgs.length?g.msgs[g.msgs.length-1].name+": "+String(g.msgs[g.msgs.length-1].text).slice(0,30):"",time:g.msgs.length?g.msgs[g.msgs.length-1].time:""}))});
+});
+
+app.post("/api/group/manage", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
+  const act=req.body.act;
+  if(act==="invite"){const name=String(req.body.name||"").trim();if(!findUserByName(name))return res.json({ok:false,error:"用户不存在"});if(g.members.length>=g.cap)return res.json({ok:false,error:"群已满"});if(!g.members.includes(name))g.members.push(name);}
+  else if(act==="rename"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能改名"});g.name=String(req.body.name||"").trim().slice(0,30)||g.name;}
+  else if(act==="announce"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能发公告"});g.announce=String(req.body.text||"").slice(0,200);}
+  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""}});
 });
 app.post("/api/suggest", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
