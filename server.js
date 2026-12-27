@@ -223,7 +223,7 @@ app.post("/api/invite/bind", async (req,res)=>{
   inv.records.unshift(["邀请好友绑定奖励","+3.0000 PKC"]);
   saveDb(); res.json({ok:true,...walletView(u)});
 });
-app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate()})});
+app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate(),poolPku:db.poolPku||0})});
 app.get("/api/plaza", (req,res)=>{ res.json({ok:true,messages:(db.plaza||[]).slice(-50)}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});

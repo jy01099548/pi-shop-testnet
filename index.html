@@ -522,7 +522,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
     <section class="mine-card">
       <h2>兑换</h2>
       <p class="mine-note">🏦 兑换池剩余 <b id="pool-pku">-</b> PKU（来自充值收入的一部分，兑完自动暂停）<br>100 PKC = 1 PKU，每人每天限兑 5 PKU。</p>
-      <label>兑换 PKU 数量<input id="exchange-amt" type="number" min="1" max="5" step="1" placeholder="1-5"></label>
+      <label>兑换 PKU 数量<input id="exchange-amt" type="number" min="1" max="5" step="1" placeholder="输入 1-5" style="width:100%;box-sizing:border-box;padding:.85rem 1rem;border:1.5px solid #c4b5fd;border-radius:999px;font-size:1rem;margin-top:.4rem"></label>
       <button class="mine-btn" onclick="doExchange()">PKC 兑换 PKU</button>
     </section>
     <section class="mine-card">
@@ -1158,7 +1158,7 @@ async function sendSuggest(){
   fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,text:v})})
   .then(function(r){return r.json()}).then(function(d){if(d.ok){document.getElementById("suggest-input").value="";document.getElementById("suggest-done").textContent="✅ 已提交，谢谢你的建议！"}else showToast(d.error||"提交失败")}).catch(function(){showToast("提交失败")});
 }
-window.syncStats=function(){if(!window.accessToken)return;fetch("/api/stats").then(function(r){return r.json()}).then(function(d){if(d.ok){totalMined=Math.max(totalMined,d.totalMined||0);userCount=d.userCount||0;if(d.rate&&!mining.on)mineRate=d.rate;renderWallet()}}).catch(function(){})}
+window.syncStats=function(){fetch("/api/stats").then(function(r){return r.json()}).then(function(d){if(d.ok){totalMined=Math.max(totalMined,d.totalMined||0);userCount=d.userCount||0;if(d.rate&&!mining.on)mineRate=d.rate;if(d.poolPku!=null){var pe=document.getElementById("pool-pku");if(pe)pe.textContent=d.poolPku}renderWallet()}}).catch(function(){})}
 setInterval(syncStats,5000);
 renderWallet();
 </script>
