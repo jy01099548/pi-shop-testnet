@@ -160,6 +160,17 @@ app.post("/api/exchange", async (req, res) => {
   res.json({ok:true,...walletView(u)});
 });
 
+app.post("/api/exchange-pkc", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username); settle(u);
+  const want = Math.floor(Number(req.body.pku)||0);
+  if(!(want>0)) return res.status(400).json({ok:false,error:"请输入兑换数量"});
+  if(u.pku<want) return res.status(400).json({ok:false,error:"PKU 不足"});
+  u.pku-=want; u.pkc+=want*100;
+  u.records.unshift(["PKU 兑换 PKC","-"+want+" PKU / +"+(want*100)+" PKC"]);
+  saveDb(); res.json({ok:true,...walletView(u)});
+});
 app.post("/api/withdraw", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
