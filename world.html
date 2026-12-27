@@ -65,7 +65,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   </section>
 
   <section class="page" id="page-summon">
-    <div class="card" style="text-align:center"><img class="art" id="dragon" src="world-dragon.jpg" alt="召唤神龙">
+    <div class="card" style="text-align:center"><video class="art" id="dragon" src="world-dragon.mp4" poster="world-dragon.jpg" autoplay loop muted playsinline></video>
       <h2>召唤神龙</h2><p>2 PKC 一次 · 金蛋5% 卷轴15% 碎片80%</p>
       <p id="summon-result" style="font-size:17px;color:#fcd34d;font-weight:800"></p>
       <button class="btn" onclick="act('summon')">召唤一次（2 PKC）</button>
@@ -74,12 +74,12 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   </section>
 
   <section class="page" id="page-forge">
-    <div class="card" style="text-align:center"><img class="art" src="world-egg.jpg" alt="金蛋"><h2>金蛋孵化</h2>
+    <div class="card" style="text-align:center"><video class="art" src="world-egg.mp4" poster="world-egg.jpg" autoplay loop muted playsinline></video><h2>金蛋孵化</h2>
       <p id="egg-info">登录后显示</p><p id="hatch-result" style="color:#fcd34d;font-weight:800"></p>
       <button class="btn" onclick="act('hatch')">孵化一颗金蛋</button></div>
-    <div class="card"><h2>🔥 合成工坊</h2><p>3 张卷轴 + 5 PKC，把一位咖啡师升一阶（产出翻倍）。</p>
+    <div class="card"><video class="art" src="world-compose.mp4" poster="world-compose.jpg" autoplay loop muted playsinline></video><h2>🔥 合成工坊</h2><p>3 张卷轴 + 5 PKC，把一位咖啡师升一阶（产出翻倍）。</p>
       <button class="btn" onclick="act('compose')">合成升级</button></div>
-    <div class="card"><h2>🗺️ 藏宝图寻宝</h2><p>10 块碎片拼成藏宝图，寻宝随机得 5–20 PKC。</p>
+    <div class="card"><video class="art" src="world-treasure.mp4" poster="world-treasure.jpg" autoplay loop muted playsinline></video><h2>🗺️ 藏宝图寻宝</h2><p>10 块碎片拼成藏宝图，寻宝随机得 5–20 PKC。</p>
       <button class="btn" onclick="act('treasure')">拼图寻宝</button></div>
   </section>
 
@@ -127,7 +127,7 @@ async function act(kind){if(!token){await login();if(!token)return}
  state=d;render();
  if(kind==="summon"||kind==="summon10"){var e=document.getElementById("dragon");e.classList.remove("spin");void e.offsetWidth;e.classList.add("spin");document.getElementById("summon-result").textContent=d.msg||"";showReward(d.msg||"")}
  if(kind==="hatch"){document.getElementById("hatch-result").textContent=d.msg||"";showReward("🎉 恭喜！"+(d.msg||""))}
- toast(d.msg||"✅ 成功");}
+ if(kind==="compose"||kind==="treasure")showReward("🎉 恭喜！"+(d.msg||""));toast(d.msg||"✅ 成功");}
 async function sell(){if(!token){await login();if(!token)return}
  var type=document.getElementById("sell-type").value.trim(),price=Number(document.getElementById("sell-price").value);
  var d=await api("/api/world/act",{kind:"sell",type:type,price:price});
