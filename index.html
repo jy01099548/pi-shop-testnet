@@ -414,7 +414,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
           <p><b>当前速度：</b><span id="rules-speed">0.5</span> PKC/小时，24 小时一轮。</p>
           <p><b>阶梯减半（每累计挖出 500 万 PKC 减半一次）：</b><br>0–500 万：0.5/小时（一轮 12）<br>500–1000 万：0.25/小时（一轮 6）<br>1000–1500 万：0.125/小时（一轮 3）<br>1500–2100 万：0.0625/小时（一轮 1.5）<br>挖满 2100 万停产</p>
           <p><b>怎么挖：</b>必须 Pi 登录，每天点一次绿色闪电，24 小时一轮，漏点不补，挖到的 PKC 直接进钱包。</p>
-          <p><b>PKC 只能挖、不能买。</b>PKU 可充值：1 Pi = 10 PKU；提币手续费 5%。</p>
+          <p><b>PKC 只能挖、不能买。</b>PKU 可充值：1 Pi = 1 PKU；提币手续费 5%。</p>
           <p>后期开放 PKC 兑换商品/服务，早挖的人占便宜。</p>
           <p><b>主网同步：</b>PKC 挖矿余额主网同步保留；PKU 为测试余额，主网清零重新充值。</p>
           <button type="button" style="width:100%;padding:.8rem;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:700" onclick="document.getElementById('rules-modal').style.display='none'">知道了</button>
@@ -523,7 +523,7 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
     </section>
     <section class="mine-card">
       <h2>充值 Pi → PKU</h2>
-      <p class="mine-note">兑换比例 <b>1 Pi = 10 PKU</b>，充值 Pi 自动兑换为 PKU 到账。<b style="color:#b45309">🎁 充 10 Pi 送 2 PKU，充 20 送 4，多充多送！首充双倍：首充 10 Pi 送 4 PKU！</b></p>
+      <p class="mine-note">兑换比例 <b>1 Pi = 1 PKU</b>，充值 Pi 自动兑换为 PKU 到账。<b style="color:#b45309">🎁 充 10 Pi 送 2 PKU，充 20 送 4，多充多送！首充双倍：首充 10 Pi 送 4 PKU！</b></p>
       <p style="color:#b45309;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:.6rem .8rem;font-size:1rem;font-weight:700;line-height:1.5">⚠️ 当前为测试网：PKC 挖矿余额主网同步保留；PKU 为测试余额，主网清零重新充值。</p>
       <div class="mine-row"><input id="recharge-amt" type="number" min="0" step="0.1" placeholder="输入充值 Pi 数量"><button class="mine-btn" onclick="recharge()">充值</button></div>
       <p class="mine-note" id="recharge-preview"></p>

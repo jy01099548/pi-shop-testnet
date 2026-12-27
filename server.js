@@ -135,9 +135,9 @@ app.post("/api/recharge/complete", async (req, res) => {
     return res.status(400).json({ ok: false, error: "充值订单核对失败" });
   }
   const u = getUser(me.uid, me.username);
-  const bonus=Math.floor(amount/10)*2*(u.recharged?1:2); u.recharged=true; u.pku += amount * 10 + bonus; db.poolPku=(db.poolPku||0)+amount; /* 充值收入10%注入兑换池(1Pi充10PKU,注1PKU) */
+  const bonus=Math.floor(amount/10)*2*(u.recharged?1:2); u.recharged=true; u.pku += amount + bonus; db.poolPku=(db.poolPku||0)+amount*0.1; /* 充值收入10%注入兑换池(1Pi充10PKU,注1PKU) */
   db.processed[paymentId] = true;
-  u.records.unshift([`充值 ${amount} Pi 自动兑换${bonus?`（送${bonus} PKU）`:""}`, `+${(amount * 10 + bonus).toFixed(2)} PKU`]);
+  u.records.unshift([`充值 ${amount} Pi 自动兑换${bonus?`（送${bonus} PKU）`:""}`, `+${(amount + bonus).toFixed(2)} PKU`]);
   saveDb();
   res.json({ ok: true, ...walletView(u) });
 });
@@ -179,7 +179,7 @@ app.post("/api/withdraw", async (req, res) => {
   settle(u);
   if (!(amount > 0)) return res.status(400).json({ ok: false, error: "请输入提币数量" });
   if (amount > u.pku) return res.status(400).json({ ok: false, error: "PKU 余额不足" });
-  const piAmount = amount / 10 * 0.95;
+  const piAmount = amount * 0.95;
   u.pku -= amount; saveDb();
   try {
     const pi = new PiNetwork(KEY(), SEED());
