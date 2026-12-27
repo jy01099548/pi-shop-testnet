@@ -319,6 +319,41 @@ app.post("/api/dm/list", async (req,res)=>{
   const msgs=(db.dms||[]).filter(m=>(m.from===me.username&&m.to===other)||(m.from===other&&m.to===me.username)).slice(-50);
   res.json({ok:true,messages:msgs});
 });
+
+app.post("/api/group/create", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const name=String(req.body.name||"").trim().slice(0,30); if(!name)return res.json({ok:false,error:"请输入群名"});
+  if(!db.groups)db.groups=[]; const g={id:"g"+Date.now(),name,owner:me.username,members:[me.username],cap:500,msgs:[]}; db.groups.push(g); saveDb(); res.json({ok:true,group:g});
+});
+app.get("/api/group/list",(req,res)=>{res.json({ok:true,groups:(db.groups||[]).map(g=>({id:g.id,name:g.name,owner:g.owner,count:g.members.length,cap:g.cap,last:g.msgs.length?g.msgs[g.msgs.length-1]:null}))})});
+app.post("/api/group/join", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
+  if(!g.members.includes(me.username)){if(g.members.length>=g.cap)return res.json({ok:false,error:"群已满 "+g.cap+" 人，群主花 PKU 升级上限"});g.members.push(me.username);}
+  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,count:g.members.length,cap:g.cap},messages:g.msgs.slice(-50)});
+});
+app.post("/api/group/send", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
+  if(!g.members.includes(me.username))return res.json({ok:false,error:"先加入群聊"});
+  const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
+  const u=getUser(me.uid,me.username); g.msgs.push({name:me.username,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  if(g.msgs.length>200)g.msgs=g.msgs.slice(-200); saveDb(); res.json({ok:true});
+});
+app.post("/api/group/upgrade", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
+  if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能升级"});
+  const u=getUser(me.uid,me.username); const cost=10; if(u.pku<cost)return res.json({ok:false,error:"PKU 不足，升级需 10 PKU"});
+  u.pku-=cost; g.cap+=500; saveDb(); res.json({ok:true,cap:g.cap,...walletView(u)});
+});
+app.post("/api/chat/list", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username);
+  const dms=(u.friends||[]).map(f=>{const ms=(db.dms||[]).filter(m=>(m.from===me.username&&m.to===f)||(m.from===f&&m.to===me.username));const last=ms[ms.length-1];const fu=findUserByName(f);return {type:"dm",name:f,avatar:(fu&&fu.profile&&fu.profile.avatar)||"",last:last?last.text:"",time:last?last.time:""}});
+  const plazaLast=(db.plaza||[])[(db.plaza||[]).length-1];
+  res.json({ok:true,chats:[{type:"plaza",name:"派酷社区广场",last:plazaLast?plazaLast.name+": "+String(plazaLast.text).slice(0,30):"",time:plazaLast?plazaLast.time:""}],dms,groups:(db.groups||[]).map(g=>({type:"group",id:g.id,name:g.name,count:g.members.length,cap:g.cap,last:g.msgs.length?g.msgs[g.msgs.length-1].name+": "+String(g.msgs[g.msgs.length-1].text).slice(0,30):"",time:g.msgs.length?g.msgs[g.msgs.length-1].time:""}))});
+});
 app.post("/api/suggest", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,500); if(!text) return res.json({ok:false,error:"内容为空"});
