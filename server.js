@@ -171,6 +171,16 @@ app.post("/api/exchange-pkc", async (req, res) => {
   u.records.unshift(["PKU 兑换 PKC","-"+want+" PKU / +"+(want*100)+" PKC"]);
   saveDb(); res.json({ok:true,...walletView(u)});
 });
+app.post("/api/buy-pku", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username); settle(u);
+  const amount = Math.ceil(Number(req.body.amount)||0);
+  if(!(amount>0)) return res.status(400).json({ok:false,error:"金额错误"});
+  if(u.pku<amount) return res.status(400).json({ok:false,error:"PKU 不足，请先充值 Pi 兑换 PKU"});
+  u.pku-=amount; u.records.unshift(["购买 "+String(req.body.product||"商品").slice(0,40),"-"+amount+" PKU"]); saveDb();
+  res.json({ok:true,...walletView(u)});
+});
 app.post("/api/withdraw", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
