@@ -128,7 +128,7 @@ function render(){if(!state)return;
 async function act(kind){if(!token){await login();if(!token)return}
  var d=await api("/api/world/act",{kind:kind});
  if(!d.ok){toast("⚠️ "+(d.error||"失败"));return}
- state=d;render();
+ state=d;render();await load();
  if(kind==="summon"||kind==="summon10"){var e=document.getElementById("dragon");e.classList.remove("spin");void e.offsetWidth;e.classList.add("spin");document.getElementById("summon-result").textContent=d.msg||"";showReward(d.msg||"")}
  if(kind==="hatch"){document.getElementById("hatch-result").textContent=d.msg||"";showReward("🎉 恭喜！"+(d.msg||""))}
  if(kind==="compose"||kind==="treasure")showReward("🎉 恭喜！"+(d.msg||""));toast(d.msg||"✅ 成功");}
