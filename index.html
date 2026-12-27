@@ -356,6 +356,19 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
 .record{border-top:1px solid #eee5ff;padding:.65rem 0;display:flex;justify-content:space-between;gap:1rem}
 .profile{display:flex;align-items:center;gap:1rem}
 .profile img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+#page-mine{background:radial-gradient(120% 60% at 50% 0%,#6d28d9 0%,#2a1450 55%,#170a33 100%)!important;color:#fff}
+#page-mine .mine-card{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(243,234,255,.94));border:1px solid rgba(245,184,65,.45);border-radius:22px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+#page-mine .mine-card h2{letter-spacing:.02em;color:#2a1450}
+#page-mine .bal{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e0a45,#4c1d95 55%,#b45309 130%);border:1px solid rgba(245,184,65,.6);border-radius:18px;box-shadow:0 12px 26px rgba(42,20,80,.4)}
+#page-mine .bal:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(245,184,65,.55),transparent 70%)}
+#page-mine .bal b{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#page-mine .profile{background:linear-gradient(135deg,#2a1450,#5b21b6 60%,#7c3aed);color:#fff;border:1px solid rgba(245,184,65,.55)}
+#page-mine .profile .mine-note{color:#e9d5ff}
+#page-mine .profile img{border:3px solid #f5b841;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#page-mine .mine-btn{background:linear-gradient(135deg,#f5b841,#d97706);color:#2a1450;box-shadow:0 8px 20px rgba(217,119,6,.35)}
+#page-mine .mine-btn:hover{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff}
+#page-mine .back-btn{color:#fde68a}
+
 </style>
 </head>
 <body>
@@ -499,12 +512,12 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
       <p class="mine-note">头像会自动裁成圆形，保存后在「我的」页面显示。</p>
     </section>
     <section class="mine-card">
-      <h2>👛 我的钱包</h2>
+      <h2>🏦 派酷银行钱包</h2><p class="mine-note" style="margin-top:-.4rem">资产托管于服务端 · 余额实时更新 · 安全可靠</p>
       <div class="bal-grid">
-        <div class="bal"><span>PKC 积分余额</span><b id="bal-pkc">0.0000</b></div>
-        <div class="bal"><span>PKU 余额</span><b id="bal-pku">0.00</b></div>
+        <div class="bal"><span>💎 PKC 积分资产</span><b id="bal-pkc">0.0000</b></div>
+        <div class="bal"><span>🪙 PKU 钱包余额</span><b id="bal-pku">0.00</b></div>
       </div>
-      <p class="mine-note">挖矿 PKC 实时进入钱包，余额保存在服务端。当前为 Testnet 测试环境。</p>
+      <p class="mine-note">挖矿收益实时入账，资产保存在服务端。当前为 Testnet 测试环境，主网开通后同步保留 PKC 资产。</p>
     </section>
     <section class="mine-card">
       <h2>充值 Pi → PKU</h2>
