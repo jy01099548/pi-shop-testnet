@@ -208,7 +208,7 @@
       <button type="button" data-nav="orders">我的订单</button>
     </nav>
 
-    <h2 class="sec-title">全部商品</h2>
+    <div id="pi-price-bar" style="margin:0 16px 10px;padding:10px 14px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,193,7,.45);color:#ffe9a8;text-align:center;font-size:.9rem">π Pi 价格 加载中…</div><h2 class="sec-title">全部商品</h2>
     <section class="products" id="products"></section>
 
     <p class="reminder">💡 支付走 Pi 官方弹窗，安全放心；付款后保留订单号，联系店主交付。当前为 Testnet 测试币，主网开通后收真 Pi。</p>
@@ -369,7 +369,7 @@ $("back-btn").addEventListener("click", function(){ showView("goods"); });
 document.querySelectorAll("[data-go-home]").forEach(function(btn){
   btn.addEventListener("click", function(){ location.href="index.html"; });
 });
-fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=cny").then(function(r){return r.json()}).then(function(d){if(d["pi-network"]) {piCny=d["pi-network"].cny; renderGoods();}}).catch(function(){});var user=null;
+fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd,cny&include_24hr_change=true").then(function(r){return r.json()}).then(function(d){if(d["pi-network"]) {piCny=d["pi-network"].cny; renderGoods(); var pp=d["pi-network"]; document.getElementById("pi-price-bar").textContent="π Pi 价格 $"+pp.usd.toFixed(4)+" / ¥"+pp.cny.toFixed(3)+" ("+(pp.usd_24h_change>=0?"+":"")+pp.usd_24h_change.toFixed(2)+"%)";}}).catch(function(){});var user=null;
 function piReady(){try{Pi.init({version:"2.0",sandbox:true});return true}catch(e){showToast("请在 Pi Browser 中打开本页");return false}}
 async function login(){if(!piReady())return;try{var a=await Pi.authenticate(["username","payments","wallet_address"],function(p){});user=a.user;window.accessToken=a.accessToken;showToast("✅ 已登录："+user.username)}catch(e){showToast("登录失败："+(e.message||e))}}
 async function buy(p){if(!user){await login();if(!user)return}if(p.priceYuan){var amt=Math.ceil(p.priceYuan/piCny);if(!confirm("用 "+amt+" PKU 购买 "+p.name+"？"))return;try{var r=await fetch("/api/buy-pku",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,amount:amt,product:p.name,noRebate:p.slug.indexOf("beer")===0})});var d=await r.json();showToast(d.ok?("🎉 购买成功，返 "+(d.rebate||0)+" PKC，联系店主确认收货信息"):(d.error||"购买失败"))}catch(e){showToast("网络错误")}return}try{await Pi.createPayment({amount:p.pricePi,memo:"购买 "+p.name,metadata:{productId:p.slug}},{onReadyForServerApproval:function(id){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})})},onReadyForServerCompletion:function(id,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid})}).then(function(){showToast("🎉 购买成功："+p.name+"，保留订单号联系店主交付")})},onCancel:function(){showToast("已取消支付")},onError:function(e){showToast("支付失败："+(e.message||e))}})}catch(e){showToast("支付失败："+(e.message||e))}}
