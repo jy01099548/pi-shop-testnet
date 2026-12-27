@@ -85,10 +85,10 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
 
   <section class="page" id="page-market">
     <div class="card"><h2>🏪 资产市场</h2><p class="small">买卖咖啡师、金蛋、卷轴，成交收5%手续费。</p>
-      <div id="market"><p class="small">登录后显示</p></div></div>
+      <p class="small">👥 玩家买卖挂单实时显示，点购买即可成交。</p><div id="market"><p class="small">登录后显示</p></div></div>
     <div class="card"><h2>📤 我要出售</h2>
       <p class="small">选资产类型和价格（PKC），上架后其他玩家可购买。</p>
-      <input id="sell-type" placeholder="类型：hero / egg / scroll">
+      <div style="display:flex;gap:8px;margin:10px 0"><button type="button" class="btn ghost sell-type-btn" data-t="hero" onclick="pickType('hero',this)">☕ 咖啡师</button><button type="button" class="btn ghost sell-type-btn" data-t="egg" onclick="pickType('egg',this)">🥚 金蛋</button><button type="button" class="btn ghost sell-type-btn" data-t="scroll" onclick="pickType('scroll',this)">📜 卷轴</button></div><input id="sell-type" type="hidden" value="hero">
       <input id="sell-price" type="number" placeholder="价格 PKC，如 15">
       <button class="btn" onclick="sell()">上架出售</button></div>
   </section>
@@ -136,4 +136,5 @@ async function buyListing(id){var d=await api("/api/world/act",{kind:"buyListing
  if(!d.ok){toast("⚠️ "+(d.error||"失败"));return}state=d;render();toast(d.msg||"购买成功")}
 </script><div class="reward-modal" id="reward-modal" onclick="this.style.display='none'"><div class="reward-box"><div class="big" id="reward-icon">🎁</div><h2 style="color:#fde68a;margin:8px 0">召唤奖励</h2><p id="reward-text" style="font-size:19px;font-weight:800;color:#fff"></p><button class="btn">太棒了，收下</button></div></div>
 <script>function showReward(msg){var icon=msg.indexOf("金蛋")>-1&&msg.indexOf("金蛋×0")===-1?"🥚":(msg.indexOf("卷轴")>-1&&msg.indexOf("卷轴×0")===-1?"📜":"🗺️");document.getElementById("reward-icon").textContent=icon;document.getElementById("reward-text").textContent=msg;document.getElementById("reward-modal").style.display="flex"}</script>
+<script>function pickType(t,el){document.getElementById("sell-type").value=t;document.querySelectorAll(".sell-type-btn").forEach(function(b){b.style.outline=b===el?"3px solid #f5b841":"none"});el.style.outline="3px solid #f5b841"}</script>
 </body></html>
