@@ -344,8 +344,8 @@ app.post("/api/group/upgrade", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
   if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能升级"});
-  const u=getUser(me.uid,me.username); const cost=10; if(u.pku<cost)return res.json({ok:false,error:"PKU 不足，升级需 10 PKU"});
-  u.pku-=cost; g.cap+=500; saveDb(); res.json({ok:true,cap:g.cap,...walletView(u)});
+  const tiers={500:[1000,10],1000:[2000,25],2000:[3000,45],3000:[5000,80]}; const next=tiers[g.cap]; if(!next)return res.json({ok:false,error:"已是最高 5000 人"}); const u=getUser(me.uid,me.username); const cost=next[1]; if(u.pku<cost)return res.json({ok:false,error:"PKU 不足，升到 "+next[0]+" 人需 "+cost+" PKU"});
+  u.pku-=cost; g.cap=next[0]; saveDb(); res.json({ok:true,cap:g.cap,...walletView(u)});
 });
 app.post("/api/chat/list", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
