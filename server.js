@@ -178,8 +178,8 @@ app.post("/api/buy-pku", async (req, res) => {
   const amount = Math.ceil(Number(req.body.amount)||0);
   if(!(amount>0)) return res.status(400).json({ok:false,error:"金额错误"});
   if(u.pku<amount) return res.status(400).json({ok:false,error:"PKU 不足，请先充值 Pi 兑换 PKU"});
-  u.pku-=amount; u.records.unshift(["购买 "+String(req.body.product||"商品").slice(0,40),"-"+amount+" PKU"]); saveDb();
-  res.json({ok:true,...walletView(u)});
+  u.pku-=amount; const rebate=Math.floor(amount*0.1); u.pkc+=rebate; u.records.unshift(["购买 "+String(req.body.product||"商品").slice(0,40),"-"+amount+" PKU / 返 "+rebate+" PKC"]); saveDb();
+  res.json({ok:true,rebate,...walletView(u)});
 });
 app.post("/api/withdraw", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
