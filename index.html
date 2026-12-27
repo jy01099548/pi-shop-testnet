@@ -1201,6 +1201,8 @@ function togglePin(){var k="pin_"+(window.curGroup||"plaza");localStorage.setIte
 function toggleMute(){var k="mute_"+(window.curGroup||"plaza");localStorage.setItem(k,localStorage.getItem(k)==="1"?"0":"1");showToast(localStorage.getItem(k)==="1"?"🔕 免打扰已开":"免打扰已关")}
 async function scanQr(){var code=prompt("扫码进群：粘贴群二维码里的群ID（相机扫码后续）");if(code)openGroup(code.trim())}
 async function upgradeGroup(){if(!window.curGroup){showToast("进群聊后升级：1000人10PKU/2000人25/3000人45/5000人80");return}if(!confirm("升级群人数上限？1000人10PKU，2000人25，3000人45，5000人80"))return;var r=await fetch("/api/group/upgrade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,id:window.curGroup})});var d=await r.json();showToast(d.ok?("✅ 已升到 "+d.cap+" 人"):(d.error||"升级失败"))}
+function addModalX(){["rp-modal","img-modal","friend-modal","profile-modal","dm-modal","group-info-modal"].forEach(function(id){var m=document.getElementById(id);if(!m||m.querySelector(".modal-x"))return;var card=m.firstElementChild;if(card){card.style.position="relative";card.style.borderRadius="28px";card.style.boxShadow="0 20px 60px rgba(76,29,149,.35)"}var b=document.createElement("button");b.className="modal-x";b.textContent="✕";b.style.cssText="position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:rgba(255,255,255,.9);color:#5b21b6;font-size:18px;font-weight:700;z-index:2;cursor:pointer";b.onclick=function(){m.hidden=true};(card||m).appendChild(b)})}
+document.addEventListener("DOMContentLoaded",addModalX);setTimeout(addModalX,500);
 async function sendPlaza(){
   if(!window.accessToken&&window.login)await login();
   if(!window.accessToken){showToast("请先 Pi 登录再聊天");return}
