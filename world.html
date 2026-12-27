@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>派酷世界 · PKC NFT 世界</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#7c3aed55,transparent),linear-gradient(180deg,#160a2e,#241047 55%,#160a2e);color:#f5f0ff;min-height:100vh;padding-bottom:86px}
+.wrap{max-width:520px;margin:auto;padding:16px}
+.hero{position:relative;border-radius:24px;padding:22px 18px;background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#b45309);overflow:hidden;box-shadow:0 18px 40px #0008}
+.hero:before{content:"☕";position:absolute;right:-10px;top:-28px;font-size:150px;opacity:.18;transform:rotate(12deg)}
+.hero h1{margin:0;font-size:30px;letter-spacing:1px}.hero p{margin:8px 0 0;opacity:.92;line-height:1.6;font-size:14px}
+.pill{display:inline-block;background:#f5b841;color:#2a1548;font-weight:800;border-radius:999px;padding:3px 12px;font-size:12px;margin-bottom:10px}
+.bar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.chip{flex:1;min-width:100px;background:#ffffff14;border:1px solid #ffffff2a;border-radius:16px;padding:10px;text-align:center}
+.chip b{display:block;font-size:18px;color:#fcd34d}.chip span{font-size:12px;opacity:.85}
+.card{background:#ffffff10;border:1px solid #ffffff24;border-radius:20px;padding:16px;margin:14px 0;backdrop-filter:blur(6px)}
+.card h2{margin:0 0 6px;font-size:19px}.card p{margin:4px 0;line-height:1.65;font-size:14px;opacity:.92}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px;background:linear-gradient(90deg,#f59e0b,#f5b841);color:#2a1548}
+.btn:active{transform:scale(.98)}.btn.ghost{background:#ffffff18;color:#fff;border:1px solid #ffffff33}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero-card{border-radius:18px;padding:14px;text-align:center;border:1px solid #ffffff2a;background:linear-gradient(160deg,#ffffff1c,#ffffff08)}
+.hero-card .face{font-size:52px;line-height:1.2;filter:drop-shadow(0 8px 14px #0009)}
+.t1{background:linear-gradient(160deg,#334155,#1e293b)}.t2{background:linear-gradient(160deg,#065f46,#064e3b)}
+.t3{background:linear-gradient(160deg,#6d28d9,#4c1d95)}.t4{background:linear-gradient(160deg,#b45309,#78350f)}
+.t5{background:linear-gradient(160deg,#be185d,#831843)}
+.rarity{font-size:12px;font-weight:800;color:#fcd34d}
+.small{font-size:12px;opacity:.8}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#160a2ef2;border-top:1px solid #ffffff22;display:flex;z-index:9}
+.tabs button{flex:1;background:none;border:0;color:#c4b5fd;padding:10px 0 12px;font-size:13px;cursor:pointer}
+.tabs button.on{color:#f5b841;font-weight:800}
+.page{display:none}.page.on{display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#000d;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none;z-index:99;max-width:92vw;text-align:center}
+input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:#fff;font-size:15px;margin-top:8px}
+.listing{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff1a}
+.listing button{background:#f5b841;border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer}
+.spin{animation:pop .6s ease}@keyframes pop{0%{transform:scale(.6) rotate(-6deg)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+</style></head><body>
+<div class="wrap">
+  <div class="hero"><span class="pill">🌍 派酷世界 PAIKU WORLD</span>
+    <h1>☕ 派酷咖啡师<br>挖 PKC · 抽金蛋 · 寻宝</h1>
+    <p>用你挖到的 PKC 就能玩：买咖啡师自动产币，召唤抽金蛋孵化新角色，卷轴合成升级，藏宝图碎片拼图寻宝，还能在市场买卖资产。</p>
+    <button class="btn" id="login-btn" onclick="login()">Pi 登录开始玩</button>
+    <button class="btn ghost" onclick="location.href='index.html'">← 返回派酷小店</button>
+  </div>
+  <div class="bar">
+    <div class="chip"><b id="c-pkc">–</b><span>PKC 余额</span></div>
+    <div class="chip"><b id="c-heroes">–</b><span>咖啡师</span></div>
+    <div class="chip"><b id="c-pending">–</b><span>待领取产出</span></div>
+  </div>
+
+  <section class="page on" id="page-home">
+    <div class="card"><h2>🎁 新手礼包</h2><p>第一次进世界，免费领 1 颗金蛋，孵化你的第一位咖啡师。</p>
+      <button class="btn" onclick="act('starter')">免费领金蛋</button></div>
+    <div class="card"><h2>☕ 咖啡师商店</h2><p>一阶咖啡师 <b>10 PKC</b>，每小时产 <b>0.05 PKC</b>，最高累计 24 小时，随时领取。阶位越高产出翻倍。</p>
+      <button class="btn" onclick="act('buyHero')">10 PKC 买一位咖啡师</button>
+      <button class="btn ghost" onclick="act('claim')">领取全部产出</button></div>
+    <div class="card"><h2>👥 我的咖啡师</h2><div class="grid" id="heroes"><p class="small">登录后显示</p></div></div>
+    <div class="card"><h2>📜 玩法说明</h2>
+      <p>① 咖啡师自动产 PKC，记得常来领（最多攒24小时）。</p>
+      <p>② 召唤神龙 2 PKC/次：金蛋 5% · 卷轴 15% · 藏宝图碎片 80%。</p>
+      <p>③ 金蛋孵化随机出 1–5 阶咖啡师，阶位越高越稀有。</p>
+      <p>④ 3 张卷轴 + 5 PKC 合成，咖啡师升一阶。</p>
+      <p>⑤ 10 块碎片拼藏宝图寻宝，随机得 5–20 PKC。</p>
+      <p>⑥ 市场可买卖咖啡师/金蛋/卷轴，成交收 5% 手续费销毁。</p>
+      <p class="small">资产为站内 NFT 式收藏资产，记录在服务器账本；PKC 挖矿余额主网同步保留。</p></div>
+  </section>
+
+  <section class="page" id="page-summon">
+    <div class="card" style="text-align:center"><div style="font-size:84px" id="dragon">🐉</div>
+      <h2>召唤神龙</h2><p>2 PKC 一次 · 金蛋5% 卷轴15% 碎片80%</p>
+      <p id="summon-result" style="font-size:17px;color:#fcd34d;font-weight:800"></p>
+      <button class="btn" onclick="act('summon')">召唤一次（2 PKC）</button>
+      <button class="btn ghost" onclick="act('summon10')">召唤十次（20 PKC）</button></div>
+    <div class="card"><h2>🎒 我的材料</h2><p id="materials">登录后显示</p></div>
+  </section>
+
+  <section class="page" id="page-forge">
+    <div class="card" style="text-align:center"><div style="font-size:76px">🥚</div><h2>金蛋孵化</h2>
+      <p id="egg-info">登录后显示</p><p id="hatch-result" style="color:#fcd34d;font-weight:800"></p>
+      <button class="btn" onclick="act('hatch')">孵化一颗金蛋</button></div>
+    <div class="card"><h2>🔥 合成工坊</h2><p>3 张卷轴 + 5 PKC，把一位咖啡师升一阶（产出翻倍）。</p>
+      <button class="btn" onclick="act('compose')">合成升级</button></div>
+    <div class="card"><h2>🗺️ 藏宝图寻宝</h2><p>10 块碎片拼成藏宝图，寻宝随机得 5–20 PKC。</p>
+      <button class="btn" onclick="act('treasure')">拼图寻宝</button></div>
+  </section>
+
+  <section class="page" id="page-market">
+    <div class="card"><h2>🏪 资产市场</h2><p class="small">买卖咖啡师、金蛋、卷轴，成交收5%手续费。</p>
+      <div id="market"><p class="small">登录后显示</p></div></div>
+    <div class="card"><h2>📤 我要出售</h2>
+      <p class="small">选资产类型和价格（PKC），上架后其他玩家可购买。</p>
+      <input id="sell-type" placeholder="类型：hero / egg / scroll">
+      <input id="sell-price" type="number" placeholder="价格 PKC，如 15">
+      <button class="btn" onclick="sell()">上架出售</button></div>
+  </section>
+</div>
+<nav class="tabs">
+  <button class="on" onclick="tab('home',this)">🏠 首页</button>
+  <button onclick="tab('summon',this)">🐉 召唤</button>
+  <button onclick="tab('forge',this)">🥚 孵化合成</button>
+  <button onclick="tab('market',this)">🏪 市场</button>
+</nav>
+<div id="toast"></div>
+<script>
+var token=null,state=null;
+var FACES={1:"☕",2:"🧑‍🍳",3:"🦸",4:"👑",5:"🌟"};
+var NAMES={1:"见习咖啡师",2:"熟练咖啡师",3:"拉花大师",4:"咖啡宗师",5:"传说咖啡神"};
+function toast(t){var e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(function(){e.style.display="none"},3200)}
+function tab(id,btn){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on")});document.getElementById("page-"+id).classList.add("on");document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("on")});btn.classList.add("on");window.scrollTo(0,0)}
+async function login(){try{Pi.init({version:"2.0",sandbox:true});var a=await Pi.authenticate(["username","payments","wallet_address"],function(){});token=a.accessToken;document.getElementById("login-btn").textContent="👤 "+a.user.username;toast("✅ 已登录："+a.user.username);load()}catch(e){toast("请在 Pi Browser 中打开并登录")}}
+async function api(path,body){var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({accessToken:token},body||{}))});return r.json()}
+async function load(){if(!token)return;var d=await api("/api/world");if(d.ok){state=d;render()}else toast(d.error||"加载失败")}
+function render(){if(!state)return;
+ document.getElementById("c-pkc").textContent=state.pkc.toFixed(2);
+ document.getElementById("c-heroes").textContent=state.world.heroes.length;
+ document.getElementById("c-pending").textContent=state.pending.toFixed(3);
+ var h=document.getElementById("heroes");
+ h.innerHTML=state.world.heroes.length?state.world.heroes.map(function(x){return '<div class="hero-card t'+x.tier+'"><div class="face">'+FACES[x.tier]+'</div><div class="rarity">'+x.tier+'阶 · '+NAMES[x.tier]+'</div><div class="small">产出 '+(0.05*Math.pow(2,x.tier-1)).toFixed(2)+' PKC/时</div></div>'}).join(""):'<p class="small">还没有咖啡师，先领新手金蛋或买一位。</p>';
+ var w=state.world;
+ document.getElementById("materials").innerHTML="🥚 金蛋 × "+w.eggs+"　📜 卷轴 × "+w.scrolls+"　🧩 碎片 × "+w.shards;
+ document.getElementById("egg-info").textContent="可孵化金蛋 × "+w.eggs;
+ var m=document.getElementById("market");
+ m.innerHTML=state.market.length?state.market.map(function(x){return '<div class="listing"><span>'+({hero:"☕ 咖啡师"+(x.tier?" "+x.tier+"阶":""),egg:"🥚 金蛋",scroll:"📜 卷轴"}[x.type]||x.type)+' · 卖家 '+x.seller+'</span><span><b style="color:#fcd34d">'+x.price+' PKC</b> <button onclick="buyListing(\''+x.id+'\')">购买</button></span></div>'}).join(""):'<p class="small">暂无挂单，来上架第一件资产吧。</p>';
+}
+async function act(kind){if(!token){await login();if(!token)return}
+ var d=await api("/api/world/act",{kind:kind});
+ if(!d.ok){toast("⚠️ "+(d.error||"失败"));return}
+ state=d;render();
+ if(kind==="summon"||kind==="summon10"){var e=document.getElementById("dragon");e.classList.remove("spin");void e.offsetWidth;e.classList.add("spin");document.getElementById("summon-result").textContent=d.msg||""}
+ if(kind==="hatch")document.getElementById("hatch-result").textContent=d.msg||"";
+ toast(d.msg||"✅ 成功");}
+async function sell(){if(!token){await login();if(!token)return}
+ var type=document.getElementById("sell-type").value.trim(),price=Number(document.getElementById("sell-price").value);
+ var d=await api("/api/world/act",{kind:"sell",type:type,price:price});
+ if(!d.ok){toast("⚠️ "+(d.error||"失败"));return}state=d;render();toast(d.msg||"已上架")}
+async function buyListing(id){var d=await api("/api/world/act",{kind:"buyListing",id:id});
+ if(!d.ok){toast("⚠️ "+(d.error||"失败"));return}state=d;render();toast(d.msg||"购买成功")}
+</script></body></html>

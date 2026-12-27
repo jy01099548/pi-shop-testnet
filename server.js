@@ -221,4 +221,36 @@ app.post("/api/suggest", async (req,res)=>{
   db.suggestions.push({name:me.username,text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
   saveDb(); res.json({ok:true});
 });
+
+/* ===== 派酷世界（NFT式资产游戏，PKC结算） ===== */
+function getWorld(u){if(!u.world)u.world={heroes:[],eggs:0,scrolls:0,shards:0,starter:false};return u.world}
+function heroRate(t){return 0.05*Math.pow(2,t-1)}
+function worldPending(u){var now=Date.now();return getWorld(u).heroes.reduce(function(s,h){return s+heroRate(h.tier)*Math.min(24,(now-h.since)/3600000)},0)}
+function worldView(u){settle(u);return {pkc:u.pkc,pending:worldPending(u),world:getWorld(u),market:(db.market||[]).map(function(x){return {id:x.id,type:x.type,tier:x.tier,price:x.price,seller:x.sellerName}})}}
+app.post("/api/world",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});res.json({ok:true,...worldView(getUser(me.uid,me.username))})});
+app.post("/api/world/act",async(req,res)=>{
+ var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+ var u=getUser(me.uid,me.username);settle(u);var w=getWorld(u);var kind=req.body.kind;var msg="";
+ function spend(n){if(u.pkc<n)return false;u.pkc-=n;return true}
+ if(kind==="starter"){if(w.starter)return res.json({ok:false,error:"新手礼包已领过"});w.starter=true;w.eggs++;msg="🎁 已领 1 颗金蛋，去孵化吧"}
+ else if(kind==="buyHero"){if(!spend(10))return res.json({ok:false,error:"PKC 不足，先去挖矿"});w.heroes.push({tier:1,since:Date.now()});msg="☕ 咖啡师已上岗，开始产 PKC"}
+ else if(kind==="claim"){var amt=worldPending(u);if(amt<0.001)return res.json({ok:false,error:"暂无可领取产出"});u.pkc+=amt;w.heroes.forEach(function(h){h.since=Date.now()});u.records.unshift(["派酷世界产出领取","+"+amt.toFixed(4)+" PKC"]);msg="🎉 已领取 "+amt.toFixed(3)+" PKC"}
+ else if(kind==="summon"||kind==="summon10"){var n=kind==="summon10"?10:1;if(!spend(2*n))return res.json({ok:false,error:"PKC 不足"});var got={egg:0,scroll:0,shard:0};for(var i=0;i<n;i++){var r=Math.random();if(r<0.05){w.eggs++;got.egg++}else if(r<0.20){w.scrolls++;got.scroll++}else{w.shards++;got.shard++}}msg="🐉 召唤结果：金蛋×"+got.egg+" 卷轴×"+got.scroll+" 碎片×"+got.shard}
+ else if(kind==="hatch"){if(w.eggs<1)return res.json({ok:false,error:"没有金蛋，先召唤或领新手礼包"});w.eggs--;var r=Math.random();var tier=r<0.02?5:r<0.08?4:r<0.25?3:r<0.55?2:1;w.heroes.push({tier:tier,since:Date.now()});msg="🥚 孵化出 "+tier+" 阶咖啡师！"}
+ else if(kind==="compose"){if(w.scrolls<3)return res.json({ok:false,error:"卷轴不足（需3张）"});var idx=w.heroes.findIndex(function(h){return h.tier<5});if(idx<0)return res.json({ok:false,error:"没有可升级的咖啡师"});if(!spend(5))return res.json({ok:false,error:"PKC 不足（需5）"});w.scrolls-=3;w.heroes[idx].tier++;msg="🔥 合成成功，升到 "+w.heroes[idx].tier+" 阶"}
+ else if(kind==="treasure"){if(w.shards<10)return res.json({ok:false,error:"碎片不足（需10块）"});w.shards-=10;var reward=5+Math.floor(Math.random()*16);u.pkc+=reward;u.records.unshift(["藏宝图寻宝","+"+reward+" PKC"]);msg="🗺️ 寻宝成功，获得 "+reward+" PKC"}
+ else if(kind==="sell"){var type=req.body.type,price=Number(req.body.price);if(!["hero","egg","scroll"].includes(type)||!(price>0)||price>10000)return res.json({ok:false,error:"类型填 hero/egg/scroll，价格填正数"});
+   var tier=null;
+   if(type==="hero"){if(!w.heroes.length)return res.json({ok:false,error:"没有咖啡师可卖"});tier=w.heroes.pop().tier}
+   if(type==="egg"){if(w.eggs<1)return res.json({ok:false,error:"没有金蛋"});w.eggs--}
+   if(type==="scroll"){if(w.scrolls<1)return res.json({ok:false,error:"没有卷轴"});w.scrolls--}
+   if(!db.market)db.market=[];db.market.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),type:type,tier:tier,price:price,seller:me.uid,sellerName:me.username});msg="📤 已上架 "+price+" PKC"}
+ else if(kind==="buyListing"){var list=db.market||[];var li=list.findIndex(function(x){return x.id===req.body.id});if(li<0)return res.json({ok:false,error:"挂单不存在"});var item=list[li];if(item.seller===me.uid)return res.json({ok:false,error:"不能买自己的挂单"});if(!spend(item.price))return res.json({ok:false,error:"PKC 不足"});
+   list.splice(li,1);var seller=getUser(item.seller);seller.pkc+=item.price*0.95;seller.records.unshift(["市场售出资产","+"+(item.price*0.95).toFixed(2)+" PKC"]);
+   if(item.type==="hero")w.heroes.push({tier:item.tier||1,since:Date.now()});if(item.type==="egg")w.eggs++;if(item.type==="scroll")w.scrolls++;
+   msg="🎉 购买成功"}
+ else return res.json({ok:false,error:"未知操作"});
+ saveDb();res.json({ok:true,msg:msg,...worldView(u)});
+});
+
 app.listen(process.env.PORT || 3000);
