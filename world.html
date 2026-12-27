@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>派酷世界 · PKC NFT 世界</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script src="https://sdk.minepi.com/pi-sdk.js">setInterval(function(){if(state&&state._t){var v=state.pkc+(Date.now()-state._t)*0.5/3600000;document.getElementById("c-pkc").textContent=v.toFixed(4)}},1000);
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#7c3aed55,transparent),linear-gradient(180deg,#160a2e,#241047 55%,#160a2e);color:#f5f0ff;min-height:100vh;padding-bottom:86px}
 .wrap{max-width:520px;margin:auto;padding:16px}
@@ -113,7 +114,7 @@ async function login(){try{Pi.init({version:"2.0",sandbox:true});var a=await Pi.
 async function api(path,body){var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({accessToken:token},body||{}))});return r.json()}
 async function load(){if(!token)return;var d=await api("/api/world");if(d.ok){state=d;render()}else toast(d.error||"加载失败")}
 function render(){if(!state)return;
- document.getElementById("c-pkc").textContent=state.pkc.toFixed(2);
+ state._t=Date.now();document.getElementById("c-pkc").textContent=state.pkc.toFixed(4);
  document.getElementById("c-heroes").textContent=state.world.heroes.length;
  document.getElementById("c-pending").textContent=state.pending.toFixed(3);
  var h=document.getElementById("heroes");
