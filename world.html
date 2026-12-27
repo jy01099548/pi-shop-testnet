@@ -119,7 +119,7 @@ function render(){if(!state)return;
  var h=document.getElementById("heroes");
  h.innerHTML=state.world.heroes.length?state.world.heroes.map(function(x){return '<div class="hero-card t'+x.tier+'"><div class="halo-wrap"><video class="hero-face" src="world-hero'+x.tier+'.mp4" poster="world-hero'+x.tier+'.jpg?v=6" autoplay loop muted playsinline></video></div><div class="rarity">'+x.tier+'阶 · '+NAMES[x.tier]+'</div><div class="small">产出 '+(0.05*Math.pow(2,x.tier-1)).toFixed(2)+' PKC/时</div></div>'}).join(""):'<p class="small">还没有咖啡师，先领新手金蛋或买一位。</p>';
  var w=state.world;
- document.getElementById("materials").innerHTML="🥚 金蛋 × "+w.eggs+"　📜 卷轴 × "+w.scrolls+"　🧩 碎片 × "+w.shards;
+ document.getElementById("mat-egg").textContent="×"+w.eggs;document.getElementById("mat-scroll").textContent="×"+w.scrolls;document.getElementById("mat-shard").textContent="×"+w.shards;document.getElementById("materials").innerHTML="🥚 金蛋 × "+w.eggs+"　📜 卷轴 × "+w.scrolls+"　🧩 碎片 × "+w.shards;
  document.getElementById("egg-info").textContent="可孵化金蛋 × "+w.eggs;
  var m=document.getElementById("market");
  m.innerHTML=state.market.length?state.market.map(function(x){return '<div class="listing"><span>'+({hero:"☕ 咖啡师"+(x.tier?" "+x.tier+"阶":""),egg:"🥚 金蛋",scroll:"📜 卷轴"}[x.type]||x.type)+' · 卖家 '+x.seller+'</span><span><b style="color:#fcd34d">'+x.price+' PKC</b> <button onclick="buyListing(\''+x.id+'\')">购买</button></span></div>'}).join(""):'<p class="small">暂无挂单，来上架第一件资产吧。</p>';
