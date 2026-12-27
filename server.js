@@ -89,8 +89,8 @@ app.post("/api/wallet/restore", async (req, res) => {
   const u = getUser(me.uid, me.username);
   settle(u);
   const pkc = Number(req.body.pkc), pku = Number(req.body.pku), mineStart = Number(req.body.mineStart);
-  if (pkc > u.pkc && pkc < 100000) u.pkc = pkc;
-  if (pku > u.pku && pku < 100000) u.pku = pku;
+  if (u.pkc===0 && u.pku===0 && pkc > 0 && pkc < 100000) u.pkc = pkc;
+  if (u.pku===0 && pku > 0 && pku < 100000 && u.pkc===pkc) u.pku = pku;
   if (!u.mineStart && mineStart > 0 && Date.now() - mineStart < 86400000 && mineStart <= Date.now()) u.mineStart = mineStart;
   if (Array.isArray(req.body.records)) {
     const seen = new Set(u.records.map(r => r.join("|")));
