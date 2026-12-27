@@ -912,12 +912,12 @@ setInterval(function(){
 var mineRate=0.5,userCount=0;var wallet={pkc:0,pku:0}, mining={on:false,start:0,base:0}, totalMined=0, records=[];
 function fmt(n,d){return n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d})}
 function renderWallet(){
-  document.getElementById("bal-pkc").textContent=fmt(wallet.totalEarned||wallet.pkc,4);
+  document.getElementById("bal-pkc").textContent=fmt(wallet.pkc+(wallet.totalSpent||0),4);
   document.getElementById("bal-pku").textContent=fmt(wallet.pku,2);var bs=document.getElementById("bal-spent");if(bs)bs.textContent=fmt(wallet.totalSpent||0,4)+" PKC";var av=document.getElementById("bal-available");if(av){av.textContent=fmt(wallet.pkc+wallet.pku*100,4)+" PKC";document.getElementById("bal-available-sub").textContent="可用 PKC "+fmt(wallet.pkc,4)+" · 可用 PKU "+fmt(wallet.pku,2)+"（1 PKU=100 PKC）"}
   document.getElementById("ticker-total").textContent=fmt(totalMined,4)+" PKC";
   var sp=document.getElementById("mine-speed");if(sp)sp.textContent=mineRate+" PKC/小时";var rs=document.getElementById("rules-speed");if(rs)rs.textContent=mineRate;
   var hi=document.getElementById("halving-info");if(hi){var stage=totalMined>=15000000?4:totalMined>=10000000?3:totalMined>=5000000?2:1;var nextAt=[5000000,10000000,15000000,21000000][stage-1];var remain=Math.max(0,nextAt-totalMined);var perDay=mineRate*24;hi.textContent="当前第 "+stage+" 阶段："+mineRate+" PKC/小时 · 每人每天产 "+perDay+" PKC · 全站已挖 "+fmt(totalMined,2)+" PKC";var hn=document.getElementById("halving-next");if(hn)hn.textContent=stage<4?("距离下一次减产还差 "+fmt(remain,2)+" PKC，约需 "+Math.ceil(remain/perDay).toLocaleString()+" 人·天挖满"):"已到最后阶段，挖完 2100 万为止";var uc=document.getElementById("user-count");if(uc)uc.textContent=window.accessToken?("👥 已有 "+userCount+" 位矿工加入"):"👥 登录后显示矿工人数";for(var bi=1;bi<=4;bi++){var bar=document.getElementById("bar"+bi);if(bar)bar.style.outline=(bi===stage?"3px solid #f59e0b":"none")}}
-  var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc,4)+" PKC";
+  var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc+(wallet.totalSpent||0),4)+" PKC";
   var r=document.getElementById("records");
   r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
 }
