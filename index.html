@@ -573,11 +573,11 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
   <div class="mine-wrap">
     <button class="mine-back" onclick="backShop()">← 返回首页</button>
     <h1 style="text-align:center;color:#5b21b6">⇄ 服务</h1>
-    <section class="mine-card">
-      <h2>💬 聊天广场</h2>
-      <p class="mine-note">登录后和大家聊天交流，文明发言。</p>
-      <div id="plaza-msgs" style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0"><p class="mine-note">加载中…</p></div>
-      <div class="mine-row"><input id="plaza-input" type="text" maxlength="300" placeholder="说点什么…"><button class="mine-btn" onclick="sendPlaza()">发送</button></div>
+    <section class="mine-card" style="padding:0;overflow:hidden">
+      <div style="background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;padding:.8rem 1rem;display:flex;align-items:center;gap:.6rem"><div style="width:40px;height:40px;border-radius:50%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:20px">☕</div><div><b>派酷社区</b><div style="font-size:.75rem;opacity:.85">大家一起聊天交流 · 文明发言</div></div></div>
+      <div id="plaza-msgs" style="height:380px;overflow:auto;display:flex;flex-direction:column;gap:.6rem;padding:.8rem;background:#f3f0ff"><p class="mine-note">加载中…</p></div>
+      <div style="display:flex;gap:.3rem;padding:.4rem .6rem;background:#fff;font-size:20px"><span onclick="addEmoji(this)">😀</span><span onclick="addEmoji(this)">👍</span><span onclick="addEmoji(this)">❤️</span><span onclick="addEmoji(this)">🎉</span><span onclick="addEmoji(this)">☕</span><span onclick="addEmoji(this)">π</span></div>
+      <div class="mine-row" style="padding:.5rem .6rem;background:#fff"><input id="plaza-input" type="text" maxlength="300" placeholder="说点什么…" onkeydown="if(event.key==='Enter')sendPlaza()"><button class="mine-btn" onclick="sendPlaza()">发送</button></div>
     </section>
     <section class="mine-card">
       <h2>🛎️ 给客服提交建议</h2>
@@ -1150,15 +1150,16 @@ function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function openService(){
   document.getElementById("page-shop").hidden=true;
   ["page-mine","page-apps","page-yangmao"].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});
-  document.getElementById("page-service").hidden=false;window.scrollTo(0,0);loadPlaza();if(!window.accessToken&&localStorage.getItem("pi_user")&&window.login)login();
+  document.getElementById("page-service").hidden=false;window.scrollTo(0,0);loadPlaza();clearInterval(window._plazaTimer);window._plazaTimer=setInterval(function(){if(!document.getElementById("page-service").hidden)loadPlaza()},5000);if(!window.accessToken&&localStorage.getItem("pi_user")&&window.login)login();
 }
 function loadPlaza(){
   fetch("/api/plaza").then(function(r){return r.json()}).then(function(d){
     var box=document.getElementById("plaza-msgs");
-    box.innerHTML=(d.messages&&d.messages.length)?d.messages.map(function(m){return '<div style="background:#f5f3ff;border-radius:12px;padding:.5rem .7rem"><b style="color:#6d28d9">'+esc(m.name)+'</b> <span style="color:#999;font-size:.75rem">'+esc(m.time)+'</span><div>'+esc(m.text)+'</div></div>'}).join(""):'<p class="mine-note">还没有人说话，来发第一条吧</p>';
+    var me=localStorage.getItem("pi_user")||"";box.innerHTML=(d.messages&&d.messages.length)?d.messages.map(function(m){var mine=m.name===me;var av='<div style="width:34px;height:34px;flex:none;border-radius:50%;background:'+(mine?'#7c3aed':'#f59e0b')+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">'+esc((m.name||"?").slice(0,1).toUpperCase())+'</div>';var bub='<div style="max-width:72%"><div style="font-size:.72rem;color:#888;margin-bottom:2px;'+(mine?'text-align:right':'')+'">'+esc(m.name)+' '+esc(m.time)+'</div><div style="background:'+(mine?'#7c3aed':'#fff')+';color:'+(mine?'#fff':'#222')+';border-radius:'+(mine?'14px 4px 14px 14px':'4px 14px 14px 14px')+';padding:.55rem .75rem;word-break:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)">'+esc(m.text)+'</div></div>';return '<div style="display:flex;gap:.45rem;'+(mine?'flex-direction:row-reverse':'')+'">'+av+bub+'</div>'}).join(""):'<p class="mine-note">还没有人说话，来发第一条吧</p>';
     box.scrollTop=box.scrollHeight;
   }).catch(function(){});
 }
+function addEmoji(el){var i=document.getElementById("plaza-input");i.value+=el.textContent;i.focus()}
 async function sendPlaza(){
   if(!window.accessToken&&window.login)await login();
   if(!window.accessToken){showToast("请先 Pi 登录再聊天");return}
