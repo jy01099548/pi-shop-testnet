@@ -982,7 +982,7 @@ document.getElementById("pi-login").addEventListener("click",function(e){
     e.stopImmediatePropagation();
     user={username:"zi（预览）"};
     document.getElementById("pi-login").textContent="👤 "+user.username;
-    showToast("✅ 预览演示登录成功");unlockMining();
+    showToast("✅ 预览演示登录成功");unlockMining();setTimeout(function(){openService()},800);
   }
 },true);
 setInterval(function(){ if(user) unlockMining(); },500);
