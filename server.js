@@ -278,11 +278,11 @@ app.post("/api/redpacket/send", async (req,res)=>{
 app.post("/api/redpacket/claim", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const rp=(db.redpackets||{})[req.body.id]; if(!rp||rp.leftCount<=0) return res.json({ok:false,error:"红包已领完"});
-  if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包"});
+  if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包",got:rp.claimed[me.username],from:rp.from,fromAvatar:((Object.values(db.users).find(x=>x.username===rp.from)||{}).profile||{}).avatar||"",blessing:rp.blessing||"恭喜发财，大吉大利",currency:rp.currency||"PKC",amount:rp.amount,count:rp.count,claimedCount:Object.keys(rp.claimed).length,claimList:rp.claimList||[]});
   const u=getUser(me.uid,me.username); settle(u);
   const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.round(rp.left/rp.leftCount*100)/100:Math.max(0.01,Math.round(Math.random()*(rp.left-rp.leftCount*0.01)*100)/100));
-  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got; u.records.unshift(stamp(["领取红包","+"+got+" "+(rp.currency||"PKC")]));
-  saveDb(); res.json({ok:true,got,...walletView(u)});
+  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(!rp.claimList)rp.claimList=[]; rp.claimList.push({name:me.username,avatar:(u.profile||{}).avatar||"",got,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})}); if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got; u.records.unshift(stamp(["领取红包","+"+got+" "+(rp.currency||"PKC")]));
+  saveDb(); res.json({ok:true,got,from:rp.from,fromAvatar:((Object.values(db.users).find(x=>x.username===rp.from)||{}).profile||{}).avatar||"",blessing:rp.blessing||"恭喜发财，大吉大利",currency:rp.currency||"PKC",amount:rp.amount,count:rp.count,claimedCount:Object.keys(rp.claimed).length,claimList:rp.claimList||[],...walletView(u)});
 });
 
 function findUserByName(name){return Object.values(db.users).find(u=>u.username===name)}
