@@ -369,7 +369,9 @@ img[alt="派酷小店 logo"]{animation:logoFlip 6s ease-in-out infinite;transfor
 #page-mine .mine-btn:hover{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff}
 #page-mine .back-btn{color:#fde68a}
 *{-webkit-tap-highlight-color:transparent}
-button:focus,button:active{outline:none}
+button:focus{outline:none}
+button{transition:transform .15s ease,filter .15s ease}
+button:active{transform:scale(.94);filter:brightness(1.15)}
 
 </style>
 </head>
