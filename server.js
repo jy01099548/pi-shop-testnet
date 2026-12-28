@@ -365,6 +365,8 @@ app.post("/api/group/manage", async (req,res)=>{
   const act=req.body.act;
   if(act==="invite"){const name=String(req.body.name||"").trim();if(!findUserByName(name))return res.json({ok:false,error:"用户不存在"});if(g.members.length>=g.cap)return res.json({ok:false,error:"群已满"});if(!g.members.includes(name))g.members.push(name);}
   else if(act==="rename"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能改名"});g.name=String(req.body.name||"").trim().slice(0,30)||g.name;}
+  else if(act==="transfer"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能转让"});const name=String(req.body.name||"").trim();if(!g.members.includes(name))return res.json({ok:false,error:"对方不在群里"});g.owner=name;}
+  else if(act==="delete"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能删除群"});db.groups=db.groups.filter(x=>x.id!==g.id);saveDb();return res.json({ok:true,deleted:true});}
   else if(act==="announce"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能发公告"});g.announce=String(req.body.text||"").slice(0,200);}
   saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""}});
 });
