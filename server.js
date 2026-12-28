@@ -246,7 +246,7 @@ app.post("/api/invite/bind", async (req,res)=>{
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate(),poolPku:db.poolPku||0})});
-app.get("/api/plaza", (req,res)=>{ const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); res.json({ok:true,messages:msgs}); });
+app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); res.json({ok:true,messages:msgs}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
@@ -256,7 +256,7 @@ app.post("/api/plaza/send", async (req,res)=>{
   saveDb(); res.json({ok:true});
 });
 
-app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});if(Date.now()-(m.ts||0)>120000)return res.json({ok:false,error:"超过2分钟不能撤回"});m.text="你撤回了一条消息";m.type="recall";saveDb();res.json({ok:true})});
+app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});m.text="你撤回了一条消息";m.type="recall";saveDb();res.json({ok:true})});
 app.post("/api/friend/add", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const u=getUser(me.uid,me.username); const name=String(req.body.name||"").trim().slice(0,40);
