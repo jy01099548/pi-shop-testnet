@@ -256,7 +256,7 @@ app.post("/api/plaza/send", async (req,res)=>{
   saveDb(); res.json({ok:true});
 });
 
-app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});m.text="你撤回了一条消息";m.type="recall";saveDb();res.json({ok:true})});
+app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});m.text="你撤回了一条消息";m.type="recall";const ru=getUser(me.uid,me.username);if(!ru.records)ru.records=[];ru.records.unshift(stamp(["撤回消息",""]));saveDb();res.json({ok:true})});
 app.post("/api/friend/add", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const u=getUser(me.uid,me.username); const name=String(req.body.name||"").trim().slice(0,40);
