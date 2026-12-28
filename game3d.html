@@ -514,6 +514,7 @@ function gameOver(){
   document.getElementById('final-msg').textContent=
     score>=3000?'太厉害了，派酷世界跑酷王！👑':score>=1500?'跑得不错，咖啡师状态拉满！':score>=600?'有进步，再来一局冲高分！':'派酷咖啡师累坏啦，喝口咖啡再来';
   document.getElementById('best-line2').textContent='本机最佳（本次打开）：'+best+' 分';
+  try{var gain=Math.floor(score/100);var usr=localStorage.getItem('pi_user');var day=new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});var gd=JSON.parse(localStorage.getItem('game_day_'+usr)||'{}');var today=gd.day===day?(gd.n||0):0;gain=Math.max(0,Math.min(gain,10-today));if(gain>0){var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');w.pkc=(w.pkc||0)+gain;w.records=w.records||[];w.records.unshift(['游戏厅奖励','+'+gain+' PKC',new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})]);localStorage.setItem('pkc_wallet_'+usr,JSON.stringify(w));localStorage.setItem('game_day_'+usr,JSON.stringify({day:day,n:today+gain}));var tk=localStorage.getItem('pi_token');if(tk)fetch('/api/game/reward',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,pkc:gain})}).then(function(r){return r.json()}).then(function(d){if(d&&d.pkc!=null){var w2=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');w2.pkc=d.pkc;localStorage.setItem('pkc_wallet_'+usr,JSON.stringify(w2))}}).catch(function(){})}}catch(e){}
   ui.controls.classList.add('hidden');
   setTimeout(function(){ui.over.classList.remove('hidden');},650);
 }
