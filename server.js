@@ -15,6 +15,7 @@ let db = { users: {}, processed: {}, messages: [] };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); if(!db.messages)db.messages=[]; } catch (e) {}
 if(db.poolPku==null)db.poolPku=500; /* 测试网兑换池种子 500 PKU，主网改为充值收入注入 */
 function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
+function stamp(a){a.push(new Date().toLocaleString("zh-CN",{hour12:false}));return a}
 function getUser(uid, username) {
   if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [], friends: [], friendReqs: [], profile: { nickname: "", bio: "", avatar: "" } };
   if (!db.users[uid].profile) db.users[uid].profile = { nickname: "", bio: "", avatar: "" };
@@ -35,10 +36,10 @@ function settle(u) {
   const rate=u.mineRate||0.5; const mined = Math.min(rate*24, elapsed * rate / 3600);
   if (elapsed >= 86400) {
     u.pkc += rate*24; u.totalEarned=(u.totalEarned||0)+rate*24; u.mineStart = 0;
-    u.records.unshift(["挖矿一轮完成", "+"+(rate*24).toFixed(4)+" PKC"]);
+    u.records.unshift(stamp(["挖矿一轮完成", "+"+(rate*24).toFixed(4)+" PKC"]));
     if (u.invitedBy && !u.inviteRoundRewarded) {
       const inv = db.users[u.invitedBy];
-      if (inv) { inv.pkc += 7; inv.inviteReward = (inv.inviteReward||0) + 7; inv.records.unshift(["邀请好友挖满一轮奖励", "+7.0000 PKC"]); }
+      if (inv) { inv.pkc += 7; inv.inviteReward = (inv.inviteReward||0) + 7; inv.records.unshift(stamp(["邀请好友挖满一轮奖励", "+7.0000 PKC"])); }
       u.inviteRoundRewarded = true;
     }
     saveDb(); return 0;
@@ -110,8 +111,8 @@ app.post("/api/mine/start", async (req, res) => {
     if(totalMinedAll()>=TOTAL_SUPPLY)return res.json({ok:false,error:"PKC 已挖完"});
     u.mineRate=currentRate();
     u.mineStart = Date.now();
-    u.records.unshift(["开始挖矿（24小时一轮）", "+"+(u.mineRate*24)+" PKC/轮"]);
-    if (u.invitedBy && !u.inviteFirstMineRewarded) { u.pkc += 5; u.inviteReward = (u.inviteReward||0) + 5; u.inviteFirstMineRewarded = true; u.records.unshift(["受邀首次挖矿奖励", "+5.0000 PKC"]); }
+    u.records.unshift(stamp(["开始挖矿（24小时一轮）", "+"+(u.mineRate*24)+" PKC/轮"]));
+    if (u.invitedBy && !u.inviteFirstMineRewarded) { u.pkc += 5; u.inviteReward = (u.inviteReward||0) + 5; u.inviteFirstMineRewarded = true; u.records.unshift(stamp(["受邀首次挖矿奖励", "+5.0000 PKC"])); }
     saveDb();
   }
   res.json({ ok: true, ...walletView(u) });
@@ -137,7 +138,7 @@ app.post("/api/recharge/complete", async (req, res) => {
   const u = getUser(me.uid, me.username);
   const bonus=Math.floor(amount/10)*2*(u.recharged?1:2); u.recharged=true; u.pku += amount + bonus; db.poolPku=(db.poolPku||0)+amount*0.1; /* 充值收入10%注入兑换池(1Pi充10PKU,注1PKU) */
   db.processed[paymentId] = true;
-  u.records.unshift([`充值 ${amount} Pi 自动兑换${bonus?`（送${bonus} PKU）`:""}`, `+${(amount + bonus).toFixed(2)} PKU`]);
+  u.records.unshift(stamp([`充值 ${amount} Pi 自动兑换${bonus?`（送${bonus} PKU）`:""}`, `+${(amount + bonus).toFixed(2)} PKU`]));
   saveDb();
   res.json({ ok: true, ...walletView(u) });
 });
@@ -155,7 +156,7 @@ app.post("/api/exchange", async (req, res) => {
   if(want>(db.poolPku||0)) return res.status(400).json({ok:false,error:"兑换池只剩 "+(db.poolPku||0)+" PKU，本轮兑完暂停"});
   if(u.pkc<want*100) return res.status(400).json({ok:false,error:"PKC 不足，需要 "+(want*100)+" PKC"});
   u.pkc-=want*100;u.totalSpent=(u.totalSpent||0)+want*100; u.pku+=want; db.poolPku-=want; u.exchangeToday=(u.exchangeToday||0)+want;
-  u.records.unshift(["PKC 兑换 PKU","-"+(want*100)+" PKC / +"+want+" PKU"]);
+  u.records.unshift(stamp(["PKC 兑换 PKU","-"+(want*100)+" PKC / +"+want+" PKU"]));
   saveDb();
   res.json({ok:true,...walletView(u)});
 });
@@ -168,7 +169,7 @@ app.post("/api/exchange-pkc", async (req, res) => {
   if(!(want>0)) return res.status(400).json({ok:false,error:"请输入兑换数量"});
   if(u.pku<want) return res.status(400).json({ok:false,error:"PKU 不足"});
   u.pku-=want; u.pkc+=want*100;
-  u.records.unshift(["PKU 兑换 PKC","-"+want+" PKU / +"+(want*100)+" PKC"]);
+  u.records.unshift(stamp(["PKU 兑换 PKC","-"+want+" PKU / +"+(want*100)+" PKC"]));
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.post("/api/buy-pku", async (req, res) => {
@@ -178,7 +179,7 @@ app.post("/api/buy-pku", async (req, res) => {
   const amount = Math.ceil(Number(req.body.amount)||0);
   if(!(amount>0)) return res.status(400).json({ok:false,error:"金额错误"});
   if(u.pku<amount) return res.status(400).json({ok:false,error:"PKU 不足，请先充值 Pi 兑换 PKU"});
-  u.pku-=amount; const rebate=req.body.noRebate?0:Math.floor(amount*0.1); u.pkc+=rebate; u.records.unshift(["购买 "+String(req.body.product||"商品").slice(0,40),"-"+amount+" PKU / 返 "+rebate+" PKC"]); saveDb();
+  u.pku-=amount; const rebate=req.body.noRebate?0:Math.floor(amount*0.1); u.pkc+=rebate; u.records.unshift(stamp(["购买 "+String(req.body.product||"商品").slice(0,40),"-"+amount+" PKU / 返 "+rebate+" PKC"])); saveDb();
   res.json({ok:true,rebate,...walletView(u)});
 });
 app.post("/api/withdraw", async (req, res) => {
@@ -196,7 +197,7 @@ app.post("/api/withdraw", async (req, res) => {
     const id = await pi.createPayment({ amount: piAmount, memo: "PKU提币（扣5%手续费）", metadata: { type: "pku-withdraw" }, uid: me.uid });
     const txid = await pi.submitPayment(id);
     await pi.completePayment(id, txid);
-    u.records.unshift([`提币 ${amount.toFixed(2)} PKU（手续费5%）`, `到账 ${piAmount.toFixed(4)} Pi`]);
+    u.records.unshift(stamp([`提币 ${amount.toFixed(2)} PKU（手续费5%）`, `到账 ${piAmount.toFixed(4)} Pi`]));
     saveDb();
     res.json({ ok: true, piAmount, txid, ...walletView(u) });
   } catch (e) {
@@ -239,9 +240,9 @@ app.post("/api/invite/bind", async (req,res)=>{
   if(!invUid) return res.json({ok:false,error:"邀请码不存在"});
   const inv=db.users[invUid];
   u.invitedBy=invUid; u.pkc+=5; u.inviteReward=(u.inviteReward||0)+5;
-  u.records.unshift(["填写邀请码奖励","+5.0000 PKC"]);
+  u.records.unshift(stamp(["填写邀请码奖励","+5.0000 PKC"]));
   inv.pkc+=3; inv.inviteCount=(inv.inviteCount||0)+1; inv.inviteReward=(inv.inviteReward||0)+3;
-  inv.records.unshift(["邀请好友绑定奖励","+3.0000 PKC"]);
+  inv.records.unshift(stamp(["邀请好友绑定奖励","+3.0000 PKC"]));
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate(),poolPku:db.poolPku||0})});
@@ -271,7 +272,7 @@ app.post("/api/redpacket/send", async (req,res)=>{
   if(cur==="PKU")u.pku-=amount; else u.pkc-=amount; if(!db.plaza)db.plaza=[]; if(!db.redpackets)db.redpackets={};
   const id="rp"+Date.now(); db.redpackets[id]={from:me.username,amount,left:amount,count,leftCount:count,claimed:{},currency:cur,mode};
   const bless=String(req.body.blessing||"恭喜发财，大吉大利").slice(0,30); db.plaza.push({name:me.username,text:bless+"｜"+amount+" "+cur+"（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）",type:"redpacket",rp:id,blessing:bless,time:new Date().toLocaleString("zh-CN",{hour12:false})});
-  u.records.unshift(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur]); saveDb(); res.json({ok:true,...walletView(u)});
+  u.records.unshift(stamp(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur])); saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.post("/api/redpacket/claim", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
@@ -279,7 +280,7 @@ app.post("/api/redpacket/claim", async (req,res)=>{
   if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包"});
   const u=getUser(me.uid,me.username); settle(u);
   const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.round(rp.left/rp.leftCount*100)/100:Math.max(0.01,Math.round(Math.random()*(rp.left-rp.leftCount*0.01)*100)/100));
-  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got; u.records.unshift(["领取红包","+"+got+" "+(rp.currency||"PKC")]);
+  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got; u.records.unshift(stamp(["领取红包","+"+got+" "+(rp.currency||"PKC")]));
   saveDb(); res.json({ok:true,got,...walletView(u)});
 });
 
@@ -384,11 +385,11 @@ app.post("/api/world/act",async(req,res)=>{
  function spend(n){if(u.pkc+settle(u)<n)return false;u.pkc-=n;u.totalSpent=(u.totalSpent||0)+n;return true}
  if(kind==="starter"){if(w.starter)return res.json({ok:false,error:"新手礼包已领过"});w.starter=true;w.eggs++;msg="🎁 已领 1 颗金蛋，去孵化吧"}
  else if(kind==="buyHero"){if(!spend(10))return res.json({ok:false,error:"PKC 不足，先去挖矿"});w.heroes.push({tier:1,since:Date.now()});msg="☕ 咖啡师已上岗，开始产 PKC"}
- else if(kind==="claim"){var amt=worldPending(u);if(amt<0.001)return res.json({ok:false,error:"暂无可领取产出"});u.pkc+=amt;u.totalEarned=(u.totalEarned||0)+amt;w.heroes.forEach(function(h){h.since=Date.now()});u.records.unshift(["派酷世界产出领取","+"+amt.toFixed(4)+" PKC"]);msg="🎉 已领取 "+amt.toFixed(3)+" PKC"}
+ else if(kind==="claim"){var amt=worldPending(u);if(amt<0.001)return res.json({ok:false,error:"暂无可领取产出"});u.pkc+=amt;u.totalEarned=(u.totalEarned||0)+amt;w.heroes.forEach(function(h){h.since=Date.now()});u.records.unshift(stamp(["派酷世界产出领取","+"+amt.toFixed(4)+" PKC"]));msg="🎉 已领取 "+amt.toFixed(3)+" PKC"}
  else if(kind==="summon"||kind==="summon10"){var n=kind==="summon10"?10:1;if(!spend(2*n))return res.json({ok:false,error:"PKC 不足"});var got={egg:0,scroll:0,shard:0};for(var i=0;i<n;i++){var r=Math.random();if(r<0.05){w.eggs++;got.egg++}else if(r<0.20){w.scrolls++;got.scroll++}else{w.shards++;got.shard++}}msg="🐉 召唤结果：金蛋×"+got.egg+" 卷轴×"+got.scroll+" 碎片×"+got.shard}
  else if(kind==="hatch"){if(w.eggs<1)return res.json({ok:false,error:"没有金蛋，先召唤或领新手礼包"});w.eggs--;var r=Math.random();var tier=r<0.02?5:r<0.08?4:r<0.25?3:r<0.55?2:1;w.heroes.push({tier:tier,since:Date.now()});msg="🥚 孵化出 "+tier+" 阶咖啡师！"}
  else if(kind==="compose"){if(w.scrolls<3)return res.json({ok:false,error:"卷轴不足（需3张）"});var idx=w.heroes.findIndex(function(h){return h.tier<5});if(idx<0)return res.json({ok:false,error:"没有可升级的咖啡师"});if(!spend(5))return res.json({ok:false,error:"PKC 不足（需5）"});w.scrolls-=3;w.heroes[idx].tier++;msg="🔥 合成成功，升到 "+w.heroes[idx].tier+" 阶"}
- else if(kind==="treasure"){if(w.shards<10)return res.json({ok:false,error:"碎片不足（需10块）"});w.shards-=10;var reward=5+Math.floor(Math.random()*16);u.pkc+=reward;u.records.unshift(["藏宝图寻宝","+"+reward+" PKC"]);msg="🗺️ 寻宝成功，获得 "+reward+" PKC"}
+ else if(kind==="treasure"){if(w.shards<10)return res.json({ok:false,error:"碎片不足（需10块）"});w.shards-=10;var reward=5+Math.floor(Math.random()*16);u.pkc+=reward;u.records.unshift(stamp(["藏宝图寻宝","+"+reward+" PKC"]));msg="🗺️ 寻宝成功，获得 "+reward+" PKC"}
  else if(kind==="sell"){var type=req.body.type,price=Number(req.body.price);if(!["hero","egg","scroll"].includes(type)||!(price>0)||price>10000)return res.json({ok:false,error:"类型填 hero/egg/scroll，价格填正数"});
    var tier=null;
    if(type==="hero"){if(!w.heroes.length)return res.json({ok:false,error:"没有咖啡师可卖"});tier=w.heroes.pop().tier}
@@ -396,7 +397,7 @@ app.post("/api/world/act",async(req,res)=>{
    if(type==="scroll"){if(w.scrolls<1)return res.json({ok:false,error:"没有卷轴"});w.scrolls--}
    if(!db.market)db.market=[];db.market.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),type:type,tier:tier,price:price,seller:me.uid,sellerName:me.username});msg="📤 已上架 "+price+" PKC"}
  else if(kind==="buyListing"){var list=db.market||[];var li=list.findIndex(function(x){return x.id===req.body.id});if(li<0)return res.json({ok:false,error:"挂单不存在"});var item=list[li];if(item.seller===me.uid)return res.json({ok:false,error:"不能买自己的挂单"});if(!spend(item.price))return res.json({ok:false,error:"PKC 不足"});
-   list.splice(li,1);var seller=getUser(item.seller);seller.pkc+=item.price*0.95;seller.records.unshift(["市场售出资产","+"+(item.price*0.95).toFixed(2)+" PKC"]);
+   list.splice(li,1);var seller=getUser(item.seller);seller.pkc+=item.price*0.95;seller.records.unshift(stamp(["市场售出资产","+"+(item.price*0.95).toFixed(2)+" PKC"]));
    if(item.type==="hero")w.heroes.push({tier:item.tier||1,since:Date.now()});if(item.type==="egg")w.eggs++;if(item.type==="scroll")w.scrolls++;
    msg="🎉 购买成功"}
  else return res.json({ok:false,error:"未知操作"});
