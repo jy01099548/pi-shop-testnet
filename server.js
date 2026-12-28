@@ -15,7 +15,7 @@ let db = { users: {}, processed: {}, messages: [] };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); if(!db.messages)db.messages=[]; } catch (e) {}
 if(db.poolPku==null)db.poolPku=500; /* 测试网兑换池种子 500 PKU，主网改为充值收入注入 */
 function saveDb() { try { fs.writeFileSync(DB_FILE, JSON.stringify(db)); } catch (e) {} }
-function stamp(a){a.push(new Date().toLocaleString("zh-CN",{hour12:false}));return a}
+function stamp(a){a.push(new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"}));return a}
 function getUser(uid, username) {
   if (!db.users[uid]) db.users[uid] = { username, pkc: 0, pku: 0, mineStart: 0, records: [], friends: [], friendReqs: [], profile: { nickname: "", bio: "", avatar: "" } };
   if (!db.users[uid].profile) db.users[uid].profile = { nickname: "", bio: "", avatar: "" };
@@ -251,7 +251,7 @@ app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
   if(!db.plaza) db.plaza=[];
-  const pu=getUser(me.uid,me.username); db.plaza.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(pu.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const pu=getUser(me.uid,me.username); db.plaza.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(pu.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
   saveDb(); res.json({ok:true});
 });
@@ -272,7 +272,7 @@ app.post("/api/redpacket/send", async (req,res)=>{
   const bal=cur==="PKU"?(u.pku||0):u.pkc; if(bal<amount) return res.json({ok:false,error:cur+" 可用余额不足"});
   if(cur==="PKU")u.pku-=amount; else u.pkc-=amount; if(!db.plaza)db.plaza=[]; if(!db.redpackets)db.redpackets={};
   const id="rp"+Date.now(); db.redpackets[id]={from:me.username,amount,left:amount,count,leftCount:count,claimed:{},currency:cur,mode};
-  const bless=String(req.body.blessing||"恭喜发财，大吉大利").slice(0,30); db.plaza.push({name:me.username,text:bless+"｜"+amount+" "+cur+"（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）",type:"redpacket",rp:id,blessing:bless,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const bless=String(req.body.blessing||"恭喜发财，大吉大利").slice(0,30); db.plaza.push({name:me.username,text:bless+"｜"+amount+" "+cur+"（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）",type:"redpacket",rp:id,blessing:bless,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   u.records.unshift(stamp(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur])); saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.post("/api/redpacket/claim", async (req,res)=>{
@@ -312,7 +312,7 @@ app.post("/api/dm/send", async (req,res)=>{
   const u=getUser(me.uid,me.username); const to=String(req.body.to||"");
   if(!(u.friends||[]).includes(to)) return res.json({ok:false,error:"成为好友后才能私聊"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
-  if(!db.dms)db.dms=[]; db.dms.push({from:me.username,to,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  if(!db.dms)db.dms=[]; db.dms.push({from:me.username,to,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   if(db.dms.length>1000)db.dms=db.dms.slice(-1000); saveDb(); res.json({ok:true});
 });
 app.post("/api/dm/list", async (req,res)=>{
@@ -339,7 +339,7 @@ app.post("/api/group/send", async (req,res)=>{
   const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
   if(!g.members.includes(me.username))return res.json({ok:false,error:"先加入群聊"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
-  const u=getUser(me.uid,me.username); g.msgs.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const u=getUser(me.uid,me.username); g.msgs.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   if(g.msgs.length>200)g.msgs=g.msgs.slice(-200); saveDb(); res.json({ok:true});
 });
 app.post("/api/group/upgrade", async (req,res)=>{
@@ -370,7 +370,7 @@ app.post("/api/suggest", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,500); if(!text) return res.json({ok:false,error:"内容为空"});
   if(!db.suggestions) db.suggestions=[];
-  db.suggestions.push({name:me.username,text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  db.suggestions.push({name:me.username,text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   saveDb(); res.json({ok:true});
 });
 
