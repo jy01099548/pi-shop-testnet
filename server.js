@@ -251,11 +251,12 @@ app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
   if(!db.plaza) db.plaza=[];
-  const pu=getUser(me.uid,me.username); db.plaza.push({name:me.username,avatar:(pu.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const pu=getUser(me.uid,me.username); db.plaza.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(pu.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
   if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
   saveDb(); res.json({ok:true});
 });
 
+app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});if(Date.now()-(m.ts||0)>120000)return res.json({ok:false,error:"超过2分钟不能撤回"});m.text="你撤回了一条消息";m.type="recall";saveDb();res.json({ok:true})});
 app.post("/api/friend/add", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const u=getUser(me.uid,me.username); const name=String(req.body.name||"").trim().slice(0,40);
@@ -338,7 +339,7 @@ app.post("/api/group/send", async (req,res)=>{
   const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
   if(!g.members.includes(me.username))return res.json({ok:false,error:"先加入群聊"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
-  const u=getUser(me.uid,me.username); g.msgs.push({name:me.username,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const u=getUser(me.uid,me.username); g.msgs.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false})});
   if(g.msgs.length>200)g.msgs=g.msgs.slice(-200); saveDb(); res.json({ok:true});
 });
 app.post("/api/group/upgrade", async (req,res)=>{
