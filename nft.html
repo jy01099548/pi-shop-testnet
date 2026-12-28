@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>派酷NFT</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>派酷NFT</title><script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#2b0a56,#12022a);color:#fff;min-height:100dvh;padding:16px 14px 40px}
 .top{display:flex;align-items:center;gap:8px}.back{background:rgba(66,21,126,.75);color:#fbbf24;border:1.5px solid #a78bfa;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;min-height:34px}
 h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradient(135deg,#5b21b6,#7c3aed);border:1.5px solid #a78bfa;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
@@ -14,7 +14,7 @@ h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradi
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;display:none;z-index:9;max-width:90vw;text-align:center}
 </style></head><body>
 <div class="top"><button class="back" onclick="location.href='index.html'">← 返回</button><h1>💎 派酷NFT</h1><div class="bal">P <span id="bal">--</span> PKC</div></div>
-<p class="sub">大型游戏NFT，<b>每个都有用途</b>：持有后游戏奖励自动加成。全部<b>限量发行、抢完为止</b>，用 PKC 抢购，每人每款限1个。</p>
+<p class="sub">大型游戏NFT，<b>每个都有用途</b>：持有后游戏奖励自动加成。全部<b>限量发行、抢完为止</b>，用派币 Pi 抢购（测试派），每人每款限1个。</p>
 <div class="grid" id="grid">加载中…</div>
 <div class="mine"><h2>🎒 我的NFT</h2><div id="mine">登录后查看</div></div>
 <div id="toast"></div>
@@ -26,7 +26,7 @@ function load(){
  fetch('/api/nft/list').then(function(r){return r.json()}).then(function(d){
   document.getElementById('grid').innerHTML=d.items.map(function(n){
    var owned=mine.indexOf(n.id)>=0;
-   return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art">'+n.emoji+'</div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' PKC')+'</button></div>';
+   return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art">'+n.emoji+'</div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
   }).join('');
  });
  var tk=token();
@@ -38,11 +38,19 @@ function load(){
  else{try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');if(w.pkc)document.getElementById('bal').textContent=(+w.pkc).toFixed(2)}catch(e){}}
 }
 var loaded=false;function load2(){if(!loaded){loaded=true;load()}}
-function buy(id,price){
- var tk=token();if(!tk){toast('请先回首页登录 Pi 账号');return}
- if(!confirm('用 '+price+' PKC 抢购这个NFT？'))return;
- fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,id:id})}).then(function(r){return r.json()}).then(function(d){
-  toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'抢购失败'));loaded=false;load();
+async function buy(id,price){
+ try{Pi.init({version:"2.0",sandbox:true})}catch(e){toast('请在 Pi Browser 中打开');return}
+ var auth;try{auth=await Pi.authenticate(["username","payments"],function(p){});localStorage.setItem('pi_token',auth.accessToken);localStorage.setItem('pi_user',auth.user.username)}catch(e){toast('登录失败');return}
+ try{await Pi.createPayment({amount:price,memo:"抢购派酷NFT",metadata:{nftId:id}},{
+  onReadyForServerApproval:function(pid){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})},
+  onReadyForServerCompletion:function(pid,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid,txid:txid})}).then(function(){
+   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id})}).then(function(r){return r.json()}).then(function(d){toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'发放失败'));loaded=false;load()});
+  })},
+  onCancel:function(){toast('已取消支付')},
+  onError:function(e){toast('支付失败：'+(e.message||e))}
+ })}catch(e){toast('支付失败：'+(e.message||e))}
+}
+load();
  }).catch(function(){toast('网络错误，再试一次')});
 }
 load();
