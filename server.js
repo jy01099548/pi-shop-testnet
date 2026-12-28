@@ -439,14 +439,14 @@ app.post("/api/world/act",async(req,res)=>{
 });
 
 var NFTS=[
-{id:"genesis-cup",name:"派酷创世咖啡杯",rare:"传世",supply:10,price:5,bonus:0.5,use:"游戏奖励 +50%",emoji:"🏆"},
-{id:"portal",name:"派酷世界传送门",rare:"传世",supply:20,price:3,bonus:0.4,use:"全游戏奖励 +40%",emoji:"🌀"},
-{id:"mothership",name:"星际母舰核心",rare:"传说",supply:50,price:2,bonus:0.3,use:"太空大战奖励 +30%",emoji:"🛸"},
-{id:"land",name:"咖啡星球地契",rare:"传说",supply:100,price:1.5,bonus:0.2,use:"游戏奖励 +20%",emoji:"🌍"},
-{id:"goldbean",name:"黄金咖啡豆",rare:"史诗",supply:200,price:0.8,bonus:0.2,use:"游戏奖励 +20%",emoji:"🫘"},
-{id:"engine",name:"极速赛车引擎",rare:"史诗",supply:200,price:0.8,bonus:0.2,use:"赛车奖励 +20%",emoji:"🏎️"},
-{id:"skin",name:"企鹅咖啡师皮肤",rare:"稀有",supply:500,price:0.3,bonus:0.1,use:"游戏奖励 +10%",emoji:"🐧"},
-{id:"badge",name:"PKC金币徽章",rare:"稀有",supply:500,price:0.3,bonus:0.1,use:"游戏奖励 +10%",emoji:"🪙"}];
+{id:"genesis-cup",name:"派酷创世咖啡杯",rare:"传世",supply:10,price:5,bonus:2.0,use:"游戏奖励 +200%，每日上限30 PKC",emoji:"🏆"},
+{id:"portal",name:"派酷世界传送门",rare:"传世",supply:20,price:3,bonus:1.5,use:"全游戏奖励 +150%，每日上限25 PKC",emoji:"🌀"},
+{id:"mothership",name:"星际母舰核心",rare:"传说",supply:50,price:2,bonus:1.0,use:"游戏奖励 +100%，每日上限20 PKC",emoji:"🛸"},
+{id:"land",name:"咖啡星球地契",rare:"传说",supply:100,price:1.5,bonus:0.8,use:"游戏奖励 +80%，每日上限18 PKC",emoji:"🌍"},
+{id:"goldbean",name:"黄金咖啡豆",rare:"史诗",supply:200,price:0.8,bonus:0.5,use:"游戏奖励 +50%，每日上限15 PKC",emoji:"🫘"},
+{id:"engine",name:"极速赛车引擎",rare:"史诗",supply:200,price:0.8,bonus:0.5,use:"游戏奖励 +50%，每日上限15 PKC",emoji:"🏎️"},
+{id:"skin",name:"企鹅咖啡师皮肤",rare:"稀有",supply:500,price:0.3,bonus:0.3,use:"游戏奖励 +30%，每日上限13 PKC",emoji:"🐧"},
+{id:"badge",name:"PKC金币徽章",rare:"稀有",supply:500,price:0.3,bonus:0.3,use:"游戏奖励 +30%，每日上限13 PKC",emoji:"🪙"}];
 app.get("/api/nft/list",async(req,res)=>{db.nftSold=db.nftSold||{};res.json({ok:true,items:NFTS.map(function(n){return{id:n.id,name:n.name,rare:n.rare,supply:n.supply,price:n.price,use:n.use,emoji:n.emoji,left:n.supply-(db.nftSold[n.id]||0)}})})});
 app.post("/api/nft/mine",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);res.json({ok:true,mine:u.nfts||[],pkc:u.pkc})});
 app.post("/api/nft/buy",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,msg:"请先登录"});var u=getUser(me.uid,me.username);var n=NFTS.find(function(x){return x.id===req.body.id});if(!n)return res.json({ok:false,msg:"NFT不存在"});db.nftSold=db.nftSold||{};if((db.nftSold[n.id]||0)>=n.supply)return res.json({ok:false,msg:"已抢完"});u.nfts=u.nfts||[];if(u.nfts.indexOf(n.id)>=0)return res.json({ok:false,msg:"你已拥有"});db.nftSold[n.id]=(db.nftSold[n.id]||0)+1;u.nfts.push(n.id);u.records=u.records||[];u.records.unshift(["抢购NFT "+n.name,"-"+n.price+" Pi",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc,left:n.supply-db.nftSold[n.id]})});
