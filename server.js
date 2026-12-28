@@ -275,9 +275,10 @@ app.post("/api/redpacket/send", async (req,res)=>{
   const bless=String(req.body.blessing||"恭喜发财，大吉大利").slice(0,30); db.plaza.push({name:me.username,text:bless+"｜"+amount+" "+cur+"（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）",type:"redpacket",rp:id,blessing:bless,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   u.records.unshift(stamp(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur])); saveDb(); res.json({ok:true,...walletView(u)});
 });
+function backfillClaim(rp){if(!rp.claimList)rp.claimList=[];Object.keys(rp.claimed||{}).forEach(function(n){if(!rp.claimList.find(x=>x.name===n)){const uu=Object.values(db.users).find(x=>x.username===n);rp.claimList.push({name:n,avatar:((uu||{}).profile||{}).avatar||"",got:rp.claimed[n],time:""})}})}
 app.post("/api/redpacket/claim", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
-  const rp=(db.redpackets||{})[req.body.id]; if(!rp||rp.leftCount<=0) return res.json({ok:false,error:"红包已领完"});
+  const rp=(db.redpackets||{})[req.body.id]; if(rp)backfillClaim(rp); if(!rp||rp.leftCount<=0) return res.json({ok:false,error:"红包已领完"});
   if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包",got:rp.claimed[me.username],from:rp.from,fromAvatar:((Object.values(db.users).find(x=>x.username===rp.from)||{}).profile||{}).avatar||"",blessing:rp.blessing||"恭喜发财，大吉大利",currency:rp.currency||"PKC",amount:rp.amount,count:rp.count,claimedCount:Object.keys(rp.claimed).length,claimList:rp.claimList||[]});
   const u=getUser(me.uid,me.username); settle(u);
   const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.round(rp.left/rp.leftCount*100)/100:Math.max(0.01,Math.round(Math.random()*(rp.left-rp.leftCount*0.01)*100)/100));
