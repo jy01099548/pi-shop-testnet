@@ -1,1 +1,513 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>派酷游戏厅</title><style>body{margin:0;background:linear-gradient(180deg,#2e1065,#581c87);color:#fff;font-family:sans-serif;padding:14px;font-size:14px}a{color:#fbbf24;text-decoration:none}h1{font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:16px;padding:10px;display:block;color:#fff}.card img{width:100%;border-radius:12px}.card b{font-size:15px}.soon{opacity:.6;text-align:center;padding:28px 10px}</style></head><body><a href="index.html">← 返回首页</a><h1>🎮 派酷游戏厅</h1><div class="grid"><a class="card" href="game3d.html"><img src="game-run.webp"><b>派酷世界3D小游戏</b><br><small>3D跑酷 · 点击玩 ›</small></a><div class="card soon">敬请期待<br><small>更多游戏上架中</small></div></div></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>派酷游戏厅</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#ffd34d;--gold2:#ffb020;--ink:#fff;--mut:#cdbcf5;--card:#3b1478}
+html,body{margin:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(600px 340px at 85% -60px,rgba(255,77,196,.35),transparent 60%),
+    radial-gradient(520px 380px at -80px 320px,rgba(124,58,237,.55),transparent 60%),
+    linear-gradient(180deg,#2a0a5e 0%,#1d0645 55%,#160338 100%);
+  min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+button:active{transform:scale(.97)}
+
+/* ---------- hall header ---------- */
+.top{display:flex;align-items:center;gap:10px}
+.back{background:rgba(255,255,255,.08);border:1px solid rgba(255,211,77,.35);color:var(--gold);
+  font-size:13px;padding:8px 12px;border-radius:999px;min-height:36px}
+.top h1{font-size:19px;margin:0;letter-spacing:.5px}
+.top h1 .g{color:var(--gold)}
+.wallet{margin-left:auto;display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#4c1d95,#6d28d9);
+  border:1px solid rgba(255,211,77,.45);border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.coin{width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd34d 55%,#e8930c);color:#8a5200;font-size:10px;font-weight:800;
+  box-shadow:0 0 8px rgba(255,211,77,.7);animation:spinCoin 2.6s ease-in-out infinite}
+@keyframes spinCoin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+.sub{color:var(--mut);font-size:12.5px;margin:10px 2px 14px}
+.sub b{color:var(--gold);font-weight:600}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;text-align:left;padding:0;border-radius:18px;overflow:hidden;background:var(--card);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.35);transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card.wide{grid-column:1/-1}
+.scene{position:relative;height:104px;overflow:hidden}
+.card.wide .scene{height:132px}
+.meta{padding:10px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.12))}
+.meta h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:6px}
+.meta p{font-size:11.5px;color:var(--mut);margin:0;line-height:1.45}
+.tag{font-size:10px;color:#3a1c00;background:linear-gradient(90deg,var(--gold),var(--gold2));
+  padding:2px 7px;border-radius:999px;font-weight:700}
+.play{position:absolute;right:10px;top:10px;z-index:3;background:linear-gradient(90deg,#ff4dc4,#ff7a3d);
+  color:#fff;font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(255,77,196,.5)}
+.more{margin-top:14px;border:1.5px dashed rgba(255,211,77,.4);border-radius:18px;padding:16px;text-align:center;
+  color:var(--mut);font-size:12.5px;background:rgba(255,255,255,.03)}
+.more b{color:var(--gold);font-size:13.5px;display:block;margin-bottom:4px}
+
+/* animated scenes */
+.s-run{background:linear-gradient(180deg,#7b2ff7,#c026d3 60%,#f472b6)}
+.s-catch{background:linear-gradient(180deg,#312e81,#7c3aed)}
+.s-mem{background:linear-gradient(135deg,#831843,#be185d 55%,#f59e0b)}
+.s-snake{background:linear-gradient(160deg,#052e2b,#0f766e 60%,#22c55e)}
+.s-shoot{background:linear-gradient(180deg,#0b0620,#312e81 70%,#6d28d9)}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.track{position:absolute;left:0;right:0;bottom:16px;height:14px;
+  background:repeating-linear-gradient(90deg,#ffd34d 0 22px,#b45309 22px 44px);opacity:.9;
+  animation:trackMove .5s linear infinite;transform:skewX(-18deg)}
+@keyframes trackMove{to{background-position-x:-44px}}
+.peng{position:absolute;bottom:26px;left:16%;font-size:44px;animation:bob .45s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+@keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-9px) rotate(4deg)}}
+.fcoin{position:absolute;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd34d 55%,#e8930c);color:#8a5200;font-size:11px;font-weight:800;
+  box-shadow:0 0 10px rgba(255,211,77,.8)}
+.s-run .fcoin{animation:coinRun 1.6s linear infinite}
+@keyframes coinRun{from{right:-30px}to{right:110%}}
+.s-catch .fcoin{animation:fall 1.7s linear infinite}
+@keyframes fall{from{top:-26px;transform:rotate(0)}to{top:112%;transform:rotate(300deg)}}
+.basket{position:absolute;bottom:8px;left:50%;font-size:34px;animation:sway 1.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-90%)}to{transform:translateX(-10%)}}
+.mini-cards{position:absolute;inset:0;display:grid;place-items:center}
+.mini-cards span{position:absolute;width:40px;height:52px;border-radius:8px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(160deg,#fff,#ffe4f1);box-shadow:0 8px 16px rgba(0,0,0,.3)}
+.mini-cards span:nth-child(1){transform:translate(-46px,4px) rotate(-12deg);animation:flipA 2.4s ease-in-out infinite}
+.mini-cards span:nth-child(2){transform:translate(0,-6px);z-index:2;animation:flipA 2.4s .4s ease-in-out infinite}
+.mini-cards span:nth-child(3){transform:translate(46px,4px) rotate(12deg);animation:flipA 2.4s .8s ease-in-out infinite}
+@keyframes flipA{0%,100%{margin-top:0}50%{margin-top:-10px}}
+.snake-dots i{position:absolute;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bbf7d0,#22c55e 60%,#15803d);animation:slither 1.5s ease-in-out infinite}
+@keyframes slither{0%,100%{margin-top:0}50%{margin-top:-14px}}
+.ship{position:absolute;bottom:12px;left:50%;font-size:36px;transform:translateX(-50%);animation:hoverShip 1.4s ease-in-out infinite alternate}
+@keyframes hoverShip{from{margin-bottom:0}to{margin-bottom:12px}}
+.bolt{position:absolute;width:4px;height:16px;border-radius:2px;background:#ffd34d;box-shadow:0 0 8px #ffd34d;animation:boltUp .7s linear infinite}
+@keyframes boltUp{from{bottom:44px;opacity:1}to{bottom:112%;opacity:0}}
+.rock{position:absolute;font-size:22px;animation:fall 2.2s linear infinite}
+
+/* ---------- game view ---------- */
+#gameView{display:none}
+.gtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.gtop h2{font-size:17px;margin:0}
+.score{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,211,77,.4);
+  border-radius:999px;padding:7px 13px;font-size:13px;color:var(--gold);font-weight:700;white-space:nowrap}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(180deg,#3b1478,#1d0645);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+canvas{display:block;width:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(18,2,46,.72);backdrop-filter:blur(2px);z-index:5;text-align:center;padding:20px}
+.overlay .box h3{margin:0 0 6px;font-size:20px}
+.overlay .box p{margin:0 0 16px;color:var(--mut);font-size:13px;line-height:1.6}
+.bigbtn{background:linear-gradient(90deg,#ff4dc4,#ff7a3d);color:#fff;font-size:15px;font-weight:800;
+  padding:12px 34px;border-radius:999px;box-shadow:0 6px 18px rgba(255,77,196,.5);min-height:46px}
+.hint{text-align:center;color:var(--mut);font-size:12px;margin:12px 0 0;line-height:1.6}
+.dpad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;margin-top:14px}
+.dpad button{background:rgba(255,255,255,.09);border:1px solid rgba(255,211,77,.35);border-radius:14px;font-size:20px;color:var(--gold);min-height:52px}
+.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:14px}
+.memcard{aspect-ratio:3/4;border-radius:12px;font-size:30px;display:grid;place-items:center;
+  background:linear-gradient(150deg,#7c3aed,#db2777);border:1px solid rgba(255,255,255,.25);
+  transition:transform .25s,background .25s;min-height:64px}
+.memcard.open{background:linear-gradient(160deg,#fff,#ffe9f5);transform:rotateY(180deg)}
+.memcard.done{background:linear-gradient(160deg,#fef3c7,#fde68a);opacity:.85}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:linear-gradient(90deg,#b45309,#f59e0b);color:#fff;font-weight:700;
+  font-size:13.5px;padding:11px 20px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.45);
+  transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:50;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 游戏厅 ===== -->
+  <section id="hall">
+    <div class="top">
+      <button class="back" onclick="toast('已在派酷游戏厅')">← 返回</button>
+      <h1>🎮 派酷<span class="g">游戏厅</span></h1>
+      <div class="wallet"><span class="coin">P</span><span id="pkcBal">0</span>&nbsp;PKC</div>
+    </div>
+    <p class="sub">5 款小游戏已上架，<b>点卡片直接玩</b>，赢的分数自动换成 PKC 积分。</p>
+
+    <div class="grid">
+      <button class="card wide" onclick="openGame('run')">
+        <div class="scene s-run">
+          <span class="peng">🐧</span>
+          <span class="fcoin" style="bottom:64px;animation-delay:0s">★</span>
+          <span class="fcoin" style="bottom:44px;animation-delay:.55s">★</span>
+          <span class="fcoin" style="bottom:78px;animation-delay:1.1s">★</span>
+          <div class="track"></div>
+        </div>
+        <div class="meta">
+          <h2>派酷跑酷 <span class="tag">热门</span></h2>
+          <p>企鹅咖啡师狂奔吃金币，点屏幕跳过紫水晶，越跑越快！</p>
+        </div>
+        <span class="play">开始玩 ›</span>
+      </button>
+
+      <button class="card" onclick="openGame('catch')">
+        <div class="scene s-catch">
+          <span class="fcoin" style="left:18%;animation-delay:0s">★</span>
+          <span class="fcoin" style="left:52%;animation-delay:.6s">★</span>
+          <span class="fcoin" style="left:80%;animation-delay:1.15s">★</span>
+          <span class="basket">🧺</span>
+        </div>
+        <div class="meta"><h2>接 PKC 金币</h2><p>左右滑动篮子接金币，躲开炸弹，30 秒挑战。</p></div>
+        <span class="play">开始玩 ›</span>
+      </button>
+
+      <button class="card" onclick="openGame('mem')">
+        <div class="scene s-mem">
+          <div class="mini-cards"><span>☕</span><span>🧁</span><span>🍩</span></div>
+        </div>
+        <div class="meta"><h2>咖啡翻翻乐</h2><p>翻开卡牌配对甜点，步数越少奖励越高。</p></div>
+        <span class="play">开始玩 ›</span>
+      </button>
+
+      <button class="card" onclick="openGame('snake')">
+        <div class="scene s-snake">
+          <div class="snake-dots">
+            <i style="left:16%;bottom:34px;animation-delay:0s"></i>
+            <i style="left:27%;bottom:34px;animation-delay:.15s"></i>
+            <i style="left:38%;bottom:34px;animation-delay:.3s"></i>
+            <i style="left:49%;bottom:34px;animation-delay:.45s"></i>
+            <i style="left:60%;bottom:34px;animation-delay:.6s;width:19px;height:19px"></i>
+          </div>
+          <span class="fcoin" style="right:14%;bottom:52px">★</span>
+        </div>
+        <div class="meta"><h2>派酷贪吃蛇</h2><p>吃金币变长，别撞墙别咬自己，滑动或按键控制。</p></div>
+        <span class="play">开始玩 ›</span>
+      </button>
+
+      <button class="card" onclick="openGame('shoot')">
+        <div class="scene s-shoot stars">
+          <i style="left:12%;top:16%"></i><i style="left:34%;top:40%;animation-delay:.5s"></i>
+          <i style="left:66%;top:12%;animation-delay:.9s"></i><i style="left:86%;top:44%;animation-delay:.3s"></i>
+          <span class="rock" style="left:20%">☄️</span>
+          <span class="rock" style="left:72%;animation-delay:1.1s">🪨</span>
+          <span class="bolt" style="left:calc(50% - 2px)"></span>
+          <span class="ship">🚀</span>
+        </div>
+        <div class="meta"><h2>星际派酷号</h2><p>拖动飞船自动射击，击碎陨石保卫咖啡星球。</p></div>
+        <span class="play">开始玩 ›</span>
+      </button>
+    </div>
+
+    <div class="more"><b>更多游戏陆续上架中</b>新游戏会直接加到这个页面，敬请期待 ☕</div>
+  </section>
+
+  <!-- ===== 游戏页 ===== -->
+  <section id="gameView">
+    <div class="gtop">
+      <button class="back" onclick="closeGame()">← 游戏厅</button>
+      <h2 id="gTitle"></h2>
+      <div class="score" id="gScore">得分 0</div>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="dpad" id="dpad">
+      <button class="u" onclick="snakeDir(0,-1)">▲</button>
+      <button class="l" onclick="snakeDir(-1,0)">◀</button>
+      <button class="r" onclick="snakeDir(1,0)">▶</button>
+      <button class="d" onclick="snakeDir(0,1)">▼</button>
+    </div>
+    <p class="hint" id="gHint"></p>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var pkc = 0, raf = null, timers = [], current = null;
+function $(id){return document.getElementById(id)}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2200)}
+function setScore(s){$('gScore').textContent='得分 '+s}
+function award(score){
+  var gain=Math.max(1,Math.round(score/10));
+  pkc+=gain;$('pkcBal').textContent=pkc;
+  return gain;
+}
+function cleanup(){if(raf)cancelAnimationFrame(raf);raf=null;
+  timers.forEach(clearInterval);timers=[];document.onkeydown=null}
+function overlay(title,desc,btn,fn){
+  var o=document.createElement('div');o.className='overlay';
+  o.innerHTML='<div class="box"><h3>'+title+'</h3><p>'+desc+'</p></div>';
+  var b=document.createElement('button');b.className='bigbtn';b.textContent=btn;
+  b.onclick=function(){o.remove();fn()};
+  o.querySelector('.box').appendChild(b);$('stage').appendChild(o);
+}
+function makeCanvas(w,h){
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  $('stage').appendChild(c);return c;
+}
+
+var GAMES={
+  run:{title:'🐧 派酷跑酷',hint:'点屏幕 / 按空格跳跃 · 吃金币 +10 分 · 撞到水晶结束'},
+  catch:{title:'🧺 接 PKC 金币',hint:'手指左右滑动移动篮子 · 金币 +10 · 炸弹 -20 · 30 秒'},
+  mem:{title:'☕ 咖啡翻翻乐',hint:'点开两张相同的甜点配对 · 全部配完获胜'},
+  snake:{title:'🐍 派酷贪吃蛇',hint:'滑动屏幕 / 方向键 / 下方按钮控制方向 · 吃金币 +10'},
+  shoot:{title:'🚀 星际派酷号',hint:'拖动飞船移动 · 自动射击 · 陨石漏过或撞上扣 1 条命'}
+};
+
+function openGame(name){
+  cleanup();current=name;
+  $('hall').style.display='none';$('gameView').style.display='block';
+  $('gTitle').textContent=GAMES[name].title;
+  $('gHint').textContent=GAMES[name].hint;
+  $('dpad').style.display = name==='snake' ? 'grid' : 'none';
+  $('stage').innerHTML='';setScore(0);window.scrollTo(0,0);
+  ({run:gameRun,catch:gameCatch,mem:gameMem,snake:gameSnake,shoot:gameShoot})[name]();
+}
+function closeGame(){
+  cleanup();current=null;
+  $('gameView').style.display='none';$('hall').style.display='block';
+  window.scrollTo(0,0);
+}
+
+/* ============ 1 跑酷 ============ */
+function gameRun(){
+  var c=makeCanvas(520,300),x=c.getContext('2d');
+  var py=228,vy=0,ground=228,obs=[],coins=[],score=0,speed=4.2,frame=0,alive=false,got=0;
+  function jump(){if(alive&&py>=ground-1)vy=-11.5}
+  c.addEventListener('pointerdown',jump);
+  document.onkeydown=function(e){if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}};
+  function draw(){
+    var g=x.createLinearGradient(0,0,0,300);
+    g.addColorStop(0,'#7b2ff7');g.addColorStop(.65,'#c026d3');g.addColorStop(1,'#f472b6');
+    x.fillStyle=g;x.fillRect(0,0,520,300);
+    x.fillStyle='rgba(255,255,255,.85)';
+    for(var i=0;i<24;i++){x.beginPath();x.arc((i*97+frame*.3)%540-10,(i*53)%130+12,1.8,0,7);x.fill()}
+    x.fillStyle='#3b1478';x.fillRect(0,262,520,38);
+    x.fillStyle='#ffd34d';
+    for(var j=0;j<14;j++)x.fillRect(((j*44-frame*speed)%616+616)%616-44,262,24,5);
+    coins.forEach(function(o){
+      x.save();x.translate(o.x,o.y);x.scale(Math.abs(Math.cos(frame*.12+o.x))*.8+.2,1);
+      x.fillStyle='#ffd34d';x.beginPath();x.arc(0,0,11,0,7);x.fill();
+      x.fillStyle='#b45309';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText('★',0,4);x.restore();
+    });
+    obs.forEach(function(o){
+      x.fillStyle='#a855f7';x.strokeStyle='#e9d5ff';x.lineWidth=2;
+      x.beginPath();x.moveTo(o.x,262);x.lineTo(o.x+13,262-o.h);x.lineTo(o.x+26,262);x.closePath();x.fill();x.stroke();
+    });
+    x.font='46px serif';x.textAlign='center';
+    x.save();x.translate(86,py+16);x.rotate(py<ground?-.12:Math.sin(frame*.35)*.07);
+    x.fillText('🐧',0,0);x.restore();
+  }
+  function loop(){
+    if(!alive)return;frame++;
+    vy+=.62;py+=vy;if(py>ground){py=ground;vy=0}
+    speed=4.2+frame/900;score=Math.floor(frame/6)+got*10;setScore(score);
+    if(frame%85===0)obs.push({x:540,h:34+Math.random()*26});
+    if(frame%55===0)coins.push({x:540,y:150+Math.random()*80});
+    obs.forEach(function(o){o.x-=speed});coins.forEach(function(o){o.x-=speed});
+    obs=obs.filter(function(o){return o.x>-40});
+    coins=coins.filter(function(o){
+      if(Math.abs(o.x-86)<30&&Math.abs(o.y-(py-8))<36){got++;return false}
+      return o.x>-30});
+    draw();
+    for(var i=0;i<obs.length;i++){
+      var o=obs[i];
+      if(o.x<104&&o.x+26>68&&py+14>262-o.h){return over()}
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  function start(){py=ground;vy=0;obs=[];coins=[];got=0;frame=0;score=0;alive=true;loop()}
+  function over(){alive=false;draw();var gain=award(score);
+    overlay('💥 撞到水晶啦','本局得分 <b style="color:#ffd34d">'+score+'</b> · 换得 +'+gain+' PKC 积分','再来一局',start)}
+  draw();
+  overlay('🐧 派酷跑酷','点屏幕跳跃，吃金币躲水晶<br>跑得越远分越高','开始奔跑',start);
+}
+
+/* ============ 2 接金币 ============ */
+function gameCatch(){
+  var c=makeCanvas(520,380),x=c.getContext('2d');
+  var bx=260,items=[],score=0,time=30,frame=0,alive=false;
+  function move(e){var r=c.getBoundingClientRect();
+    bx=Math.max(34,Math.min(486,(e.clientX-r.left)/r.width*520))}
+  c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);
+  function draw(){
+    var g=x.createLinearGradient(0,0,0,380);
+    g.addColorStop(0,'#312e81');g.addColorStop(1,'#7c3aed');
+    x.fillStyle=g;x.fillRect(0,0,520,380);
+    x.fillStyle='#fff';x.font='bold 17px sans-serif';x.textAlign='left';
+    x.fillText('⏱ '+Math.ceil(time)+' 秒',16,30);
+    items.forEach(function(o){
+      if(o.bomb){x.font='30px serif';x.textAlign='center';x.fillText('💣',o.x,o.y)}
+      else{x.save();x.translate(o.x,o.y);x.scale(Math.abs(Math.cos(frame*.15+o.x))*.8+.2,1);
+        x.fillStyle='#ffd34d';x.beginPath();x.arc(0,0,14,0,7);x.fill();
+        x.fillStyle='#b45309';x.font='bold 14px sans-serif';x.textAlign='center';x.fillText('★',0,5);x.restore()}
+    });
+    x.font='52px serif';x.textAlign='center';x.fillText('🧺',bx,362);
+  }
+  function loop(){
+    if(!alive)return;frame++;time-=1/60;
+    if(frame%34===0)items.push({x:30+Math.random()*460,y:-24,
+      v:2.6+Math.random()*2.4+(30-time)*.05,bomb:Math.random()<.2});
+    items=items.filter(function(o){
+      o.y+=o.v;
+      if(o.y>322&&o.y<366&&Math.abs(o.x-bx)<46){
+        score+=o.bomb?-20:10;if(score<0)score=0;setScore(score);return false}
+      return o.y<400});
+    draw();
+    if(time<=0)return over();
+    raf=requestAnimationFrame(loop);
+  }
+  function start(){items=[];score=0;time=30;frame=0;alive=true;setScore(0);loop()}
+  function over(){alive=false;draw();var gain=award(score);
+    overlay('⏰ 时间到！','本局得分 <b style="color:#ffd34d">'+score+'</b> · 换得 +'+gain+' PKC 积分','再接一次',start)}
+  draw();
+  overlay('🧺 接 PKC 金币','滑动篮子接住金币<br>小心炸弹，30 秒倒计时','开始接币',start);
+}
+
+/* ============ 3 翻翻乐 ============ */
+function gameMem(){
+  var icons=['☕','🧁','🍩','🥐','🍰','🫘'];
+  var grid=document.createElement('div');grid.className='memgrid';$('stage').appendChild(grid);
+  var first=null,lock=false,moves=0,matched=0,sec=0;
+  function score(){return Math.max(0,matched*50-moves*2)}
+  function deal(){
+    grid.innerHTML='';first=null;lock=false;moves=0;matched=0;sec=0;setScore(0);
+    var deck=icons.concat(icons).sort(function(){return Math.random()-.5});
+    deck.forEach(function(ic){
+      var b=document.createElement('button');b.className='memcard';b.textContent='✦';
+      b.onclick=function(){
+        if(lock||b.classList.contains('open'))return;
+        b.classList.add('open');b.textContent=ic;
+        if(!first){first=b;return}
+        moves++;
+        if(first.textContent===ic){
+          first.classList.add('done');b.classList.add('done');matched++;first=null;setScore(score());
+          if(matched===6){var s=score()+Math.max(0,120-sec);setScore(s);var gain=award(s);
+            setTimeout(function(){overlay('🎉 全部配对成功！',
+              '用了 '+moves+' 步 · '+sec+' 秒<br>得分 <b style="color:#ffd34d">'+s+'</b> · 换得 +'+gain+' PKC 积分',
+              '再玩一局',deal)},450)}
+        }else{
+          lock=true;var f=first;first=null;
+          setTimeout(function(){f.classList.remove('open');f.textContent='✦';
+            b.classList.remove('open');b.textContent='✦';lock=false},650);
+        }
+      };
+      grid.appendChild(b);
+    });
+  }
+  timers.push(setInterval(function(){if(matched<6)sec++},1000));
+  deal();
+}
+
+/* ============ 4 贪吃蛇 ============ */
+var snakeSetDir=null;
+function snakeDir(dx,dy){if(snakeSetDir)snakeSetDir(dx,dy)}
+function gameSnake(){
+  var c=makeCanvas(476,476),x=c.getContext('2d');
+  var N=17,cell=476/N,snake,dir,nextDir,food,score,alive=false;
+  function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+    while(snake.some(function(s){return s.x===food.x&&s.y===food.y}))}
+  function draw(){
+    x.fillStyle='#052e2b';x.fillRect(0,0,476,476);
+    x.fillStyle='rgba(255,255,255,.045)';
+    for(var i=0;i<N;i++)for(var j=0;j<N;j++)if((i+j)%2===0)x.fillRect(i*cell,j*cell,cell,cell);
+    x.fillStyle='#ffd34d';x.beginPath();
+    x.arc(food.x*cell+cell/2,food.y*cell+cell/2,cell*.36,0,7);x.fill();
+    x.fillStyle='#b45309';x.font='bold 15px sans-serif';x.textAlign='center';
+    x.fillText('★',food.x*cell+cell/2,food.y*cell+cell/2+5);
+    snake.forEach(function(s,i){
+      x.fillStyle=i===0?'#4ade80':'#22c55e';
+      x.beginPath();x.arc(s.x*cell+cell/2,s.y*cell+cell/2,cell*(i===0?.46:.4),0,7);x.fill();
+      if(i===0){x.fillStyle='#052e2b';
+        x.beginPath();x.arc(s.x*cell+cell/2-5,s.y*cell+cell/2-3,2.6,0,7);x.fill();
+        x.beginPath();x.arc(s.x*cell+cell/2+5,s.y*cell+cell/2-3,2.6,0,7);x.fill()}
+    });
+  }
+  function step(){
+    if(!alive)return;dir=nextDir;
+    var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||
+       snake.some(function(s){return s.x===head.x&&s.y===head.y}))return over();
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){score+=10;setScore(score);placeFood()}
+    else snake.pop();
+    draw();
+  }
+  snakeSetDir=function(dx,dy){if(dir.x!==-dx||dir.y!==-dy)nextDir={x:dx,y:dy}};
+  document.onkeydown=function(e){
+    var m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(m){e.preventDefault();snakeSetDir(m[0],m[1])}};
+  var tx=0,ty=0;
+  c.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  c.addEventListener('touchmove',function(e){
+    var dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
+    if(Math.abs(dx)+Math.abs(dy)>26){
+      if(Math.abs(dx)>Math.abs(dy))snakeSetDir(dx>0?1:-1,0);else snakeSetDir(0,dy>0?1:-1);
+      tx=e.touches[0].clientX;ty=e.touches[0].clientY}
+  },{passive:true});
+  function start(){
+    snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};nextDir=dir;score=0;setScore(0);
+    placeFood();alive=true;draw();
+    timers.forEach(clearInterval);timers=[setInterval(step,150)];
+  }
+  function over(){alive=false;timers.forEach(clearInterval);timers=[];
+    var gain=award(score);
+    overlay('🐍 撞到啦','本局得分 <b style="color:#ffd34d">'+score+'</b> · 换得 +'+gain+' PKC 积分','再来一局',start)}
+  snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};nextDir=dir;score=0;placeFood();draw();
+  overlay('🐍 派酷贪吃蛇','吃金币长大，别撞墙<br>滑动屏幕或点下方按钮转向','开始游戏',start);
+}
+
+/* ============ 5 星际射击 ============ */
+function gameShoot(){
+  var c=makeCanvas(520,420),x=c.getContext('2d');
+  var sx=260,bullets=[],rocks=[],score=0,lives=3,frame=0,alive=false;
+  function move(e){var r=c.getBoundingClientRect();
+    sx=Math.max(28,Math.min(492,(e.clientX-r.left)/r.width*520))}
+  c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);
+  function draw(){
+    var g=x.createLinearGradient(0,0,0,420);
+    g.addColorStop(0,'#0b0620');g.addColorStop(1,'#312e81');
+    x.fillStyle=g;x.fillRect(0,0,520,420);
+    x.fillStyle='#fff';
+    for(var i=0;i<40;i++){x.globalAlpha=.4+((i*37+frame)%10)/16;
+      x.beginPath();x.arc((i*131)%520,((i*89)+frame*2)%420,1.7,0,7);x.fill()}
+    x.globalAlpha=1;
+    x.font='16px sans-serif';x.textAlign='left';x.fillText('❤️'.repeat(Math.max(0,lives)),14,28);
+    bullets.forEach(function(b){x.fillStyle='#ffd34d';
+      x.shadowColor='#ffd34d';x.shadowBlur=8;x.fillRect(b.x-2,b.y-12,4,14);x.shadowBlur=0});
+    rocks.forEach(function(r){x.font=r.r*1.7+'px serif';x.textAlign='center';
+      x.fillText(r.emoji,r.x,r.y+r.r*.6)});
+    x.font='46px serif';x.textAlign='center';x.fillText('🚀',sx,398);
+  }
+  function loop(){
+    if(!alive)return;frame++;
+    if(frame%13===0)bullets.push({x:sx,y:362});
+    if(frame%52===0)rocks.push({x:34+Math.random()*452,y:-30,
+      v:1.7+Math.random()*1.6+frame/2600,r:17+Math.random()*13,
+      emoji:Math.random()<.5?'☄️':'🪨'});
+    bullets.forEach(function(b){b.y-=9});bullets=bullets.filter(function(b){return b.y>-16});
+    rocks=rocks.filter(function(r){
+      r.y+=r.v;
+      for(var i=0;i<bullets.length;i++){
+        if(Math.abs(bullets[i].x-r.x)<r.r&&Math.abs(bullets[i].y-r.y)<r.r+8){
+          bullets.splice(i,1);score+=10;setScore(score);return false}}
+      if(r.y>392){lives--;if(lives<=0){over()}return false}
+      if(Math.abs(r.x-sx)<34&&r.y>348){lives--;if(lives<=0){over()}return false}
+      return true});
+    if(!alive)return;
+    draw();raf=requestAnimationFrame(loop);
+  }
+  function start(){bullets=[];rocks=[];score=0;lives=3;frame=0;alive=true;setScore(0);loop()}
+  function over(){if(!alive)return;alive=false;draw();var gain=award(score);
+    overlay('💥 飞船没电啦','击碎得分 <b style="color:#ffd34d">'+score+'</b> · 换得 +'+gain+' PKC 积分','再次出击',start)}
+  draw();
+  overlay('🚀 星际派酷号','拖动飞船左右移动，自动开火<br>别让陨石落地，3 条命','开始战斗',start);
+}
+</script>
+</body>
+</html>
