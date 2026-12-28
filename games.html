@@ -210,7 +210,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script></head>
 <body>
 
 <!-- ================= 游戏厅 ================= -->
@@ -647,7 +647,7 @@ function settle(){
   balance=Math.round((balance+got)*100)/100;
   earnedToday=Math.round((earnedToday+got)*100)/100;
   refreshWallet();
-  if(got>0){try{var usr=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');w.pkc=(w.pkc||0)+got;w.records=w.records||[];w.records.unshift(['游戏厅奖励','+'+got+' PKC',new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})]);localStorage.setItem('pkc_wallet_'+usr,JSON.stringify(w));localStorage.setItem('game_day_'+usr,JSON.stringify({day:new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}),n:earnedToday}));var tk=localStorage.getItem('pi_token');if(tk)fetch('/api/game/reward',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,pkc:got})}).catch(function(){})}catch(e){}}
+  if(got>0){try{var usr=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');w.pkc=(w.pkc||0)+got;w.records=w.records||[];w.records.unshift(['游戏厅奖励','+'+got+' PKC',new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})]);localStorage.setItem('pkc_wallet_'+usr,JSON.stringify(w));localStorage.setItem('game_day_'+usr,JSON.stringify({day:new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}),n:earnedToday}));var tk=localStorage.getItem('pi_token');var sendR=function(t){fetch('/api/game/reward',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,pkc:got})}).catch(function(){})};if(tk)sendR(tk);else{try{Pi.init({version:'2.0',sandbox:true});Pi.authenticate(['username','payments'],function(p){}).then(function(a){localStorage.setItem('pi_token',a.accessToken);localStorage.setItem('pi_user',a.user.username);sendR(a.accessToken)}).catch(function(){})}catch(e){}}}catch(e){}}
   return got;
 }
 function gameOver(title,desc){
