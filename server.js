@@ -439,4 +439,4 @@ app.post("/api/world/act",async(req,res)=>{
 });
 
 app.listen(process.env.PORT || 3000);
-app.post("/api/game/reward",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);var n=Math.min(50,Math.max(0,Number(req.body.pkc)||0));u.pkc+=n;u.records=u.records||[];u.records.unshift(["游戏厅奖励","+"+n+" PKC",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc})});
+app.post("/api/game/reward",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);var day=new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});if(u.gameDay!==day){u.gameDay=day;u.gameToday=0}var n=Math.min(10-(u.gameToday||0),Math.max(0,Number(req.body.pkc)||0));u.gameToday=(u.gameToday||0)+n;u.pkc+=n;u.records=u.records||[];u.records.unshift(["游戏厅奖励","+"+n+" PKC",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc})});
