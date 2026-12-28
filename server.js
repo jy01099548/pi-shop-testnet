@@ -333,7 +333,7 @@ app.post("/api/group/join", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
   if(!g.members.includes(me.username)){if(g.members.length>=g.cap)return res.json({ok:false,error:"群已满 "+g.cap+" 人，群主花 PKU 升级上限"});g.members.push(me.username);}
-  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""},messages:g.msgs.slice(-50)});
+  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""},messages:g.msgs.slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}})});
 });
 app.post("/api/group/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
