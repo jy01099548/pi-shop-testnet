@@ -237,7 +237,7 @@ function setScore(s){$('gScore').textContent='得分 '+s}
 function award(score){
   var gain=Math.max(1,Math.round(score/10));
   pkc+=gain;showPkc();
-  try{var usr=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');w.pkc=(w.pkc||0)+gain;w.records=w.records||[];w.records.unshift(['游戏奖励 +'+gain+' PKC',new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})]);localStorage.setItem('pkc_wallet_'+usr,JSON.stringify(w));var tk=localStorage.getItem('pi_token');if(tk)fetch('/api/game/reward',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,pkc:gain})}).catch(function(){})}catch(e){}
+  try{var usr=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');w.pkc=(w.pkc||0)+gain;w.records=w.records||[];w.records.unshift(['游戏厅奖励','+'+gain+' PKC',new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})]);localStorage.setItem('pkc_wallet_'+usr,JSON.stringify(w));var tk=localStorage.getItem('pi_token');if(tk)fetch('/api/game/reward',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,pkc:gain})}).catch(function(){})}catch(e){}
   return gain;
 }
 function cleanup(){if(raf)cancelAnimationFrame(raf);raf=null;
