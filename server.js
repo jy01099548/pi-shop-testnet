@@ -370,6 +370,17 @@ app.post("/api/group/manage", async (req,res)=>{
   else if(act==="announce"){if(g.owner!==me.username)return res.json({ok:false,error:"只有群主能发公告"});g.announce=String(req.body.text||"").slice(0,200);}
   saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""}});
 });
+app.post("/api/transfer", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const u=getUser(me.uid,me.username); settle(u); const to=String(req.body.to||""), cur=req.body.currency==="PKU"?"PKU":"PKC", amount=Math.round((Number(req.body.amount)||0)*100)/100;
+  if(!(amount>0)) return res.json({ok:false,error:"金额不正确"});
+  const target=Object.values(db.users).find(x=>x.username===to); if(!target) return res.json({ok:false,error:"对方不存在"});
+  const bal=cur==="PKU"?(u.pku||0):u.pkc; if(bal<amount) return res.json({ok:false,error:cur+" 可用余额不足"});
+  if(cur==="PKU"){u.pku-=amount;target.pku=(target.pku||0)+amount}else{u.pkc-=amount;target.pkc+=amount}
+  u.records.unshift(stamp(["转账给 "+to,"-"+amount+" "+cur])); target.records.unshift(stamp(["收到转账 "+me.username,"+"+amount+" "+cur]));
+  if(!db.dms)db.dms=[]; db.dms.push({from:me.username,to,text:"💸 转账 "+amount+" "+cur,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
+  saveDb(); res.json({ok:true,...walletView(u)});
+});
 app.post("/api/suggest", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,500); if(!text) return res.json({ok:false,error:"内容为空"});
