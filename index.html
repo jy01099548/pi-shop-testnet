@@ -555,7 +555,7 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
       <div class="mine-row" id="invite-bind-row"><input id="invite-input" type="text" placeholder="填朋友的邀请码"><button class="mine-btn" onclick="bindInvite()">绑定得 5 PKC</button></div>
       <p class="mine-note" id="invite-bound" hidden>✅ 你已绑定邀请码</p>
     </section>
-    <section class="mine-card"><h2>钱包记录</h2><div id="records"><p class="mine-note">暂无记录</p></div></section>
+    <section class="mine-card"><h2>钱包记录</h2><div id="records"><p class="mine-note">暂无记录</p></div><button onclick="location.href='records.html'" style="width:100%;margin-top:10px;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:700">查看更多记录 ›</button></section>
   </div>
 </div>
 
@@ -926,7 +926,7 @@ function renderWallet(){
   var hi=document.getElementById("halving-info");if(hi){var stage=totalMined>=15000000?4:totalMined>=10000000?3:totalMined>=5000000?2:1;var nextAt=[5000000,10000000,15000000,21000000][stage-1];var remain=Math.max(0,nextAt-totalMined);var perDay=mineRate*24;hi.textContent="当前第 "+stage+" 阶段："+mineRate+" PKC/小时 · 每人每天产 "+perDay+" PKC · 全站已挖 "+fmt(totalMined,2)+" PKC";var hn=document.getElementById("halving-next");if(hn)hn.textContent=stage<4?("距离下一次减产还差 "+fmt(remain,2)+" PKC，约需 "+Math.ceil(remain/perDay).toLocaleString()+" 人·天挖满"):"已到最后阶段，挖完 2100 万为止";var uc=document.getElementById("user-count");if(uc)uc.textContent=window.accessToken?("👥 已有 "+userCount+" 位矿工加入"):"👥 登录后显示矿工人数";for(var bi=1;bi<=4;bi++){var bar=document.getElementById("bar"+bi);if(bar)bar.style.outline=(bi===stage?"3px solid #f59e0b":"none")}}
   var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc+(wallet.totalSpent||0),4)+" PKC";
   var r=document.getElementById("records");
-  r.innerHTML=records.length?records.map(function(x){return '<div class="record"><span>'+x[0]+(x[2]?'<br><small style="color:#999">'+x[2]+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
+  r.innerHTML=records.length?records.slice(0,5).map(function(x){return '<div class="record"><span>'+x[0]+(x[2]?'<br><small style="color:#999">'+x[2]+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
 }
 setInterval(function(){if(window.accessToken&&document.getElementById("page-mine")&&!document.getElementById("page-mine").hidden&&window.loadWallet)loadWallet()},5000);
 function addRecord(t,v){records.unshift([t,v]);renderWallet();saveLocal()}

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>钱包记录</title>
+<style>body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:linear-gradient(180deg,#1e1033,#2a1650);color:#fff;min-height:100vh}.wrap{max-width:520px;margin:0 auto;padding:14px}h1{font-size:20px;text-align:center}.back{background:rgba(255,255,255,.12);color:#fff;border:none;padding:7px 14px;border-radius:999px}.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.tabs button{flex:none;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#ddd}.tabs button.on{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;font-weight:700}.card{background:#f3efff;color:#2a1650;border-radius:18px;padding:6px 16px}.rec{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #e2d9f7}.rec:last-child{border:none}.rec small{color:#999}.pager{display:flex;justify-content:center;gap:12px;align-items:center;padding:16px}.pager button{padding:9px 20px;border-radius:999px;border:none;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:700}.pager button:disabled{opacity:.35}</style></head>
+<body><div class="wrap"><button class="back" onclick="location.href='index.html'">← 返回</button><h1>🧾 钱包记录</h1>
+<div class="tabs" id="tabs"></div><div class="card" id="list">加载中…</div>
+<div class="pager"><button id="prev">上一页</button><span id="pg"></span><button id="next">下一页</button></div></div>
+<script>
+var cats=['全部','游戏','NFT','红包','挖矿','邀请','兑换','其他'],cat='全部',page=1,PER=10,all=[];
+function catOf(t){if(/游戏/.test(t))return'游戏';if(/NFT/.test(t))return'NFT';if(/红包|转账/.test(t))return'红包';if(/挖矿|领取|世界|召唤|孵化|合成|宝藏/.test(t))return'挖矿';if(/邀请/.test(t))return'邀请';if(/兑换|充值|提币|购买|商品/.test(t))return'兑换';return'其他'}
+function render(){document.getElementById('tabs').innerHTML=cats.map(function(c){return '<button class="'+(c===cat?'on':'')+'" onclick="cat=\''+c+'\';page=1;render()">'+c+'</button>'}).join('');
+var f=all.filter(function(x){return cat==='全部'||catOf(x[0])===cat});var pages=Math.max(1,Math.ceil(f.length/PER));if(page>pages)page=pages;
+var s=f.slice((page-1)*PER,page*PER);
+document.getElementById('list').innerHTML=s.length?s.map(function(x){return '<div class="rec"><span>'+x[0]+(x[2]?'<br><small>'+x[2]+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(''):'<div class="rec">暂无记录</div>';
+document.getElementById('pg').textContent='第 '+page+' / '+pages+' 页 · 共 '+f.length+' 条';
+document.getElementById('prev').disabled=page<=1;document.getElementById('next').disabled=page>=pages}
+document.getElementById('prev').onclick=function(){page--;render()};
+document.getElementById('next').onclick=function(){page++;render()};
+var tk=localStorage.getItem('pi_token'),usr=localStorage.getItem('pi_user');
+try{var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');all=w.records||[]}catch(e){}
+render();
+if(tk)fetch('/api/wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk})}).then(function(r){return r.json()}).then(function(d){if(d.records){all=d.records;render()}}).catch(function(){});
+</script></body></html>
