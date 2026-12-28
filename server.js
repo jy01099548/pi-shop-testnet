@@ -246,7 +246,7 @@ app.post("/api/invite/bind", async (req,res)=>{
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate(),poolPku:db.poolPku||0})});
-app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); res.json({ok:true,messages:msgs}); });
+app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); msgs.forEach(function(m,i){if(!m.id)m.id="dmold"+i;var uu=Object.values(db.users).find(x=>x.username===m.from);m.nickname=uu&&uu.profile?uu.profile.nickname||m.from:m.from;if(uu&&uu.profile&&uu.profile.avatar)m.avatar=uu.profile.avatar});res.json({ok:true,messages:msgs}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
@@ -314,16 +314,21 @@ app.post("/api/dm/send", async (req,res)=>{
   const u=getUser(me.uid,me.username); const to=String(req.body.to||"");
   if(!(u.friends||[]).includes(to)) return res.json({ok:false,error:"成为好友后才能私聊"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
-  if(!db.dms)db.dms=[]; db.dms.push({from:me.username,to,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
+  if(!db.dms)db.dms=[]; db.dms.push({id:"dm"+Date.now(),from:me.username,to,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   if(db.dms.length>1000)db.dms=db.dms.slice(-1000); saveDb(); res.json({ok:true});
 });
 app.post("/api/dm/list", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const other=String(req.body.other||"");
   const msgs=(db.dms||[]).filter(m=>(m.from===me.username&&m.to===other)||(m.from===other&&m.to===me.username)).slice(-50);
-  res.json({ok:true,messages:msgs});
+  msgs.forEach(function(m,i){if(!m.id)m.id="dmold"+i;var uu=Object.values(db.users).find(x=>x.username===m.from);m.nickname=uu&&uu.profile?uu.profile.nickname||m.from:m.from;if(uu&&uu.profile&&uu.profile.avatar)m.avatar=uu.profile.avatar});res.json({ok:true,messages:msgs});
 });
 
+app.post("/api/dm/recall", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const m=(db.dms||[]).find(x=>x.id===req.body.id&&x.from===me.username); if(!m) return res.json({ok:false,error:"找不到消息"});
+  m.text="你撤回了一条消息"; m.type="recall"; saveDb(); res.json({ok:true});
+});
 app.post("/api/group/create", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const name=String(req.body.name||"").trim().slice(0,30); if(!name)return res.json({ok:false,error:"请输入群名"});
