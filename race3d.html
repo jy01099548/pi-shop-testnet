@@ -881,7 +881,7 @@ function stepSpace(dt){
 
 /* ================= 大厅 / 结算 / 输入 / 主循环 ================= */
 var mode="hall",paused=false,lastGame="race";
-var wonPkc=0,DAILY_CAP=10;
+var wonPkc=0,DAILY_CAP=30;
 try{var _u=localStorage.getItem('pi_user');var _d=new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});var _g=JSON.parse(localStorage.getItem('game_day_'+_u)||'{}');if(_g.day===_d)wonPkc=_g.n||0}catch(e){}
 var keys={left:false,right:false,up:false,down:false,nitro:false};
 var touch={left:false,right:false,nitro:false};
