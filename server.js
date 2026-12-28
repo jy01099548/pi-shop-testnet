@@ -333,7 +333,7 @@ app.post("/api/dm/recall", async (req,res)=>{
 app.post("/api/group/create", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const name=String(req.body.name||"").trim().slice(0,30); if(!name)return res.json({ok:false,error:"请输入群名"});
-  if(!db.groups)db.groups=[]; const g={id:"g"+Date.now(),name,owner:me.username,members:[me.username],cap:500,msgs:[]}; db.groups.push(g); saveDb(); res.json({ok:true,group:g});
+  if(!db.groups)db.groups=[]; const g={id:String(100000+Math.floor(Math.random()*900000)),name,owner:me.username,members:[me.username],cap:500,msgs:[]}; db.groups.push(g); saveDb(); res.json({ok:true,group:g});
 });
 app.get("/api/group/list",(req,res)=>{res.json({ok:true,groups:(db.groups||[]).filter(function(g){return g.name.indexOf("World")<0}).map(g=>({id:g.id,name:g.name,owner:g.owner,count:g.members.length,cap:g.cap,last:g.msgs.length?g.msgs[g.msgs.length-1]:null}))})});
 app.post("/api/group/join", async (req,res)=>{
