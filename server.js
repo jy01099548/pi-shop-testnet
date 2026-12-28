@@ -265,8 +265,8 @@ app.post("/api/friend/add", async (req,res)=>{
 app.post("/api/redpacket/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const u=getUser(me.uid,me.username); settle(u);
-  const amount=Math.floor(Number(req.body.amount)||0), count=Math.min(100,Math.max(1,Math.floor(Number(req.body.count)||1))), cur=req.body.currency==="PKU"?"PKU":"PKC", mode=req.body.mode==="equal"?"equal":"lucky";
-  if(!(amount>=count)) return res.json({ok:false,error:"红包金额至少等于个数"});
+  const amount=Math.round((Number(req.body.amount)||0)*100)/100, count=Math.min(100,Math.max(1,Math.floor(Number(req.body.count)||1))), cur=req.body.currency==="PKU"?"PKU":"PKC", mode=req.body.mode==="equal"?"equal":"lucky";
+  if(!(amount>=count*0.01)) return res.json({ok:false,error:"红包总金额至少为个数×0.01"});
   const bal=cur==="PKU"?(u.pku||0):u.pkc; if(bal<amount) return res.json({ok:false,error:cur+" 可用余额不足"});
   if(cur==="PKU")u.pku-=amount; else u.pkc-=amount; if(!db.plaza)db.plaza=[]; if(!db.redpackets)db.redpackets={};
   const id="rp"+Date.now(); db.redpackets[id]={from:me.username,amount,left:amount,count,leftCount:count,claimed:{},currency:cur,mode};
@@ -278,7 +278,7 @@ app.post("/api/redpacket/claim", async (req,res)=>{
   const rp=(db.redpackets||{})[req.body.id]; if(!rp||rp.leftCount<=0) return res.json({ok:false,error:"红包已领完"});
   if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包"});
   const u=getUser(me.uid,me.username); settle(u);
-  const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.floor(rp.left/rp.leftCount):Math.max(1,Math.floor(Math.random()*(rp.left-rp.leftCount+1))+1));
+  const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.round(rp.left/rp.leftCount*100)/100:Math.max(0.01,Math.round(Math.random()*(rp.left-rp.leftCount*0.01)*100)/100));
   rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got;
   saveDb(); res.json({ok:true,got,...walletView(u)});
 });
