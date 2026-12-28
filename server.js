@@ -52,7 +52,7 @@ function walletView(u) { if(u.username==="Atik120888"&&!u.spentBackfilled){u.tot
   return {
     pkc: u.pkc + mined, totalEarned: Math.max(u.totalEarned||0, u.pkc+mined+(u.totalSpent||0)), totalSpent: u.totalSpent||0, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, poolPku: db.poolPku||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
+    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, userId: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, poolPku: db.poolPku||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {

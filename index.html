@@ -510,7 +510,7 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
         <label class="mine-btn" for="avatar-input" style="display:inline-block">上传头像</label>
         <input id="avatar-input" type="file" accept="image/*" hidden>
       </div>
-      <div class="mine-row"><input id="profile-nickname" type="text" maxlength="24" placeholder="昵称"></div>
+      <p class="mine-note">用户ID：<b id="user-id">登录后显示</b></p><div class="mine-row"><input id="profile-nickname" type="text" maxlength="24" placeholder="昵称"></div>
       <div class="mine-row"><input id="profile-bio" type="text" maxlength="80" placeholder="个人简介"></div>
       <div class="mine-row"><button class="mine-btn" onclick="saveProfile()">保存资料</button></div>
       <p class="mine-note">头像会自动裁成圆形，保存后在「我的」页面显示。</p>
@@ -957,7 +957,7 @@ window.loadWallet=async function(){
       document.getElementById("bolt").classList.add("mining");
       document.getElementById("mining-hint").textContent="⛏️ 挖矿进行中，PKC 实时进入钱包余额";}
     if(d.profile)applyProfile(d.profile);
-    if(d.inviteCode){document.getElementById("invite-code").textContent=d.inviteCode;document.getElementById("invite-link").textContent=location.origin+location.pathname+"?ref="+d.inviteCode;var _ref=localStorage.getItem("pkc-ref");if(_ref&&!d.invitedBy&&_ref!==d.inviteCode){localStorage.removeItem("pkc-ref");fetch("/api/invite/bind",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,code:_ref})}).then(function(r){return r.json()}).then(function(j){if(j.ok){showToast("🎁 邀请绑定成功 +5 PKC");loadWallet()}else showToast(j.error||"绑定失败")}).catch(function(){})}
+    if(d.inviteCode){document.getElementById("invite-code").textContent=d.inviteCode;var uidEl=document.getElementById("user-id");if(uidEl)uidEl.textContent=d.userId||d.inviteCode;document.getElementById("invite-link").textContent=location.origin+location.pathname+"?ref="+d.inviteCode;var _ref=localStorage.getItem("pkc-ref");if(_ref&&!d.invitedBy&&_ref!==d.inviteCode){localStorage.removeItem("pkc-ref");fetch("/api/invite/bind",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:window.accessToken,code:_ref})}).then(function(r){return r.json()}).then(function(j){if(j.ok){showToast("🎁 邀请绑定成功 +5 PKC");loadWallet()}else showToast(j.error||"绑定失败")}).catch(function(){})}
       document.getElementById("invite-stats").textContent="已邀请 "+(d.inviteCount||0)+" 人 · 累计邀请奖励 "+fmt(d.inviteReward||0,2)+" PKC";
       document.getElementById("invite-bind-row").hidden=!!d.invitedBy;
       document.getElementById("invite-bound").hidden=!d.invitedBy;}
