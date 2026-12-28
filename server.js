@@ -271,7 +271,7 @@ app.post("/api/redpacket/send", async (req,res)=>{
   if(cur==="PKU")u.pku-=amount; else u.pkc-=amount; if(!db.plaza)db.plaza=[]; if(!db.redpackets)db.redpackets={};
   const id="rp"+Date.now(); db.redpackets[id]={from:me.username,amount,left:amount,count,leftCount:count,claimed:{},currency:cur,mode};
   db.plaza.push({name:me.username,text:"🧧 发了一个 "+amount+" "+cur+" 红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"），点我领取",type:"redpacket",rp:id,time:new Date().toLocaleString("zh-CN",{hour12:false})});
-  saveDb(); res.json({ok:true,...walletView(u)});
+  u.records.unshift(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur]); saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.post("/api/redpacket/claim", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
@@ -279,7 +279,7 @@ app.post("/api/redpacket/claim", async (req,res)=>{
   if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包"});
   const u=getUser(me.uid,me.username); settle(u);
   const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.round(rp.left/rp.leftCount*100)/100:Math.max(0.01,Math.round(Math.random()*(rp.left-rp.leftCount*0.01)*100)/100));
-  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got;
+  rp.left-=got; rp.leftCount--; rp.claimed[me.username]=got; if(rp.currency==="PKU")u.pku=(u.pku||0)+got; else u.pkc+=got; u.records.unshift(["领取红包","+"+got+" "+(rp.currency||"PKC")]);
   saveDb(); res.json({ok:true,got,...walletView(u)});
 });
 
