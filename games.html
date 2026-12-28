@@ -509,5 +509,5 @@ function gameShoot(){
   overlay('🚀 星际派酷号','拖动飞船左右移动，自动开火<br>别让陨石落地，3 条命','开始战斗',start);
 }
 </script>
-<a href="game3d.html" style="display:block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:16px;padding:12px;margin:12px;text-decoration:none"><img src="game-run.webp" style="width:100%;border-radius:12px"><b>派酷世界3D小游戏</b><br><small>咖啡跑酷 · 点击玩 ›</small></a><script>try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');var b=w.pkc||0;setInterval(function(){document.body.innerHTML=document.body.innerHTML.replace(/[0-9.]+\s*PKC/,b.toFixed(2)+' PKC')},1000)}catch(e){}</script></body>
+<a href="game3d.html" style="display:block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:16px;padding:12px;margin:12px;text-decoration:none"><img src="game-run.webp" style="width:100%;border-radius:12px"><b>派酷世界3D小游戏</b><br><small>咖啡跑酷 · 点击玩 ›</small></a><script>setInterval(function(){try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');var b=(w.pkc||0).toFixed(2);var els=document.querySelectorAll('*');for(var i=0;i<els.length;i++){if(els[i].children.length===0&&/PKC/.test(els[i].textContent)&&els[i].textContent.length<20)els[i].textContent=b+' PKC'}}catch(e){}},1000)</script></body>
 </html>
