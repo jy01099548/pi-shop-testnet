@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>派酷NFT</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#2b0a56,#12022a);color:#fff;min-height:100dvh;padding:16px 14px 40px}
+.top{display:flex;align-items:center;gap:8px}.back{background:rgba(66,21,126,.75);color:#fbbf24;border:1.5px solid #a78bfa;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;min-height:34px}
+h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradient(135deg,#5b21b6,#7c3aed);border:1.5px solid #a78bfa;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.sub{color:#ddd6fe;font-size:14px;line-height:1.6;margin:14px 2px}.sub b{color:#fbbf24}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:linear-gradient(160deg,#4c1d95,#2e1065);border:1.5px solid #7c3aed;border-radius:20px;padding:14px;position:relative;overflow:hidden}
+.card .art{font-size:54px;text-align:center;padding:14px 0;background:radial-gradient(circle at 50% 40%,rgba(251,191,36,.35),transparent 70%);border-radius:14px}
+.rare{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#7c2d12;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
+.card h3{margin:10px 0 4px;font-size:16px}.use{color:#fde68a;font-size:13px;font-weight:700}.left{color:#c4b5fd;font-size:12px;margin:4px 0}
+.buy{width:100%;padding:11px;border:none;border-radius:999px;background:linear-gradient(135deg,#ec4899,#f59e0b);color:#fff;font-weight:900;font-size:15px;margin-top:8px}
+.buy:disabled{background:#4b5563;color:#d1d5db}
+.mine{margin-top:20px;background:rgba(255,255,255,.08);border-radius:16px;padding:14px}.mine h2{margin:0 0 8px;font-size:17px;color:#fde68a}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;display:none;z-index:9;max-width:90vw;text-align:center}
+</style></head><body>
+<div class="top"><button class="back" onclick="location.href='index.html'">← 返回</button><h1>💎 派酷NFT</h1><div class="bal">P <span id="bal">--</span> PKC</div></div>
+<p class="sub">大型游戏NFT，<b>每个都有用途</b>：持有后游戏奖励自动加成。全部<b>限量发行、抢完为止</b>，用 PKC 抢购，每人每款限1个。</p>
+<div class="grid" id="grid">加载中…</div>
+<div class="mine"><h2>🎒 我的NFT</h2><div id="mine">登录后查看</div></div>
+<div id="toast"></div>
+<script>
+var mine=[];
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
+function token(){return localStorage.getItem('pi_token')}
+function load(){
+ fetch('/api/nft/list').then(function(r){return r.json()}).then(function(d){
+  document.getElementById('grid').innerHTML=d.items.map(function(n){
+   var owned=mine.indexOf(n.id)>=0;
+   return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art">'+n.emoji+'</div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' PKC')+'</button></div>';
+  }).join('');
+ });
+ var tk=token();
+ if(tk)fetch('/api/nft/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk})}).then(function(r){return r.json()}).then(function(d){
+  if(d.ok){mine=d.mine||[];document.getElementById('bal').textContent=(+d.pkc).toFixed(2);
+   document.getElementById('mine').textContent=mine.length?('已持有 '+mine.length+' 个NFT，游戏奖励加成已生效'):'还没有NFT，抢一个试试';
+   load2();}
+ }).catch(function(){});
+ else{try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');if(w.pkc)document.getElementById('bal').textContent=(+w.pkc).toFixed(2)}catch(e){}}
+}
+var loaded=false;function load2(){if(!loaded){loaded=true;load()}}
+function buy(id,price){
+ var tk=token();if(!tk){toast('请先回首页登录 Pi 账号');return}
+ if(!confirm('用 '+price+' PKC 抢购这个NFT？'))return;
+ fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk,id:id})}).then(function(r){return r.json()}).then(function(d){
+  toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'抢购失败'));loaded=false;load();
+ }).catch(function(){toast('网络错误，再试一次')});
+}
+load();
+</script></body></html>

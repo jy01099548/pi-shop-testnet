@@ -438,5 +438,18 @@ app.post("/api/world/act",async(req,res)=>{
  saveDb();res.json({ok:true,msg:msg,...worldView(u)});
 });
 
+var NFTS=[
+{id:"genesis-cup",name:"派酷创世咖啡杯",rare:"传世",supply:10,price:500,bonus:0.5,use:"游戏奖励 +50%",emoji:"🏆"},
+{id:"portal",name:"派酷世界传送门",rare:"传世",supply:20,price:300,bonus:0.4,use:"全游戏奖励 +40%",emoji:"🌀"},
+{id:"mothership",name:"星际母舰核心",rare:"传说",supply:50,price:200,bonus:0.3,use:"太空大战奖励 +30%",emoji:"🛸"},
+{id:"land",name:"咖啡星球地契",rare:"传说",supply:100,price:150,bonus:0.2,use:"游戏奖励 +20%",emoji:"🌍"},
+{id:"goldbean",name:"黄金咖啡豆",rare:"史诗",supply:200,price:80,bonus:0.2,use:"游戏奖励 +20%",emoji:"🫘"},
+{id:"engine",name:"极速赛车引擎",rare:"史诗",supply:200,price:80,bonus:0.2,use:"赛车奖励 +20%",emoji:"🏎️"},
+{id:"skin",name:"企鹅咖啡师皮肤",rare:"稀有",supply:500,price:30,bonus:0.1,use:"游戏奖励 +10%",emoji:"🐧"},
+{id:"badge",name:"PKC金币徽章",rare:"稀有",supply:500,price:30,bonus:0.1,use:"游戏奖励 +10%",emoji:"🪙"}];
+app.get("/api/nft/list",async(req,res)=>{db.nftSold=db.nftSold||{};res.json({ok:true,items:NFTS.map(function(n){return{id:n.id,name:n.name,rare:n.rare,supply:n.supply,price:n.price,use:n.use,emoji:n.emoji,left:n.supply-(db.nftSold[n.id]||0)}})})});
+app.post("/api/nft/mine",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);res.json({ok:true,mine:u.nfts||[],pkc:u.pkc})});
+app.post("/api/nft/buy",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,msg:"请先登录"});var u=getUser(me.uid,me.username);var n=NFTS.find(function(x){return x.id===req.body.id});if(!n)return res.json({ok:false,msg:"NFT不存在"});db.nftSold=db.nftSold||{};if((db.nftSold[n.id]||0)>=n.supply)return res.json({ok:false,msg:"已抢完"});u.nfts=u.nfts||[];if(u.nfts.indexOf(n.id)>=0)return res.json({ok:false,msg:"你已拥有"});if(u.pkc<n.price)return res.json({ok:false,msg:"PKC不足，需要"+n.price});u.pkc-=n.price;u.totalSpent=(u.totalSpent||0)+n.price;db.nftSold[n.id]=(db.nftSold[n.id]||0)+1;u.nfts.push(n.id);u.records=u.records||[];u.records.unshift(["抢购NFT "+n.name,"-"+n.price+" PKC",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc,left:n.supply-db.nftSold[n.id]})});
+
 app.listen(process.env.PORT || 3000);
-app.post("/api/game/reward",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);var day=new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});if(u.gameDay!==day){u.gameDay=day;u.gameToday=0}var n=Math.min(10-(u.gameToday||0),Math.max(0,Number(req.body.pkc)||0));u.gameToday=(u.gameToday||0)+n;u.pkc+=n;u.records=u.records||[];u.records.unshift(["游戏厅奖励","+"+n+" PKC",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc})});
+app.post("/api/game/reward",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);var day=new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});if(u.gameDay!==day){u.gameDay=day;u.gameToday=0}var _b=0;(u.nfts||[]).forEach(function(id){var f=NFTS.find(function(x){return x.id===id});if(f&&f.bonus>_b)_b=f.bonus});var n=Math.min(10*(1+_b)-(u.gameToday||0),Math.max(0,(Number(req.body.pkc)||0)*(1+_b)));n=Math.round(n*100)/100;u.gameToday=(u.gameToday||0)+n;u.pkc+=n;u.records=u.records||[];u.records.unshift(["游戏厅奖励","+"+n+" PKC",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc})});
