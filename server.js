@@ -246,7 +246,7 @@ app.post("/api/invite/bind", async (req,res)=>{
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate(),poolPku:db.poolPku||0})});
-app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); msgs.forEach(function(m){if(m.type==="redpacket"&&m.rp&&db.redpackets&&db.redpackets[m.rp])m.claimedBy=Object.keys(db.redpackets[m.rp].claimed||{})});msgs.forEach(function(m,i){if(!m.id)m.id="dmold"+i;var uu=Object.values(db.users).find(x=>x.username===m.from);m.nickname=uu&&uu.profile?uu.profile.nickname||m.from:m.from;if(uu&&uu.profile&&uu.profile.avatar)m.avatar=uu.profile.avatar});res.json({ok:true,messages:msgs}); });
+app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); msgs.forEach(function(m){if(m.type==="redpacket"&&m.rp&&db.redpackets&&db.redpackets[m.rp])m.rpLeft=db.redpackets[m.rp].leftCount});msgs.forEach(function(m,i){if(!m.id)m.id="dmold"+i;var uu=Object.values(db.users).find(x=>x.username===m.from);m.nickname=uu&&uu.profile?uu.profile.nickname||m.from:m.from;if(uu&&uu.profile&&uu.profile.avatar)m.avatar=uu.profile.avatar});res.json({ok:true,messages:msgs}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
@@ -322,7 +322,7 @@ app.post("/api/dm/list", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const other=String(req.body.other||"");
   const msgs=(db.dms||[]).filter(m=>(m.from===me.username&&m.to===other)||(m.from===other&&m.to===me.username)).slice(-50);
-  msgs.forEach(function(m){if(m.type==="redpacket"&&m.rp&&db.redpackets&&db.redpackets[m.rp])m.claimedBy=Object.keys(db.redpackets[m.rp].claimed||{})});msgs.forEach(function(m,i){if(!m.id)m.id="dmold"+i;var uu=Object.values(db.users).find(x=>x.username===m.from);m.nickname=uu&&uu.profile?uu.profile.nickname||m.from:m.from;if(uu&&uu.profile&&uu.profile.avatar)m.avatar=uu.profile.avatar});res.json({ok:true,messages:msgs});
+  msgs.forEach(function(m){if(m.type==="redpacket"&&m.rp&&db.redpackets&&db.redpackets[m.rp])m.rpLeft=db.redpackets[m.rp].leftCount});msgs.forEach(function(m,i){if(!m.id)m.id="dmold"+i;var uu=Object.values(db.users).find(x=>x.username===m.from);m.nickname=uu&&uu.profile?uu.profile.nickname||m.from:m.from;if(uu&&uu.profile&&uu.profile.avatar)m.avatar=uu.profile.avatar});res.json({ok:true,messages:msgs});
 });
 
 app.post("/api/dm/recall", async (req,res)=>{
