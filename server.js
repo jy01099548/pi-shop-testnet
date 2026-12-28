@@ -280,6 +280,7 @@ function backfillClaim(rp){if(!rp.claimList)rp.claimList=[];Object.keys(rp.claim
 app.post("/api/redpacket/claim", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const rp=(db.redpackets||{})[req.body.id]; if(rp)backfillClaim(rp); if(!rp||rp.leftCount<=0) return res.json({ok:false,error:"红包已领完"});
+  if(rp.to&&rp.from===me.username) return res.json({ok:false,error:"自己发的红包不能自己领",from:dispName(rp.from),blessing:rp.blessing||"",currency:rp.currency||"PKC",amount:rp.amount,count:rp.count,claimedCount:Object.keys(rp.claimed).length,claimList:rp.claimList||[]});
   if(rp.claimed[me.username]) return res.json({ok:false,error:"你已领过这个红包",got:rp.claimed[me.username],from:dispName(rp.from),fromAvatar:((Object.values(db.users).find(x=>x.username===rp.from)||{}).profile||{}).avatar||"",blessing:rp.blessing||"恭喜发财，大吉大利",currency:rp.currency||"PKC",amount:rp.amount,count:rp.count,claimedCount:Object.keys(rp.claimed).length,claimList:rp.claimList||[]});
   const u=getUser(me.uid,me.username); settle(u);
   const got=rp.leftCount===1?rp.left:(rp.mode==="equal"?Math.round(rp.left/rp.leftCount*100)/100:Math.max(0.01,Math.round(Math.random()*(rp.left-rp.leftCount*0.01)*100)/100));
@@ -383,7 +384,18 @@ app.post("/api/transfer", async (req,res)=>{
   const bal=cur==="PKU"?(u.pku||0):u.pkc; if(bal<amount) return res.json({ok:false,error:cur+" 可用余额不足"});
   if(cur==="PKU"){u.pku-=amount;target.pku=(target.pku||0)+amount}else{u.pkc-=amount;target.pkc+=amount}
   u.records.unshift(stamp(["转账给 "+to,"-"+amount+" "+cur])); target.records.unshift(stamp(["收到转账 "+me.username,"+"+amount+" "+cur]));
-  if(!db.dms)db.dms=[]; db.dms.push({from:me.username,to,text:"💸 转账 "+amount+" "+cur,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
+  if(!db.dms)db.dms=[]; db.dms.push({id:"dm"+Date.now(),from:me.username,to,type:"transfer",amount,currency:cur,text:"💸 转账 "+amount+" "+cur,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
+  saveDb(); res.json({ok:true,...walletView(u)});
+});
+app.post("/api/transfer/refund", async (req,res)=>{
+  const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
+  const m=(db.dms||[]).find(x=>x.id===req.body.id&&x.from===me.username&&x.type==="transfer"); if(!m) return res.json({ok:false,error:"找不到转账"});
+  if(m.refunded) return res.json({ok:false,error:"已退款"});
+  const u=getUser(me.uid,me.username); const target=Object.values(db.users).find(x=>x.username===m.to); if(!target) return res.json({ok:false,error:"对方不存在"});
+  const bal=m.currency==="PKU"?(target.pku||0):target.pkc; if(bal<m.amount) return res.json({ok:false,error:"对方余额不足，退不了"});
+  if(m.currency==="PKU"){target.pku-=m.amount;u.pku=(u.pku||0)+m.amount}else{target.pkc-=m.amount;u.pkc+=m.amount}
+  m.refunded=true; m.text="💸 转账 "+m.amount+" "+m.currency+"（已退款）";
+  u.records.unshift(stamp(["转账退款 "+m.to,"+"+m.amount+" "+m.currency])); target.records.unshift(stamp(["转账被退回 "+me.username,"-"+m.amount+" "+m.currency]));
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.post("/api/suggest", async (req,res)=>{
