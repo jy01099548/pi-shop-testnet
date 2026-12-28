@@ -5,7 +5,7 @@ h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradi
 .sub{color:#ddd6fe;font-size:14px;line-height:1.6;margin:14px 2px}.sub b{color:#fbbf24}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:linear-gradient(160deg,#4c1d95,#2e1065);border:1.5px solid #7c3aed;border-radius:20px;padding:14px;position:relative;overflow:hidden}
-.card .art{font-size:54px;text-align:center;padding:14px 0;background:radial-gradient(circle at 50% 40%,rgba(251,191,36,.35),transparent 70%);border-radius:14px}
+.card .art{border-radius:14px;overflow:hidden}.card .art img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .rare{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#7c2d12;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
 .card h3{margin:10px 0 4px;font-size:16px}.use{color:#fde68a;font-size:13px;font-weight:700}.left{color:#c4b5fd;font-size:12px;margin:4px 0}
 .buy{width:100%;padding:11px;border:none;border-radius:999px;background:linear-gradient(135deg,#ec4899,#f59e0b);color:#fff;font-weight:900;font-size:15px;margin-top:8px}
@@ -26,7 +26,7 @@ function load(){
  fetch('/api/nft/list').then(function(r){return r.json()}).then(function(d){
   document.getElementById('grid').innerHTML=d.items.map(function(n){
    var owned=mine.indexOf(n.id)>=0;
-   return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art">'+n.emoji+'</div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
+   return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art"><img src="nft-'+n.id+'.jpg" alt="'+n.name+'"></div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
   }).join('');
  });
  var tk=token();
