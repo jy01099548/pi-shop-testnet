@@ -270,7 +270,7 @@ app.post("/api/redpacket/send", async (req,res)=>{
   const bal=cur==="PKU"?(u.pku||0):u.pkc; if(bal<amount) return res.json({ok:false,error:cur+" 可用余额不足"});
   if(cur==="PKU")u.pku-=amount; else u.pkc-=amount; if(!db.plaza)db.plaza=[]; if(!db.redpackets)db.redpackets={};
   const id="rp"+Date.now(); db.redpackets[id]={from:me.username,amount,left:amount,count,leftCount:count,claimed:{},currency:cur,mode};
-  db.plaza.push({name:me.username,text:"🧧 发了一个 "+amount+" "+cur+" 红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"），点我领取",type:"redpacket",rp:id,time:new Date().toLocaleString("zh-CN",{hour12:false})});
+  const bless=String(req.body.blessing||"恭喜发财，大吉大利").slice(0,30); db.plaza.push({name:me.username,text:bless+"｜"+amount+" "+cur+"（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）",type:"redpacket",rp:id,blessing:bless,time:new Date().toLocaleString("zh-CN",{hour12:false})});
   u.records.unshift(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur]); saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.post("/api/redpacket/claim", async (req,res)=>{
