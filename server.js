@@ -246,7 +246,7 @@ app.post("/api/invite/bind", async (req,res)=>{
   saveDb(); res.json({ok:true,...walletView(u)});
 });
 app.get("/api/stats",(req,res)=>{res.json({ok:true,totalMined:totalMinedAll(),userCount:Object.keys(db.users).length,rate:currentRate(),poolPku:db.poolPku||0})});
-app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}}); res.json({ok:true,messages:msgs}); });
+app.get("/api/plaza", (req,res)=>{ (db.plaza||[]).forEach((m,i)=>{if(!m.id)m.id="old"+i}); const msgs=(db.plaza||[]).slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||"",role:m.name===g.owner?"群主":"群员"}}); res.json({ok:true,messages:msgs}); });
 app.post("/api/plaza/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text) return res.json({ok:false,error:"内容为空"});
@@ -334,7 +334,7 @@ app.post("/api/group/join", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
   const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
   if(!g.members.includes(me.username)){if(g.members.length>=g.cap)return res.json({ok:false,error:"群已满 "+g.cap+" 人，群主花 PKU 升级上限"});g.members.push(me.username);}
-  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""},messages:g.msgs.slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||""}})});
+  saveDb(); res.json({ok:true,group:{id:g.id,name:g.name,owner:g.owner,members:g.members,count:g.members.length,cap:g.cap,announce:g.announce||""},messages:g.msgs.slice(-50).map(m=>{const u=Object.values(db.users).find(x=>x.username===m.name);return {...m,avatar:m.avatar||(u&&u.profile&&u.profile.avatar)||"",nickname:(u&&u.profile&&u.profile.nickname)||"",role:m.name===g.owner?"群主":"群员"}})});
 });
 app.post("/api/group/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
