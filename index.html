@@ -629,7 +629,7 @@ function showToast(msg){
 /* ---------- 小店首页 ---------- */
 $("products").innerHTML = PRODUCTS.map(function(p){
   return '<article class="product">' +
-    '<div class="product-icon" aria-hidden="true">'+p.icon+'</div>' +
+    '<img src="prod-'+p.slug+'.jpg" alt="'+esc(p.name)+'" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:12px;box-shadow:0 10px 24px rgba(124,58,237,.25)">' +
     '<h2>'+esc(p.name)+'</h2>' +
     '<p class="intro">'+esc(p.intro)+'</p>' +
     '<p class="deliver"><b>交付内容：</b>'+esc(p.deliverables)+'</p>' +
