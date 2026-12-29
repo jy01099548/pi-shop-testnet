@@ -5,6 +5,7 @@ const PiNetwork = PiNetworkPkg.default || PiNetworkPkg;
 const app = express();
 app.use(express.json());
 app.use(express.static("."));
+app.get("/coffee-game.html",(req,res)=>res.sendFile(__dirname+"/coffee-game.html"));
 
 const KEY = () => (process.env.PI_API_KEY || "").trim();
 const SEED = () => (process.env.PI_WALLET_SEED || "").trim();
