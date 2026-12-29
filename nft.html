@@ -39,12 +39,12 @@ function load(){
 }
 var loaded=false;function load2(){if(!loaded){loaded=true;load()}}
 async function buy(id,price){
- try{Pi.init({version:"2.0",sandbox:true})}catch(e){toast('请在 Pi Browser 中打开');return}
+ try{Pi.init({version:"2.0",sandbox:location.hostname.indexOf('testnet')>=0})}catch(e){toast('请在 Pi Browser 中打开');return}
  var auth;try{auth=await Pi.authenticate(["username","payments"],function(p){});localStorage.setItem('pi_token',auth.accessToken);localStorage.setItem('pi_user',auth.user.username)}catch(e){toast('登录失败');return}
  try{await Pi.createPayment({amount:price,memo:"抢购派酷NFT",metadata:{nftId:id}},{
   onReadyForServerApproval:function(pid){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})},
   onReadyForServerCompletion:function(pid,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid,txid:txid})}).then(function(){
-   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id})}).then(function(r){return r.json()}).then(function(d){toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'发放失败'));loaded=false;load()});
+   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'发放失败'));loaded=false;load()});
   })},
   onCancel:function(){toast('已取消支付')},
   onError:function(e){toast('支付失败：'+(e.message||e))}

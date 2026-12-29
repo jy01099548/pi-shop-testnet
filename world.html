@@ -123,7 +123,7 @@ var FACES={1:"☕",2:"🧑‍🍳",3:"🦸",4:"👑",5:"🌟"};
 var NAMES={1:"见习咖啡师",2:"熟练咖啡师",3:"拉花大师",4:"咖啡宗师",5:"传说咖啡神"};
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(function(){e.style.display="none"},3200)}
 function tab(id,btn){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on")});document.getElementById("page-"+id).classList.add("on");document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("on")});btn.classList.add("on");window.scrollTo(0,0)}
-async function login(){try{Pi.init({version:"2.0",sandbox:true});var a=await Pi.authenticate(["username","payments","wallet_address"],function(){});token=a.accessToken;document.getElementById("login-btn").textContent="👤 "+a.user.username;toast("✅ 已登录："+a.user.username);load()}catch(e){toast("请在 Pi Browser 中打开并登录")}}
+async function login(){try{Pi.init({version:"2.0",sandbox:location.hostname.indexOf('testnet')>=0});var a=await Pi.authenticate(["username","payments","wallet_address"],function(){});token=a.accessToken;document.getElementById("login-btn").textContent="👤 "+a.user.username;toast("✅ 已登录："+a.user.username);load()}catch(e){toast("请在 Pi Browser 中打开并登录")}}
 async function api(path,body){var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({accessToken:token},body||{}))});return r.json()}
 async function load(){if(!token)return;var d=await api("/api/world");if(d.ok){state=d;render()}else toast(d.error||"加载失败")}
 function render(){if(!state)return;
