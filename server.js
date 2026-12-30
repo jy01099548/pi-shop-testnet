@@ -173,7 +173,7 @@ app.post("/api/exchange-pkc", async (req, res) => {
   u.records.unshift(stamp(["PKU 兑换 PKC","-"+want+" PKU / +"+(want*100)+" PKC"]));
   saveDb(); res.json({ok:true,...walletView(u)});
 });
-app.post("/api/refund738", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});const u=getUser(me.uid,me.username);if(u._fix989)return res.json({ok:false});u._fix989=1;u.pku=989;saveDb();res.json({ok:true,...walletView(u)})});
+app.post("/api/refund738", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});const u=getUser(me.uid,me.username);if(u._fix989b)return res.json({ok:false});u._fix989b=1;u.pku=989;u.pkc=(u.pkc||0)+154;saveDb();res.json({ok:true,...walletView(u)})});
 app.post("/api/buy-pku", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
