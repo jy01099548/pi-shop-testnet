@@ -323,7 +323,7 @@ var piCny=0.381;function renderGoods(){$("products").innerHTML = PRODUCTS.map(fu
     '<span class="product-body">' +
     '<h3>'+p.name+'</h3><p class="intro">'+p.intro+'</p>' +
     '<span class="product-foot"><span class="price">'+priceLabel(p)+'</span>' +
-    '<span class="go-detail">看详情 →</span></span></span></button>';
+    '<span class="go-detail">看详情 →</span><span data-opc="1" data-slug="'+p.slug+'" style="position:relative;z-index:2147483647;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;padding:8px 12px;border-radius:999px;font-weight:800;margin-left:8px">💳支付宝</span></span></span></button>';
 }).join("");}renderGoods();
 var current = null;
 function priceLabel(p){if(p.priceYuan)return Math.ceil(p.priceYuan/piCny)+" PKU（约¥"+p.priceYuan+"）";return "π "+p.pricePi}function openDetail(i){
