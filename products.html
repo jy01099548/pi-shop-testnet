@@ -279,7 +279,7 @@
   <div class="buy-bar" id="buy-bar" hidden>
     <div class="bp"><b id="b-price"></b><span>Testnet 测试币</span></div>
     <button type="button" class="contact-btn" data-toast="预览版不打开客服。正式应用点这里联系店主，先问清再下单。">联系店主</button>
-    <button type="button" class="contact-btn" id="cart-btn">🛒 加入购物车</button><button type="button" class="buy-btn" id="buy-btn">直接购买</button>
+    <button type="button" class="contact-btn" id="cart-btn">🛒 加入购物车</button><button type="button" class="buy-btn" id="buy-btn">直接购买</button><button type="button" onclick="opcBuy()" style="background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:800">💳支付宝付款</button>
   </div>
 </div>
 
@@ -323,7 +323,7 @@ var piCny=0.381;function renderGoods(){$("products").innerHTML = PRODUCTS.map(fu
     '<span class="product-body">' +
     '<h3>'+p.name+'</h3><p class="intro">'+p.intro+'</p>' +
     '<span class="product-foot"><span class="price">'+priceLabel(p)+'</span>' +
-    '<span class="go-detail">看详情 →</span></span></span></button>';
+    '<span class="go-detail">看详情 →</span><span onclick="event.stopPropagation();opcBuy()" style="background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;padding:8px 12px;border-radius:999px;font-weight:800;margin-left:8px">💳支付宝</span></span></span></button>';
 }).join("");}renderGoods();
 var current = null;
 function priceLabel(p){if(p.priceYuan)return Math.ceil(p.priceYuan/piCny)+" PKU（约¥"+p.priceYuan+"）";return "π "+p.pricePi}function openDetail(i){
@@ -396,5 +396,5 @@ document.querySelectorAll("[data-tab]").forEach(function(btn){
   });
 });
 </script>
-<script>document.getElementById("cart-btn").addEventListener("click",function(){var c=JSON.parse(localStorage.getItem("cart")||"[]");c.push(current?current.name:"商品");localStorage.setItem("cart",JSON.stringify(c));showToast("🛒 已加入购物车（"+c.length+"件）")});</script><button onclick="opcBuy()" style="width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;font-weight:800;position:fixed;left:16px;right:16px;bottom:90px;z-index:9999;width:auto">💳 支付宝购买啤酒 ¥58/箱</button><script>async function opcBuy(){var t=localStorage.getItem("pi_token");if(!t){alert("请先登录");return}var r=await fetch("/api/opcpay/purchase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:t})});var d=await r.json();var u=d.purchase_url||d.url||d.link;if(u)location.href=u;else alert(d.error||JSON.stringify(d))}</script></body>
+<script>document.getElementById("cart-btn").addEventListener("click",function(){var c=JSON.parse(localStorage.getItem("cart")||"[]");c.push(current?current.name:"商品");localStorage.setItem("cart",JSON.stringify(c));showToast("🛒 已加入购物车（"+c.length+"件）")});</script><script>async function opcBuy(){var t=localStorage.getItem("pi_token");if(!t){alert("请先登录");return}var r=await fetch("/api/opcpay/purchase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:t})});var d=await r.json();var u=d.purchase_url||d.url||d.link;if(u)location.href=u;else alert(d.error||JSON.stringify(d))}</script></body>
 </html>
