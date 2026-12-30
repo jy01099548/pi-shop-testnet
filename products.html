@@ -328,7 +328,7 @@ var piCny=0.381;function renderGoods(){$("products").innerHTML = PRODUCTS.map(fu
 var current = null;
 function priceLabel(p){if(p.priceYuan)return Math.ceil(p.priceYuan/piCny)+" PKU（约¥"+p.priceYuan+"）";return "π "+p.pricePi}function openDetail(i){
   var p = PRODUCTS[i]; current = p;
-  var _imgs=p.imgs||[p.img],_i=0;$("d-img").src=_imgs[0];$("d-img").alt=p.name;clearInterval(window._car);if(_imgs.length>1){window._car=setInterval(function(){_i=(_i+1)%_imgs.length;$("d-img").src=_imgs[_i]},_i==0?5000:3000)}var _g=document.getElementById("d-gallery");if(_g)_g.innerHTML=_imgs.slice(1).map(function(s){return '<img src="'+s+'" style="width:100%;border-radius:16px;margin-top:10px" alt="">'}).join("");
+  window._slug=p.slug;var _imgs=p.imgs||[p.img],_i=0;$("d-img").src=_imgs[0];$("d-img").alt=p.name;clearInterval(window._car);if(_imgs.length>1){window._car=setInterval(function(){_i=(_i+1)%_imgs.length;$("d-img").src=_imgs[_i]},_i==0?5000:3000)}var _g=document.getElementById("d-gallery");if(_g)_g.innerHTML=_imgs.slice(1).map(function(s){return '<img src="'+s+'" style="width:100%;border-radius:16px;margin-top:10px" alt="">'}).join("");
   $("d-tag").textContent = p.tag;
   $("d-name").textContent = p.name;
   $("d-intro").textContent = p.intro;
