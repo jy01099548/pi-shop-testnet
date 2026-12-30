@@ -268,7 +268,7 @@
     <button type="button" data-tab="apps">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M17 3v8M13 7h8"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
       应用</button>
-    <button type="button" data-tab="service">
+    <button type="button" data-tab="world"><span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin-top:-22px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#b45309);font-size:23px;box-shadow:0 8px 20px rgba(124,58,237,.55),0 0 0 4px #fff">🌍</span>派酷世界</button><button type="button" data-tab="service">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg>
       服务</button>
     <button type="button" data-tab="mine">
@@ -390,9 +390,10 @@ document.querySelectorAll("[data-tab]").forEach(function(btn){
   btn.addEventListener("click", function(){
     var k = btn.getAttribute("data-tab");
     if (k === "home") location.href="index.html";
-    else if (k === "service") showView("goods");
-    else if (k === "apps") { document.querySelectorAll("[data-tab]").forEach(function(b){ b.classList.remove("on"); }); btn.classList.add("on"); location.href="yangmao.html"; }
-    else if (k === "mine") { document.querySelectorAll("[data-tab]").forEach(function(b){ b.classList.remove("on"); }); btn.classList.add("on"); showToast(user?("👤 "+user.username+"，付款后保留订单号，店主交付"):"请先在首页 Pi 登录，付款后保留订单号"); }
+    else if (k === "apps") location.href="index.html#apps";
+    else if (k === "world") location.href="index.html#world";
+    else if (k === "service") location.href="index.html#service";
+    else if (k === "mine") location.href="index.html#mine";
   });
 });
 </script>
