@@ -250,7 +250,7 @@ app.post("/api/invite/bind", async (req,res)=>{
 // opcpay 一人付
 const OPC='https://ai6666.com/opcpay/api/pay/v1';
 async function opc2(p,o,k){const r=await fetch('https://ai6666.com/opcpay/api/pay/v1'+p,{...(o||{}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+k}});return r.json()} async function opc(path,opts){const r=await fetch(OPC+path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.opcpay_api_key,...(opts&&opts.headers||{})}});return r.json();}
-function opcKey(slug){if(slug==='baijiu2')return process.env.opcpay_baijiu2_key;if(slug==='baijiu')return process.env.opcpay_baijiu_key;if(!slug||slug==='beer')return process.env.opcpay_api_key;return null}
+function opcKey(slug){if(slug==='baijiu2')return process.env.opcpay_baijiu2_key;if(slug==='baijiu')return process.env.opcpay_baijiu_key;if(slug==='beer2')return process.env.opcpay_beer2_key;if(!slug||slug==='beer')return process.env.opcpay_api_key;return null}
 app.get("/api/opcpay/product",async(req,res)=>{try{const _k=opcKey(req.query.slug);if(!_k)return res.json({ok:false,error:'该商品支付宝项目还没开通'});res.json(await opc2('/product',{},_k))}catch(e){res.json({ok:false,error:String(e)})}});
 app.get("/api/opcpay/capabilities",async(req,res)=>{try{const _k=opcKey(req.query.slug);if(!_k)return res.json({ok:false,error:'该商品支付宝项目还没开通'});res.json(await opc2('/capabilities',{},_k))}catch(e){res.json({ok:false,error:String(e)})}});
 
