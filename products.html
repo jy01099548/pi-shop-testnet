@@ -397,4 +397,4 @@ document.querySelectorAll("[data-tab]").forEach(function(btn){
 });
 </script>
 <script>async function opcBuy(slug){alert("正在打开支付宝");var t=localStorage.getItem("pi_token");if(!t){alert("请先回首页登录");return}var r=await fetch("/api/opcpay/purchase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:t,slug:slug||(window.current||{}).slug})});var d=await r.json();var u=d.purchase_url||d.url||d.link;if(u)location.href=u;else alert(d.error||JSON.stringify(d))}</script><script>document.addEventListener("click",function(e){var t=e.target.closest("[data-opc]");if(t){e.preventDefault();e.stopPropagation();opcBuy(t.dataset.slug)}},true)</script>
-<button onclick="opcBuy('baijiu2')" style="position:fixed;right:16px;bottom:90px;z-index:2147483647;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800">💳支付宝</button></html>
+</html>
