@@ -641,7 +641,7 @@ $("products").innerHTML = PRODUCTS.map(function(p){
     '<h2>'+esc(p.name)+'</h2>' +
     '<p class="intro">'+esc(p.intro)+'</p>' +
     '<p class="deliver"><b>交付内容：</b>'+esc(p.deliverables)+'</p>' +
-    '<div class="product-foot"><span class="price">π '+p.pricePi+'</span>' +
+    '<div class="product-foot"><span class="price">'+p.pricePi+' Pi</span>' +
     '<button type="button" class="buy-btn" data-buy="'+esc(p.name)+'">用 Pi 购买</button></div>' +
     '</article>';
 }).join("");
