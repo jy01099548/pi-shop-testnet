@@ -317,7 +317,7 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ t.hidden = true; }, 3600);
 }
 
-var piCny=0.381;function renderGoods(){$("products").innerHTML = PRODUCTS.map(function(p, i){
+var piCny=0.381;function renderGoods(){$("products").innerHTML = PRODUCTS.filter(function(p){return p.priceYuan}).map(function(p){var i=PRODUCTS.indexOf(p);
   return '<button type="button" class="product" data-open="'+i+'">' +
     '<img src="'+p.img+'" alt="'+p.name+'" />' +
     '<span class="product-body">' +
