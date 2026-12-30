@@ -322,7 +322,7 @@ var piCny=0.381;function renderGoods(){$("products").innerHTML = PRODUCTS.filter
     '<img src="'+p.img+'" alt="'+p.name+'" />' +
     '<span class="product-body">' +
     '<h3>'+p.name+'</h3><p class="intro">'+p.intro+'</p>' +
-    '<span class="product-foot" style="gap:6px"><span class="price" style="font-size:15px;white-space:nowrap">'+priceLabel(p)+'</span>' +
+    '<span class="product-foot" style="gap:10px;justify-content:flex-end"><span class="price" style="font-size:15px;white-space:nowrap;margin-right:auto">'+priceLabel(p)+'</span>' +
     '<span class="go-detail">看详情 →</span><span data-opc="1" data-slug="'+p.slug+'" style="position:relative;z-index:2147483647;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;padding:8px 10px;border-radius:999px;font-weight:800;white-space:nowrap;font-size:13px">💳支付宝</span></span></span></button>';
 }).join("");}renderGoods();
 var current = null;
