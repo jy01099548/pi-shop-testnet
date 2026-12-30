@@ -173,7 +173,7 @@ app.post("/api/exchange-pkc", async (req, res) => {
   u.records.unshift(stamp(["PKU 兑换 PKC","-"+want+" PKU / +"+(want*100)+" PKC"]));
   saveDb(); res.json({ok:true,...walletView(u)});
 });
-app.post("/api/refund738", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});const u=getUser(me.uid,me.username);const i=(u.records||[]).findIndex(r=>JSON.stringify(r).includes("-817 PKU"));if(i<0)return res.json({ok:false});u.records.splice(i,1);u.pku+=817;u.pkc=Math.max(0,(u.pkc||0)-81);saveDb();res.json({ok:true,...walletView(u)})});
+app.post("/api/refund738", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});const u=getUser(me.uid,me.username);if(u._fix989)return res.json({ok:false});u._fix989=1;u.pku=989;saveDb();res.json({ok:true,...walletView(u)})});
 app.post("/api/buy-pku", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
