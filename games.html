@@ -1465,7 +1465,7 @@ $('btn-sound').addEventListener('click',function(){
   soundOn=!soundOn;$('btn-sound').textContent=soundOn?'♪ 开':'♪ 关';if(soundOn)audio();
 });
 document.querySelector('.back-pill').addEventListener('click',function(){
-  location.href='index.html';
+  if(history.length>1)history.back();else location.href='index.html';
 });
 
 /* ============================================================

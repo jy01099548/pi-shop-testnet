@@ -53,7 +53,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
     <h1>☕ 派酷咖啡师<br>挖 PKC · 抽金蛋 · 寻宝</h1>
     <p>用你挖到的 PKC 就能玩：买咖啡师自动产币，召唤抽金蛋孵化新角色，卷轴合成升级，藏宝图碎片拼图寻宝，还能在市场买卖资产。</p>
     <button class="btn" id="login-btn" onclick="login()">Pi 登录开始玩</button>
-    <button class="btn ghost" onclick="location.href='index.html'">← 返回派酷小店</button>
+    <button class="btn ghost" onclick="if(history.length>1)history.back();else location.href='index.html'">← 返回派酷小店</button>
   </div>
   <div class="bar">
     <div class="chip"><b id="c-pkc">–</b><span>PKC 余额</span></div>

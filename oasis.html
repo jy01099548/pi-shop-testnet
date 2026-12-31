@@ -1261,7 +1261,7 @@ if(manual)toast('天气切换 · '+WEATHERS[weatherIdx].name);}
 $('btnWeather').addEventListener('click',function(){nextWeather(true);closeMenu();});
 $('btnExit').addEventListener('click',function(){
 var file=location.pathname.split('/').pop();
-if(file&&file!=='index.html'){location.href='index.html';return;}
+if(file&&file!=='index.html'){if(history.length>1)history.back();else location.href='index.html';return;}
 mode='menu';carState.speed=0;resetRun();runPaused=true;
 compareOn=false;$('btnCompare').classList.remove('on');
 $('compareUI').classList.remove('show');$('cmpLine').style.display='none';

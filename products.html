@@ -367,7 +367,7 @@ document.addEventListener("click", function(e){
 });
 $("back-btn").addEventListener("click", function(){ showView("goods"); });
 document.querySelectorAll("[data-go-home]").forEach(function(btn){
-  btn.addEventListener("click", function(){ location.href="index.html"; });
+  btn.addEventListener("click", function(){ if(history.length>1)history.back();else location.href="index.html"; });
 });
 fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd,cny&include_24hr_change=true").then(function(r){return r.json()}).then(function(d){if(d["pi-network"]) {piCny=d["pi-network"].cny; renderGoods(); var pp=d["pi-network"]; document.getElementById("pi-price-bar").textContent="π Pi 价格 $"+pp.usd.toFixed(4)+" / ¥"+pp.cny.toFixed(3)+" ("+(pp.usd_24h_change>=0?"+":"")+pp.usd_24h_change.toFixed(2)+"%)";}}).catch(function(){});var user=null;
 function piReady(){try{Pi.init({version:"2.0",sandbox:location.hostname.indexOf('testnet')>=0});return true}catch(e){showToast("请在 Pi Browser 中打开本页");return false}}
