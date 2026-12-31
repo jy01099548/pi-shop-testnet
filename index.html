@@ -382,8 +382,73 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
 #page-mine .profile{background:linear-gradient(150deg,#4c1d95,#7c3aed 55%,#b45309)!important;color:#fff}
 #page-mine .profile h2,#page-mine .profile .mine-note{color:#fff}
 </style>
-<style>/*hub借鉴美化*/body{background:linear-gradient(180deg,#fff8ec,#f6f0ff)!important}.card,.product-card,.mine-card{border-radius:20px!important;box-shadow:0 8px 24px rgba(90,40,160,.12)!important;border:1px solid rgba(212,175,55,.35)!important}button{border-radius:14px!important;transition:transform .15s,box-shadow .15s}button:active{transform:scale(.97)}.price{color:#e53935!important;font-weight:800}</style><style>/*美化2*/.mine-card{box-shadow:0 12px 32px rgba(60,20,120,.25)!important;border:2px solid rgba(255,193,7,.55)!important}.mine-btn{background:linear-gradient(90deg,#7b2ff7,#f107a3)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px rgba(123,47,247,.4)!important}</style><style>.bolt{border-radius:50%!important}</style><style>.claim-card{display:none!important}</style><style>.top-nav{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:6px}.top-nav button{white-space:nowrap;padding:.45rem .8rem!important;font-size:.92rem}</style><style id="neon-home">body{background:#0b0618!important;color:#f5f0ff}#page-shop,#page-apps,#page-service,#page-mine{background:radial-gradient(600px 300px at 20% 0%,rgba(124,58,237,.45),transparent),radial-gradient(500px 260px at 90% 10%,rgba(245,184,65,.25),transparent),#0b0618;color:#f5f0ff}#page-apps .mine-card,#page-service .card,#page-mine .card{background:rgba(255,255,255,.06)!important;border:1px solid rgba(245,184,65,.35)!important;color:#f5f0ff!important}#page-shop{background:radial-gradient(600px 300px at 20% 0%,rgba(124,58,237,.45),transparent),radial-gradient(500px 260px at 90% 10%,rgba(245,184,65,.25),transparent),#0b0618;color:#f5f0ff}#page-shop .card,#page-shop .mine-card{background:rgba(255,255,255,.06)!important;border:1px solid rgba(245,184,65,.35)!important;box-shadow:0 0 18px rgba(124,58,237,.35);color:#f5f0ff!important;border-radius:18px}#page-shop button{box-shadow:0 0 12px rgba(245,184,65,.35)}</style></head>
+<style>/*hub借鉴美化*/body{background:linear-gradient(180deg,#fff8ec,#f6f0ff)!important}.card,.product-card,.mine-card{border-radius:20px!important;box-shadow:0 8px 24px rgba(90,40,160,.12)!important;border:1px solid rgba(212,175,55,.35)!important}button{border-radius:14px!important;transition:transform .15s,box-shadow .15s}button:active{transform:scale(.97)}.price{color:#e53935!important;font-weight:800}</style><style>/*美化2*/.mine-card{box-shadow:0 12px 32px rgba(60,20,120,.25)!important;border:2px solid rgba(255,193,7,.55)!important}.mine-btn{background:linear-gradient(90deg,#7b2ff7,#f107a3)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px rgba(123,47,247,.4)!important}</style><style>.bolt{border-radius:50%!important}</style><style>.claim-card{display:none!important}</style><style>.top-nav{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:6px}.top-nav button{white-space:nowrap;padding:.45rem .8rem!important;font-size:.92rem}</style><style id="neon-home">
+/* ===== 深色霓虹紫金炫酷版（与预览一致，只改视觉层） ===== */
+:root{--shop-bg:#070313;--shop-surface:rgba(255,255,255,.06);--shop-surface2:rgba(255,255,255,.09);--shop-text:#f5f0ff;--shop-dim:#c4b5fd;--shop-border:rgba(245,184,65,.35);--gold:#f5b841;--gold-bg:rgba(245,184,65,.14)}
+html{background:#070313}
+body{background:#070313!important;color:#f5f0ff}
+.neon-particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 12% 18%,#f5b841 50%,transparent 51%),radial-gradient(2px 2px at 82% 12%,#e879f9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 28% 42%,#a78bfa 50%,transparent 51%),radial-gradient(2px 2px at 68% 36%,#fde68a 50%,transparent 51%),radial-gradient(1.5px 1.5px at 45% 68%,#67e8f9 50%,transparent 51%),radial-gradient(2px 2px at 90% 74%,#f5b841 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 86%,#e879f9 50%,transparent 51%),radial-gradient(2px 2px at 56% 92%,#a78bfa 50%,transparent 51%);background-size:340px 520px;animation:neonDrift 26s linear infinite}
+@keyframes neonDrift{from{background-position:0 0}to{background-position:60px -520px}}
+@keyframes neonPulse{0%,100%{box-shadow:0 0 0 2px rgba(245,184,65,.85),0 0 18px rgba(245,184,65,.55)}50%{box-shadow:0 0 0 2px rgba(245,184,65,1),0 0 30px rgba(232,121,249,.65)}}
+@keyframes goldShine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#page-shop,#page-apps,#page-service,#page-mine{position:relative;z-index:1;min-height:100vh;color:#f5f0ff;background:radial-gradient(620px 340px at 15% -40px,rgba(124,58,237,.55),transparent 65%),radial-gradient(520px 300px at 95% 6%,rgba(245,184,65,.28),transparent 65%),radial-gradient(700px 500px at 50% 115%,rgba(219,39,119,.22),transparent 65%),linear-gradient(180deg,#120826,#070313 55%,#0b0618)}
+/* 玻璃拟态卡 + 发光描边 */
+#page-shop .login-bar,#page-shop .mining-card,#page-shop .product,#page-shop .card,
+#page-apps .mine-card,#page-mine .mine-card,#page-service .mine-card,#page-service #social-tabs{
+ background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04))!important;
+ border:1px solid rgba(245,184,65,.45)!important;border-radius:20px!important;
+ box-shadow:0 0 0 1px rgba(167,139,250,.25),0 12px 32px rgba(0,0,0,.45),0 0 22px rgba(124,58,237,.35)!important;
+ color:#f5f0ff!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#page-shop [style*="background:#fff"],#page-apps [style*="background:#fff"],#page-mine [style*="background:#fff"],#page-service [style*="background:#fff"],
+#page-shop [style*="background:rgba(255,255,255,.75)"],#page-mine [style*="background:#faf7ff"]{
+ background:linear-gradient(160deg,rgba(38,20,74,.92),rgba(18,8,38,.94))!important;color:#f5f0ff!important;border-color:rgba(245,184,65,.4)!important}
+#page-shop [style*="color:#5b21b6"],#page-apps [style*="color:#5b21b6"],#page-mine [style*="color:#5b21b6"],#page-service [style*="color:#5b21b6"],
+#page-shop [style*="color:#4c1d95"],#page-apps [style*="color:#4c1d95"],#page-mine [style*="color:#4c1d95"],
+#page-shop [style*="color:#6d28d9"],#page-mine [style*="color:#6d28d9"]{color:#e9d5ff!important}
+#page-apps h1,#page-apps h2,#page-mine h2,#page-service h2{color:#f5f0ff;text-shadow:0 0 14px rgba(167,139,250,.8)}
+.mine-note{color:#c4b5fd!important}
+#page-mine .bal{background:rgba(255,255,255,.06)!important;border:1px solid rgba(245,184,65,.4);border-radius:16px;color:#f5f0ff}
+#page-mine .bal b{color:#fde68a;text-shadow:0 0 12px rgba(245,184,65,.75)}
+#page-mine .record{border-bottom:1px solid rgba(167,139,250,.25)!important;color:#f5f0ff}
+#page-mine input,#page-service input,#page-apps input{background:rgba(255,255,255,.08)!important;border:1px solid rgba(167,139,250,.45)!important;color:#fff!important;border-radius:14px}
+#page-mine input::placeholder,#page-service input::placeholder{color:#a78bfa}
+/* 首页 hero：标识左上角 */
+.shop-wrap{padding-top:1.4rem}
+.shop-hero{position:relative;text-align:left;padding-left:78px;min-height:72px}
+.shop-hero img[src="logo.jpg"]{position:absolute!important;left:0;top:2px;width:62px!important;height:62px!important;margin:0!important;border:2px solid #f5b841;animation:neonPulse 2.6s ease-in-out infinite}
+.shop-name{font-size:1.85rem;background:linear-gradient(90deg,#fff,#fde68a 55%,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 12px rgba(245,184,65,.45))}
+.shop-tag{color:#ddd6fe}
+.shop-pill{background:linear-gradient(90deg,#f59e0b,#f5b841,#fde68a);background-size:200% 100%;animation:goldShine 3.5s ease infinite;color:#2a1548;box-shadow:0 0 18px rgba(245,184,65,.55)}
+.top-nav{justify-content:flex-start!important;margin-left:-78px}
+.top-nav button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(245,184,65,.55)!important;color:#fff!important;backdrop-filter:blur(8px)}
+.mining-ticker{background:rgba(18,8,38,.72)!important;border:1px solid rgba(245,184,65,.5);border-radius:999px;color:#fde68a;box-shadow:0 0 16px rgba(245,184,65,.3)}
+/* 金色 CTA */
+.pi-login-btn,.mine-btn,.buy-btn,#opcBtn{background:linear-gradient(90deg,#b45309,#f59e0b,#fde68a,#f59e0b)!important;background-size:220% 100%!important;animation:goldShine 3s ease infinite;color:#2a1548!important;font-weight:900!important;border:none!important;border-radius:999px!important;box-shadow:0 6px 22px rgba(245,158,11,.55),0 0 18px rgba(245,184,65,.45)!important}
+.login-bar p{color:#f5f0ff!important}
+.mining-card h2{color:#fde68a;text-shadow:0 0 16px rgba(245,184,65,.7)}
+.mining-card .sub,.mining-hint{color:#ddd6fe!important}
+.bolt{box-shadow:0 0 0 3px rgba(245,184,65,.8),0 0 34px rgba(74,222,128,.75)!important}
+.mining-stats div{background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.4);border-radius:14px;color:#e9d5ff}
+.mining-stats b{color:#fde68a}
+.wallet-link{color:#f5b841!important;font-weight:800}
+/* 真酒图卡 + 商品 */
+#opcImg{width:104px!important;height:104px!important;border:2px solid rgba(245,184,65,.85)!important;box-shadow:0 0 24px rgba(245,184,65,.5)!important}
+.product h2{color:#fff!important}
+.product .intro{color:#c4b5fd!important}
+.product .deliver{background:rgba(255,255,255,.08)!important;color:#e9d5ff!important}
+.product img{border-radius:14px;border:1px solid rgba(245,184,65,.45);box-shadow:0 0 18px rgba(124,58,237,.45)}
+.price{color:#fde68a!important;text-shadow:0 0 12px rgba(245,184,65,.8)}
+/* 底栏深色玻璃 + 世界圆钮光圈 */
+.bottom-nav{background:rgba(14,6,32,.88)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(245,184,65,.45);box-shadow:0 -6px 28px rgba(124,58,237,.45)!important}
+.bottom-nav button{color:#c4b5fd!important}
+.bottom-nav button span{color:#fde68a!important}
+.bottom-nav button span[style*="border-radius:50%"]{box-shadow:0 8px 24px rgba(124,58,237,.7),0 0 0 4px #120826,0 0 26px rgba(245,184,65,.65)!important}
+.toast{background:rgba(18,8,38,.95)!important;color:#fde68a!important;border:1px solid rgba(245,184,65,.55)}
+#world-choose>div{background:linear-gradient(165deg,rgba(38,20,74,.96),rgba(12,5,28,.97))!important;border:1px solid rgba(245,184,65,.5);box-shadow:0 0 34px rgba(124,58,237,.6)}
+@media (prefers-reduced-motion:reduce){.neon-particles,.shop-hero img[src="logo.jpg"],.pi-login-btn,.mine-btn,.buy-btn,#opcBtn,.shop-pill{animation:none!important}}
+</style></head>
 <body>
+<div class="neon-particles" aria-hidden="true"></div>
 
 <!-- ============ 一级页：派酷小店（与正式小店一致，只增加羊毛情报局按钮） ============ -->
 <div id="page-shop">
