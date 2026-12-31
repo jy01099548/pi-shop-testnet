@@ -74,6 +74,7 @@ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(1
 .mBtn:active{transform:translateY(1px)}
 .mBtn.on{color:#081026;background:linear-gradient(100deg,#00e5ff,#7CFC9B);border-color:#00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55)}
 .mBtn.pink{border-color:rgba(255,0,200,.55);color:#ffb3ec;background:rgba(255,0,200,.08)}
+.mBtn.exit{border-color:rgba(255,85,119,.65);color:#ffb3c2;background:rgba(255,51,85,.10)}
 .mBtn.pink.on{color:#fff;background:linear-gradient(100deg,#ff00c8,#7c3aed);border-color:#ff00c8;box-shadow:0 0 16px rgba(255,0,200,.55)}
 #compareUI{left:0;right:0;bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:none;justify-content:center;align-items:center;gap:12px;pointer-events:none}
 #compareUI.show{display:flex}
@@ -137,7 +138,6 @@ body.playing #modeBar{display:none}
 body.playing #modeBar.open{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(300px,86vw);
 bottom:calc(62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px}
 .mBtn{min-height:38px;padding:0 8px;font-size:12px;white-space:nowrap}
-#btnSound{grid-column:span 2}
 body.touch.playing #driveData{top:calc(86px + env(safe-area-inset-top,0px));bottom:auto;left:10px;padding:5px 9px;gap:10px}
 #driveData .v{font-size:14px}#driveData .k{font-size:8px}
 #start{bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:13px 15px 11px}
@@ -189,7 +189,8 @@ body.touch.playing #driveData{top:calc(86px + env(safe-area-inset-top,0px));bott
 <button class="mBtn" id="btnDrive" type="button">第三人称驾驶</button>
 <button class="mBtn pink" id="btnWeather" type="button">切换天气</button>
 <button class="mBtn pink" id="btnCompare" type="button">优化前后对比</button>
-<button class="mBtn" id="btnSound" type="button">声音开</button></div>
+<button class="mBtn" id="btnSound" type="button">声音开</button>
+<button class="mBtn exit" id="btnExit" type="button">退出</button></div>
 <div class="hud panel" id="start">
 <h1>头号玩家 <b>· 绿洲城市</b></h1><div class="en">READY PLAYER · OASIS CITY</div>
 <p>开着未来飞车沿河无限延展的绿洲跑道兜风，开多久都不到头。穿过沿途的<b>发光检查点门</b>加分加时间，每 <b>10 公里</b>有一座终点站可以结算或继续挑战，<b>彩蛋钥匙</b>会不断在前方刷新。</p>
@@ -251,11 +252,11 @@ isSoftwareGL=/swiftshader|llvmpipe|software/i.test(rname);}catch(e){}
 var maxPR=isSoftwareGL?(innerWidth>900?0.55:0.8):Math.min(window.devicePixelRatio||1,2),curPR=isSoftwareGL?maxPR:Math.min(maxPR,1.5);
 renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=!isSoftwareGL&&!isLite;renderer.shadowMap.type=THREE.PCFShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 renderer.info.autoReset=false;
 $('scene').appendChild(renderer.domElement);
 var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x4a3578,0.0008);
+scene.fog=new THREE.FogExp2(0x2e3560,0.00022);
 var baseFov=innerWidth<innerHeight?74:58;
 var camera=new THREE.PerspectiveCamera(baseFov,innerWidth/innerHeight,0.5,3200);
 camera.position.set(10,160,390);camera.rotation.order='YXZ';
@@ -369,9 +370,9 @@ vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position
 fragmentShader:['uniform vec3 topColor,horizonColor,bottomColor,sunColor;uniform vec3 sunDir;uniform float uFlat;',
 'varying vec3 vDir;',
 'void main(){float h=normalize(vDir).y;',
-'vec3 col=h>0.0?mix(horizonColor,topColor,pow(h,0.34)):mix(horizonColor,bottomColor,pow(-h,0.6));',
+'vec3 col=h>0.0?mix(horizonColor,topColor,pow(h,0.2)):mix(horizonColor,bottomColor,pow(-h,0.6));',
 'float s=max(dot(normalize(vDir),normalize(sunDir)),0.0);',
-'col+=sunColor*(pow(s,220.0)*1.6+pow(s,18.0)*0.42+pow(s,4.0)*0.14);',
+'col+=sunColor*(pow(s,220.0)*1.3+pow(s,18.0)*0.22+pow(s,4.0)*0.04);',
 'float g=dot(col,vec3(0.333));col=mix(col,vec3(g)*vec3(0.92,0.96,1.05),uFlat*0.82);',
 'gl_FragColor=vec4(col,1.0);}'].join('\n')}));
 sky.renderOrder=-10;scene.add(sky);
@@ -424,7 +425,7 @@ var h=rand(26,64)+boost*rand(55,105)+peak*rand(28,72);if(ci===0)h+=rand(8,30);
 buildingData.push({x:x,z:zz,w:rand(16,23),d:rand(16,23),h:h});}});});})();
 var NB=buildingData.length;
 var buildingMat=regPBR(new THREE.MeshStandardMaterial({map:facadeTex,emissiveMap:emissiveTex,
-emissive:0xffffff,emissiveIntensity:.72,roughness:.17,metalness:.38,envMapIntensity:1.45}));
+emissive:0xffffff,emissiveIntensity:.48,roughness:.24,metalness:.38,envMapIntensity:1.05}));
 var buildings=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),buildingMat,NB);
 buildings.castShadow=true;buildings.receiveShadow=true;
 var roofTrim=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
@@ -446,12 +447,12 @@ dummy.position.set(b.bx,b.by,wz+b.bzOff);dummy.scale.set(1,1,1);dummy.updateMatr
 beacons.setMatrixAt(i,dummy.matrix);}
 buildingData.forEach(function(b,i){
 setBuildingInstance(i,b,b.z);
-buildings.setColorAt(i,tmpColor.setHex(pick(tints)).multiplyScalar(rand(.85,1.05)));
+buildings.setColorAt(i,tmpColor.setHex(pick(tints)).multiplyScalar(rand(.6,.85)));
 roofTrim.setColorAt(i,tmpColor.setHex(0x232c48).lerp(new THREE.Color(pick(trimCols)),rand(.08,.2)));});
 scene.add(buildings);scene.add(roofTrim);scene.add(beacons);
 
 var farTex=facadeTex.clone();farTex.repeat.set(3,9);farTex.needsUpdate=true;
-var farMat=new THREE.MeshBasicMaterial({map:farTex,color:0x5d729e});
+var farMat=new THREE.MeshBasicMaterial({map:farTex,color:0x44567e});
 var farCity=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),farMat,150);
 for(var fi=0;fi<150;fi++){var fa=(fi/150)*Math.PI*2+rand(-.02,.02),fr=rand(1060,1360),fh=rand(90,280);
 dummy.position.set(Math.cos(fa)*fr*.66,fh/2-4,Math.sin(fa)*fr);
@@ -799,7 +800,7 @@ if(isSoftwareGL)beamGroup.children.forEach(function(b,i){if(i%2)b.visible=false;
 var mistGroup=new THREE.Group();scene.add(mistGroup);
 var mistMats=[];
 for(var mi=0;mi<9;mi++){
-var mm=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,opacity:.26,
+var mm=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,opacity:.05,
 depthWrite:false,color:0xa8c8f0});
 mistMats.push(mm);
 var mist=new THREE.Mesh(new THREE.PlaneGeometry(rand(240,420),rand(240,420)),mm);
@@ -1059,17 +1060,17 @@ toast('错过检查点门 · 对准发光圆环穿过去');}});}
 
 /* ---------- weather ---------- */
 var WEATHERS=[
-{name:'晴空黄昏',top:0x16266e,hor:0xff7a4d,bot:0x2a1650,sunCol:0xffc98a,sunLight:0xffb36b,
-sunInt:2.9,hemi:1.0,fog:0x4a3578,fogD:.0008,beam:.4,rain:0,stars:.3,bloom:.52,
+{name:'晴空黄昏',top:0x101e52,hor:0xe86a3d,bot:0x1c1240,sunCol:0xffc98a,sunLight:0xffb36b,
+sunInt:2.7,hemi:.85,fog:0x2e3560,fogD:.00022,beam:.15,rain:0,stars:.3,bloom:.3,
 sunDir:new THREE.Vector3(-0.52,0.34,-0.68)},
 {name:'薄雾清晨',top:0x5b84b8,hor:0xffd9a8,bot:0x4a5a7a,sunCol:0xffe3b3,sunLight:0xffd9a0,
-sunInt:2.15,hemi:1.05,fog:0x8fa8c8,fogD:.0019,beam:.52,rain:0,stars:0,bloom:.3,
+sunInt:2.15,hemi:1.0,fog:0x7d94b8,fogD:.0006,beam:.2,rain:0,stars:0,bloom:.2,
 sunDir:new THREE.Vector3(-0.66,0.26,-0.45)},
 {name:'霓虹夜雨',top:0x050818,hor:0x3b1d63,bot:0x0a0620,sunCol:0xa8c8ff,sunLight:0x8fb8ff,
-sunInt:.7,hemi:.5,fog:0x1c1440,fogD:.0015,beam:.1,rain:1,stars:.08,bloom:.7,
+sunInt:.7,hemi:.5,fog:0x1c1440,fogD:.00055,beam:.05,rain:1,stars:.08,bloom:.48,
 sunDir:new THREE.Vector3(-0.3,0.55,-0.6)},
 {name:'深夜绿洲',top:0x03040f,hor:0x7c2d8e,bot:0x120826,sunCol:0xc4b5fd,sunLight:0xa78bfa,
-sunInt:.55,hemi:.45,fog:0x1a0f38,fogD:.0011,beam:.06,rain:0,stars:1,bloom:.8,
+sunInt:.55,hemi:.45,fog:0x1a0f38,fogD:.0004,beam:.03,rain:0,stars:1,bloom:.52,
 sunDir:new THREE.Vector3(0.25,0.62,-0.55)}];
 var weatherIdx=0,weatherTimer=0;
 function weatherState(w){return{top:new THREE.Color(w.top),hor:new THREE.Color(w.hor),
@@ -1086,7 +1087,7 @@ var composerRT=new THREE.WebGLRenderTarget(innerWidth,innerHeight,
 {type:(floatOK&&!isLite)?THREE.HalfFloatType:THREE.UnsignedByteType,samples:isSoftwareGL?0:4});
 var composer=new THREE.EffectComposer(renderer,composerRT);
 composer.addPass(new THREE.RenderPass(scene,camera));
-var bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/(isLite?3:2),innerHeight/(isLite?3:2)),.55,.42,.68);
+var bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/(isLite?3:2),innerHeight/(isLite?3:2)),.3,.3,.78);
 composer.addPass(bloomPass);
 var depthRT=new THREE.WebGLRenderTarget(innerWidth,innerHeight);
 var dofPass=new THREE.ShaderPass({
@@ -1146,12 +1147,12 @@ r.m.roughness=pbrOn?r.rough:1;
 r.m.metalness=pbrOn?r.metal:0;
 if(r.emis!==null)r.m.emissiveIntensity=before?r.emis*.22:r.emis;});
 signMats.forEach(function(m){m.color.setScalar(before?.42:1.65);});
-farMat.color.setHex(before?0x8a97ad:0x5d729e);
+farMat.color.setHex(before?0x8a97ad:0x44567e);
 scene.fog.density=before?0.00012:curW.fogD*(tech.atmo?1:0.13);
 if(before)scene.fog.color.setHex(0x9aa8ba);else scene.fog.color.copy(curW.fog);
 sun.intensity=curW.sunInt*(before?.55:1);
 hemi.intensity=curW.hemi*(before?.8:1);
-renderer.toneMappingExposure=before?.92:1.12;
+renderer.toneMappingExposure=before?.85:1.0;
 dofPass.enabled=tech.dof&&!before;
 bloomPass.strength=curW.bloom;bloomPass.enabled=bloomAllowed;}
 var TECH_DEFS=[
@@ -1219,7 +1220,7 @@ var chasePos=new THREE.Vector3(30,26,118),camYawOff=0,camPitchOff=0;
 var menuAngle=0,eggsFound=0;
 var keys={},joy={x:0,y:0},padKeys={};
 function setMode(m){
-mode=m;
+mode=m;runPaused=false;$('runPanel').classList.remove('show');
 $('start').classList.add('gone');
 $('touchUI').classList.add('playing');document.body.classList.add('playing');
 $('btnExplore').classList.toggle('on',m==='explore');
@@ -1244,6 +1245,15 @@ tgtW=weatherState(WEATHERS[weatherIdx]);weatherTimer=0;
 $('weatherChip').textContent='天气 · '+WEATHERS[weatherIdx].name;
 if(manual)toast('天气切换 · '+WEATHERS[weatherIdx].name);}
 $('btnWeather').addEventListener('click',function(){nextWeather(true);closeMenu();});
+$('btnExit').addEventListener('click',function(){
+var file=location.pathname.split('/').pop();
+if(file&&file!=='index.html'){location.href='index.html';return;}
+mode='menu';carState.speed=0;resetRun();runPaused=true;
+compareOn=false;$('btnCompare').classList.remove('on');
+$('compareUI').classList.remove('show');$('cmpLine').style.display='none';
+$('start').classList.remove('gone');
+$('touchUI').classList.remove('playing');document.body.classList.remove('playing');
+closeMenu();toast('已退出挑战 · 回到绿洲城市首屏');});
 $('menuBtn').addEventListener('click',function(){$('modeBar').classList.toggle('open');this.textContent=$('modeBar').classList.contains('open')?'收起':'菜单';});
 function closeMenu(){$('modeBar').classList.remove('open');$('menuBtn').textContent='菜单';}
 $('btnCompare').addEventListener('click',function(){
@@ -1456,8 +1466,8 @@ u.uColor.value.copy(curW.sunCol);});
 starMat.opacity=curW.stars*.9;
 rainMat.opacity=curW.rain*.75;
 rain.visible=curW.rain>.03;
-neonGlow.intensity=650+curW.bloom*650;
-cyanGlow.intensity=500+curW.bloom*500;
+neonGlow.intensity=360+curW.bloom*360;
+cyanGlow.intensity=280+curW.bloom*280;
 if(!compareOn)applyState(false);
 weatherTimer+=dt;}
 
