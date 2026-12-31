@@ -22,29 +22,33 @@ h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradi
 var mine=[];
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
 function token(){return localStorage.getItem('pi_token')}
+function fail(el,msg){document.getElementById(el).innerHTML=msg+' <button class="buy" style="width:auto;padding:8px 18px" onclick="load()">重试</button>'}
 function load(){
- fetch('/api/nft/list').then(function(r){return r.json()}).then(function(d){
-  document.getElementById('grid').innerHTML=d.items.map(function(n){
-   var owned=mine.indexOf(n.id)>=0;
-   return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art"><img src="nft-'+n.id+'.jpg" alt="'+n.name+'"></div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
-  }).join('');
- });
+ document.getElementById('grid').textContent='加载中…';
  var tk=token();
- if(tk)fetch('/api/nft/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk})}).then(function(r){return r.json()}).then(function(d){
-  if(d.ok){mine=d.mine||[];document.getElementById('bal').textContent=(+d.pkc).toFixed(2);
-   document.getElementById('mine').textContent=mine.length?('已持有 '+mine.length+' 个NFT，游戏奖励加成已生效'):'还没有NFT，抢一个试试';
-   load2();}
- }).catch(function(){});
- else{try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');if(w.pkc)document.getElementById('bal').textContent=(+w.pkc).toFixed(2)}catch(e){}}
+ var mineP=tk?fetch('/api/nft/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk})}).then(function(r){return r.json()}).then(function(d){
+  if(!d.ok)throw new Error('login');
+  mine=Array.isArray(d.mine)?d.mine:[];document.getElementById('bal').textContent=(+d.pkc||0).toFixed(2);
+  document.getElementById('mine').textContent=mine.length?('已持有 '+mine.length+' 个NFT，游戏奖励加成已生效'):'还没有NFT，抢一个试试';
+ }).catch(function(){mine=[];fail('mine','登录已过期或加载失败，请回首页重新登录后重试')})
+ :Promise.resolve().then(function(){document.getElementById('mine').textContent='登录后查看';try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');if(w.pkc)document.getElementById('bal').textContent=(+w.pkc).toFixed(2)}catch(e){}});
+ mineP.then(function(){
+  return fetch('/api/nft/list').then(function(r){return r.json()}).then(function(d){
+   if(!d.ok||!Array.isArray(d.items))throw new Error('list');
+   document.getElementById('grid').innerHTML=d.items.map(function(n){
+    var owned=mine.indexOf(n.id)>=0;
+    return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art"><img src="nft-'+n.id+'.jpg" alt="'+n.name+'"></div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
+   }).join('');
+  });
+ }).catch(function(){fail('grid','NFT加载失败')});
 }
-var loaded=false;function load2(){if(!loaded){loaded=true;load()}}
 async function buy(id,price){
  try{Pi.init({version:"2.0",sandbox:location.hostname.indexOf('testnet')>=0})}catch(e){toast('请在 Pi Browser 中打开');return}
  var auth;try{auth=await Pi.authenticate(["username","payments"],function(p){});localStorage.setItem('pi_token',auth.accessToken);localStorage.setItem('pi_user',auth.user.username)}catch(e){toast('登录失败');return}
  try{await Pi.createPayment({amount:price,memo:"抢购派酷NFT",metadata:{nftId:id}},{
   onReadyForServerApproval:function(pid){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})},
   onReadyForServerCompletion:function(pid,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid,txid:txid})}).then(function(){
-   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'发放失败'));loaded=false;load()});
+   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'发放失败'));load()});
   })},
   onCancel:function(){toast('已取消支付')},
   onError:function(e){toast('支付失败：'+(e.message||e))}
