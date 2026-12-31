@@ -513,6 +513,27 @@ body:has(#page-shop:not([hidden])) .bottom-nav button span[style*="border-radius
 .pv-steps div{flex:1;text-align:center;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 4px;color:#e9d5ff;font-size:13px}
 .pv-steps b{display:block;color:#fde68a;font-size:20px}
 .pv-foot{text-align:center;color:#a78bfa;font-size:12px;padding:16px 0 90px}
+</style><style id="pv-fullscreen">
+/* 背景角色全屏铺满首屏（与预览一致） */
+#page-shop{overflow-x:clip}
+#page-shop .pv-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);min-height:calc(100svh - 118px);border-radius:0;border-left:0;border-right:0;padding:20px max(16px,calc((100vw - 68rem)/2 + 16px)) 28px;background:#120826;isolation:isolate}
+#page-shop #pv-char{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 22%;opacity:.62;z-index:0;pointer-events:none;border-radius:0;mask-image:none;-webkit-mask-image:none;filter:saturate(1.08) drop-shadow(0 0 28px rgba(245,184,65,.45));animation:pvCharZoom 9s ease-in-out infinite alternate}
+@keyframes pvCharZoom{from{transform:scale(1.02)}to{transform:scale(1.09) translateY(-8px)}}
+#page-shop .pv-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,3,19,.88) 0%,rgba(7,3,19,.62) 46%,rgba(7,3,19,.16) 78%,rgba(7,3,19,.34) 100%),linear-gradient(180deg,rgba(7,3,19,.42) 0%,transparent 34%,rgba(7,3,19,.28) 68%,#070313 100%)}
+#page-shop .pv-hero>*{position:relative;z-index:2}
+#page-shop .pv-hero .pv-card{background:rgba(18,8,38,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* 数字防重影：去发光阴影 + 等宽数字（另已去掉双定时器抢写） */
+#page-shop .pv-amt,#page-shop .pv-price,#page-shop .pv-trust b,#page-shop .pv-rate,#page-shop .pv-note{font-variant-numeric:tabular-nums;text-shadow:none!important;filter:none!important}
+#page-shop .pv-amt{letter-spacing:.01em}
+/* 按钮不换行 */
+#page-shop .pv button,#page-shop .pv-oasis i{white-space:nowrap;box-sizing:border-box}
+#page-shop .pv-cta{font-size:clamp(15px,4.4vw,19px);padding:16px 10px}
+#page-shop .pv-wallet{flex:none;font-size:clamp(13px,3.8vw,16px);padding:9px 12px}
+#page-shop .pv-brand{flex:none}
+#page-shop .pv-quick button{font-size:clamp(12px,3.6vw,15px);line-height:1.35;padding:12px 1px}
+#page-shop .pv-btns button{font-size:clamp(13px,3.8vw,16px);padding:9px 1px;min-width:0}
+#page-shop .pv-tabs button,#page-shop .pv-games button{font-size:clamp(13px,4vw,16px)}
+@media (prefers-reduced-motion:reduce){#page-shop #pv-char{animation:none!important}}
 </style></head>
 <body>
 <div class="neon-particles" aria-hidden="true"></div>
@@ -542,7 +563,7 @@ body:has(#page-shop:not([hidden])) .bottom-nav button span[style*="border-radius
 <div class="pv-steps"><div><b>1</b>点挖矿<br>PKC 自动涨</div><div><b>2</b>玩游戏<br>积分换 PKC</div><div><b>3</b>买酒水<br>白酒再返 10%</div></div>
 <div class="pv-foot">派酷咖啡 · Pi 生态小店</div>
 </div><script>function pvFilter(b,c){document.querySelectorAll('.pv-tabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');document.querySelectorAll('.pv-wine').forEach(function(w){w.style.display=(c=='all'||w.dataset.cat==c)?'':'none'})}</script>
-<script>setInterval(function(){var m=document.getElementById('mined'),t=document.getElementById('pv-mined');if(m&&t)t.textContent=m.textContent;var p=document.getElementById('pi-price'),q=document.getElementById('pv-piprice');if(p&&q)q.textContent='π '+p.textContent;var l=document.getElementById('pi-login'),v=document.getElementById('pv-login');if(l&&v)v.textContent=l.textContent},800)</script>
+<script>setInterval(function(){var p=document.getElementById('pi-price'),q=document.getElementById('pv-piprice');if(p&&q)q.textContent='π '+p.textContent;var l=document.getElementById('pi-login'),v=document.getElementById('pv-login');if(l&&v)v.textContent=l.textContent},800)</script>
     <div class="mining-ticker"><span class="ticker-inner">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span> · π Pi 价格 <b id="pi-price">加载中…</b></span></div>
     <header class="shop-hero">
       <img src="logo.jpg" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
