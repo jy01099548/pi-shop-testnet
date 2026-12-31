@@ -2108,3 +2108,44 @@ if(lo)lo.addEventListener("click",function(){
 });
 apply();setInterval(apply,1200);
 })();</script>
+<style id="mine-fold-style">
+#page-mine .mine-card>.mine-fold-head{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+#page-mine .mine-fold-arrow{float:right;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-4px 0 0 8px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:15px;font-weight:900;box-shadow:0 4px 0 #4c1d95,0 8px 16px rgba(124,58,237,.35);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+#page-mine .mine-card.mine-folded .mine-fold-arrow{transform:rotate(-90deg)}
+#page-mine .mine-fold-body{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .38s cubic-bezier(.2,.8,.3,1),opacity .3s ease}
+#page-mine .mine-fold-inner{overflow:hidden;min-height:0}
+#page-mine .mine-card.mine-folded .mine-fold-body{grid-template-rows:0fr;opacity:0}
+#page-mine .mine-card.mine-folded{padding-bottom:14px}
+#page-mine .mine-card.profile>.mine-fold-head{margin:0 0 10px;font-size:19px;font-weight:900;color:#fff;border-left:4px solid #f5b841;padding-left:10px}
+#page-mine .mine-card.profile{flex-direction:column;align-items:stretch}
+#page-mine .mine-card.profile .mine-fold-inner{display:flex;gap:14px;align-items:center}
+@media (prefers-reduced-motion:reduce){#page-mine .mine-fold-body,#page-mine .mine-fold-arrow{transition:none}}
+</style>
+<script id="mine-fold-script">
+(function(){
+var KEY="pkc_mine_fold_v1",state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){state={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var cards=document.querySelectorAll("#page-mine .mine-card");
+cards.forEach(function(card,idx){
+ var head=null;
+ for(var i=0;i<card.children.length;i++){if(card.children[i].tagName==="H2"){head=card.children[i];break}}
+ if(!head){head=document.createElement("h2");head.textContent="👤 个人信息";card.insertBefore(head,card.firstChild)}
+ head.classList.add("mine-fold-head");
+ var title=(head.textContent||"").trim();
+ var key=idx+":"+title;
+ var arrow=document.createElement("span");arrow.className="mine-fold-arrow";arrow.textContent="▾";arrow.setAttribute("aria-hidden","true");head.appendChild(arrow);
+ var body=document.createElement("div");body.className="mine-fold-body";
+ var inner=document.createElement("div");inner.className="mine-fold-inner";body.appendChild(inner);
+ var nodes=[];for(var j=0;j<card.childNodes.length;j++){if(card.childNodes[j]!==head)nodes.push(card.childNodes[j])}
+ nodes.forEach(function(n){inner.appendChild(n)});
+ card.appendChild(body);
+ function apply(folded){card.classList.toggle("mine-folded",!!folded);head.setAttribute("aria-expanded",folded?"false":"true");arrow.textContent="▾"}
+ apply(!!state[key]);
+ head.setAttribute("role","button");head.setAttribute("tabindex","0");
+ function toggle(){var folded=!card.classList.contains("mine-folded");state[key]=folded?1:0;save();apply(folded)}
+ head.addEventListener("click",toggle);
+ head.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+});
+})();
+</script>
