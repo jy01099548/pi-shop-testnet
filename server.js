@@ -4,7 +4,7 @@ import PiNetworkPkg from "pi-backend";
 const PiNetwork = PiNetworkPkg.default || PiNetworkPkg;
 const app = express();
 app.use(express.json({limit:"8mb"}));
-app.use(express.static("."));
+app.use(express.static(".",{etag:true,maxAge:"1h",setHeaders:(res,filePath)=>{if(filePath.endsWith(".html"))res.setHeader("Cache-Control","no-cache");else if(/\.(webp|jpg|jpeg|png|gif|svg|mp4|mp3|woff2?)$/i.test(filePath))res.setHeader("Cache-Control","public, max-age=3600, must-revalidate")}}));
 app.get("/coffee-game.html",(req,res)=>res.sendFile(__dirname+"/coffee-game.html"));
 
 const KEY = () => (process.env.PI_API_KEY || "").trim();

@@ -64,7 +64,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   <section class="page on" id="page-home">
     <div class="card"><h2>🎁 新手礼包</h2><p>第一次进世界，免费领 1 颗金蛋，孵化你的第一位咖啡师。</p>
       <button class="btn" onclick="act('starter')">免费领金蛋</button></div>
-    <div class="card"><img class="art" src="world-heroes.jpg" alt="咖啡师图鉴" style="margin-bottom:12px"><h2>☕ 咖啡师商店</h2><p>一阶咖啡师 <b>10 PKC</b>，每小时产 <b>0.05 PKC</b>，最高累计 24 小时，随时领取。阶位越高产出翻倍。</p>
+    <div class="card"><img loading="lazy" decoding="async" class="art" src="world-heroes.jpg" alt="咖啡师图鉴" style="margin-bottom:12px"><h2>☕ 咖啡师商店</h2><p>一阶咖啡师 <b>10 PKC</b>，每小时产 <b>0.05 PKC</b>，最高累计 24 小时，随时领取。阶位越高产出翻倍。</p>
       <button class="btn" onclick="act('buyHero')">10 PKC 买一位咖啡师</button>
       <button class="btn ghost" onclick="act('claim')">领取全部产出</button></div>
     <div class="card"><h2>👥 我的咖啡师</h2><div class="grid" id="heroes"><p class="small">登录后显示</p></div></div>
@@ -79,24 +79,24 @@ input{width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff33;back
   </section>
 
   <section class="page" id="page-summon">
-    <div class="card" style="text-align:center"><video class="art" id="dragon" src="world-dragon.mp4" poster="world-dragon.jpg" autoplay loop muted playsinline></video>
+    <div class="card" style="text-align:center"><video preload="metadata" class="art" id="dragon" src="world-dragon.mp4" poster="world-dragon.jpg" autoplay loop muted playsinline></video>
       <h2>召唤神龙</h2><p>2 PKC 一次 · 金蛋5% 卷轴15% 碎片80%</p>
       <p id="summon-result" style="font-size:17px;color:#fcd34d;font-weight:800"></p>
       <button class="btn" onclick="act('summon')">召唤一次（2 PKC）</button>
       <button class="btn ghost" onclick="act('summon10')">召唤十次（20 PKC）</button></div>
     <div class="card"><h2>🎒 我的材料</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;text-align:center">
-<div><img src="world-mat-egg.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"><b>金蛋</b><div id="mat-egg">×0</div><small>孵化咖啡师</small></div>
-<div><img src="world-mat-scroll.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"><b>卷轴</b><div id="mat-scroll">×0</div><small>3张合成升阶</small></div>
-<div><img src="world-mat-shard.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"><b>碎片</b><div id="mat-shard">×0</div><small>10块拼藏宝图</small></div></div><p id="materials" hidden></p></div>
+<div><img loading="lazy" decoding="async" src="world-mat-egg.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"><b>金蛋</b><div id="mat-egg">×0</div><small>孵化咖啡师</small></div>
+<div><img loading="lazy" decoding="async" src="world-mat-scroll.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"><b>卷轴</b><div id="mat-scroll">×0</div><small>3张合成升阶</small></div>
+<div><img loading="lazy" decoding="async" src="world-mat-shard.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px"><b>碎片</b><div id="mat-shard">×0</div><small>10块拼藏宝图</small></div></div><p id="materials" hidden></p></div>
   </section>
 
   <section class="page" id="page-forge">
-    <div class="card" style="text-align:center"><video class="art" src="world-egg.mp4" poster="world-egg.jpg" autoplay loop muted playsinline></video><h2>金蛋孵化</h2>
+    <div class="card" style="text-align:center"><video preload="metadata" class="art" src="world-egg.mp4" poster="world-egg.jpg" autoplay loop muted playsinline></video><h2>金蛋孵化</h2>
       <p id="egg-info">登录后显示</p><p id="hatch-result" style="color:#fcd34d;font-weight:800"></p>
       <button class="btn" onclick="act('hatch')">孵化一颗金蛋</button></div>
-    <div class="card"><video class="art" src="world-compose.mp4" poster="world-compose.jpg" autoplay loop muted playsinline></video><h2>🔥 合成工坊</h2><p>3 张卷轴 + 5 PKC，把一位咖啡师升一阶（产出翻倍）。</p>
+    <div class="card"><video preload="metadata" class="art" src="world-compose.mp4" poster="world-compose.jpg" autoplay loop muted playsinline></video><h2>🔥 合成工坊</h2><p>3 张卷轴 + 5 PKC，把一位咖啡师升一阶（产出翻倍）。</p>
       <button class="btn" onclick="act('compose')">合成升级</button></div>
-    <div class="card"><video class="art" src="world-treasure.mp4" poster="world-treasure.jpg" autoplay loop muted playsinline></video><h2>🗺️ 藏宝图寻宝</h2><p>10 块碎片拼成藏宝图，寻宝随机得 5–20 PKC。</p>
+    <div class="card"><video preload="metadata" class="art" src="world-treasure.mp4" poster="world-treasure.jpg" autoplay loop muted playsinline></video><h2>🗺️ 藏宝图寻宝</h2><p>10 块碎片拼成藏宝图，寻宝随机得 5–20 PKC。</p>
       <button class="btn" onclick="act('treasure')">拼图寻宝</button></div>
   </section>
 
@@ -131,7 +131,7 @@ function render(){if(!state)return;
  document.getElementById("c-heroes").textContent=state.world.heroes.length;
  document.getElementById("c-pending").textContent=state.pending.toFixed(3);
  var h=document.getElementById("heroes");
- h.innerHTML=state.world.heroes.length?state.world.heroes.map(function(x){return '<div class="hero-card t'+x.tier+'"><div class="halo-wrap"><video class="hero-face" src="world-hero'+x.tier+'.mp4" poster="world-hero'+x.tier+'.jpg?v=6" autoplay loop muted playsinline></video></div><div class="rarity">'+x.tier+'阶 · '+NAMES[x.tier]+'</div><div class="small">产出 '+(0.05*Math.pow(2,x.tier-1)).toFixed(2)+' PKC/时</div></div>'}).join(""):'<p class="small">还没有咖啡师，先领新手金蛋或买一位。</p>';
+ h.innerHTML=state.world.heroes.length?state.world.heroes.map(function(x){return '<div class="hero-card t'+x.tier+'"><div class="halo-wrap"><video preload="metadata" class="hero-face" src="world-hero'+x.tier+'.mp4" poster="world-hero'+x.tier+'.jpg?v=6" autoplay loop muted playsinline></video></div><div class="rarity">'+x.tier+'阶 · '+NAMES[x.tier]+'</div><div class="small">产出 '+(0.05*Math.pow(2,x.tier-1)).toFixed(2)+' PKC/时</div></div>'}).join(""):'<p class="small">还没有咖啡师，先领新手金蛋或买一位。</p>';
  var w=state.world;
  document.getElementById("mat-egg").textContent="×"+w.eggs;document.getElementById("mat-scroll").textContent="×"+w.scrolls;document.getElementById("mat-shard").textContent="×"+w.shards;document.getElementById("materials").innerHTML="🥚 金蛋 × "+w.eggs+"　📜 卷轴 × "+w.scrolls+"　🧩 碎片 × "+w.shards;
  document.getElementById("egg-info").textContent="可孵化金蛋 × "+w.eggs;
@@ -154,4 +154,4 @@ async function buyListing(id){var d=await api("/api/world/act",{kind:"buyListing
 </script><div class="reward-modal" id="reward-modal" onclick="this.style.display='none'"><div class="reward-box"><div class="big" id="reward-icon">🎁</div><h2 style="color:#fde68a;margin:8px 0">召唤奖励</h2><p id="reward-text" style="font-size:19px;font-weight:800;color:#fff"></p><button class="btn">太棒了，收下</button></div></div>
 <script>function showReward(msg){var icon=msg.indexOf("金蛋")>-1&&msg.indexOf("金蛋×0")===-1?"🥚":(msg.indexOf("卷轴")>-1&&msg.indexOf("卷轴×0")===-1?"📜":"🗺️");document.getElementById("reward-icon").textContent=icon;document.getElementById("reward-text").textContent=msg;document.getElementById("reward-modal").style.display="flex"}</script>
 <script>function pickType(t,el){document.getElementById("sell-type").value=t;document.querySelectorAll(".sell-type-btn").forEach(function(b){b.style.outline=b===el?"3px solid #f5b841":"none"});el.style.outline="3px solid #f5b841"}</script>
-<a href="coffee-game.html" style="display:block;margin:12px;padding:16px;border-radius:18px;background:linear-gradient(90deg,#7b2ff7,#f107a3);color:#fff;text-align:center;font-weight:800;text-decoration:none">☕ 派酷咖啡大冒险 · 进入游玩 ›</a></body></html>
+<a href="coffee-game.html" style="display:block;margin:12px;padding:16px;border-radius:18px;background:linear-gradient(90deg,#7b2ff7,#f107a3);color:#fff;text-align:center;font-weight:800;text-decoration:none">☕ 派酷咖啡大冒险 · 进入游玩 ›</a><style id="pk-perf">html.pk-paused *,html.pk-paused *::before,html.pk-paused *::after{animation-play-state:paused!important}</style><script id="pk-perf-js">(function(){function vis(){document.documentElement.classList.toggle('pk-paused',document.hidden)}document.addEventListener('visibilitychange',vis);vis();if(!('IntersectionObserver'in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&!document.hidden){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}else if(v.pause)v.pause()})},{rootMargin:'120px'});function watch(v){if(v&&v.tagName==='VIDEO'&&!v.dataset.pkPerf){v.dataset.pkPerf='1';io.observe(v)}}document.querySelectorAll('video').forEach(watch);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;watch(n);n.querySelectorAll&&n.querySelectorAll('video').forEach(watch)})})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('visibilitychange',function(){document.querySelectorAll('video').forEach(function(v){if(document.hidden)v.pause()})})})();</script></body></html>
