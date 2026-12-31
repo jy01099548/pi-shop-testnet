@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>派酷集市</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;color:#fff;min-height:100dvh;background:radial-gradient(340px 240px at 90% 0,rgba(236,72,153,.55),transparent),radial-gradient(300px 220px at 0 40%,rgba(245,158,11,.3),transparent),linear-gradient(160deg,#12002b,#3b0764 60%,#1e1b4b)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 96px}
+h1{margin:4px 0 2px;font-size:27px;text-shadow:0 0 18px #ec4899}
+.sub{font-size:12px;opacity:.8;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{border:1px solid #ffd166;background:rgba(255,255,255,.1);color:#ffd166;border-radius:12px;padding:9px 13px;font-weight:800}
+.search{display:flex;gap:8px;margin:10px 0 14px}
+input,textarea{width:100%;border:1px solid rgba(255,209,102,.6);border-radius:13px;padding:12px;background:rgba(18,0,43,.65);color:#fff;font-size:15px;outline:none}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.45)}
+.btn{border:0;border-radius:13px;padding:12px 16px;font-weight:900;color:#451a03;background:linear-gradient(180deg,#fff3b0,#f59e0b);box-shadow:0 5px 0 #92400e,0 0 16px rgba(245,158,11,.55);white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #92400e}
+.btn2{background:linear-gradient(180deg,#f0abfc,#a855f7);color:#fff;box-shadow:0 5px 0 #581c87}
+.btn:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{background:linear-gradient(150deg,rgba(124,58,237,.55),rgba(236,72,153,.28));border:1px solid rgba(255,209,102,.75);border-radius:18px;padding:11px;box-shadow:0 0 18px rgba(236,72,153,.3);animation:up .5s both;cursor:pointer}
+.card:active{transform:scale(.96)}
+.cover{height:118px;border-radius:13px;display:grid;place-items:center;font-size:56px;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05));overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.t{font-weight:800;font-size:14px;margin:9px 0 3px;line-height:1.35}
+.price{color:#ffd166;font-weight:900;font-size:17px;text-shadow:0 0 12px rgba(245,158,11,.8)}
+.seller{font-size:11px;opacity:.75;margin-top:2px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(18,0,43,.88);backdrop-filter:blur(14px);border-top:1px solid rgba(255,209,102,.5)}
+.tabs button{flex:1;border:0;border-radius:13px;padding:13px;font-weight:900;font-size:15px;color:#fff;background:rgba(255,255,255,.12)}
+.tabs button.on{color:#451a03;background:linear-gradient(180deg,#fff3b0,#f59e0b);box-shadow:0 4px 0 #92400e}
+.panel{background:linear-gradient(150deg,rgba(124,58,237,.5),rgba(236,72,153,.25));border:1px solid rgba(255,209,102,.7);border-radius:18px;padding:15px;margin-bottom:12px}
+.panel label{font-size:12px;opacity:.85;display:block;margin:11px 0 5px}
+.emojirow{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.emojirow button{font-size:24px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);border-radius:11px;padding:6px 9px}
+.emojirow button.on{border-color:#ffd166;background:rgba(255,209,102,.3)}
+h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
+.order{border-bottom:1px solid rgba(255,255,255,.16);padding:11px 0;font-size:13px;line-height:1.65}
+.order:last-child{border:0}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:rgba(255,209,102,.25);color:#ffd166}
+.empty{opacity:.65;text-align:center;padding:26px 0;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(8,0,24,.78);backdrop-filter:blur(5px);display:none;align-items:flex-end;z-index:50}
+.modal.show{display:flex}
+.sheet{width:100%;max-height:92dvh;overflow-y:auto;background:linear-gradient(170deg,#2a0754,#170a33);border-top:2px solid #ffd166;border-radius:22px 22px 0 0;padding:18px;animation:up .35s both}
+.sheet .cover{height:210px;font-size:92px}
+.sheet label{font-size:12px;opacity:.85;display:block;margin:11px 0 5px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(18,0,43,.94);border:1px solid #ffd166;color:#fff;border-radius:13px;padding:11px 17px;font-size:14px;z-index:99;display:none;max-width:88vw;text-align:center}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><div><h1>🏮 派酷集市</h1><div class="sub">大家都能卖 · PKU 结算 · 卖家到账 95%</div></div>
+ <button class="back" onclick="location.href='index.html'">返回</button></div>
+ <div id="bal" class="sub"></div>
+
+ <section id="view-list">
+  <div class="search"><input id="q" placeholder="搜商品、卖家…" onkeydown="if(event.key==='Enter')loadList()">
+  <button class="btn" onclick="loadList()">搜索</button></div>
+  <div id="list" class="grid"></div>
+  <div id="list-empty" class="empty" hidden>还没有商品，去发布第一个吧</div>
+ </section>
+
+ <section id="view-publish" hidden>
+  <div class="panel">
+   <label>商品标题 *</label><input id="p-title" maxlength="60" placeholder="例如：九成新咖啡机">
+   <label>价格（PKU）*</label><input id="p-price" type="number" min="0.01" step="0.01" placeholder="例如：20">
+   <label>描述</label><textarea id="p-desc" rows="3" maxlength="500" placeholder="成色、规格、怎么交付…"></textarea>
+   <label>图片链接（可空，空了用下面 emoji 封面）</label><input id="p-img" placeholder="https://…">
+   <label>emoji 封面</label><div class="emojirow" id="p-emojis"></div>
+   <button class="btn" style="width:100%;margin-top:16px" onclick="publish()">发布到集市</button>
+  </div>
+ </section>
+
+ <section id="view-mine" hidden>
+  <h3>📤 我的发布</h3><div class="panel" id="my-listings"></div>
+  <h3>🛒 我买到的</h3><div class="panel" id="my-bought"></div>
+  <h3>💰 我卖出的</h3><div class="panel" id="my-sold"></div>
+  <div id="admin-box" hidden><h3>👑 卖家订单后台（全部订单，仅管理员）</h3><div class="panel" id="admin-orders"></div></div>
+ </section>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<nav class="tabs">
+ <button id="tab-list" class="on" onclick="show('list')">🏮 集市</button>
+ <button id="tab-publish" onclick="show('publish')">➕ 发布</button>
+ <button id="tab-mine" onclick="show('mine')">📦 我的</button>
+</nav>
+<script>
+var token=localStorage.getItem("pi_token")||"",username=localStorage.getItem("pi_user")||"",cur=null,emoji="🛍️";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
+function needLogin(){if(token)return false;toast("请先回首页 Pi 登录");setTimeout(function(){location.href="index.html"},900);return true}
+async function api(path,body){var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});return r.json()}
+function show(v){["list","publish","mine"].forEach(function(x){document.getElementById("view-"+x).hidden=x!==v;document.getElementById("tab-"+x).className=x===v?"on":""});if(v==="mine")loadMine();if(v==="list")loadList()}
+function cover(x){return x.img?'<div class="cover"><img src="'+esc(x.img)+'" alt=""></div>':'<div class="cover">'+esc(x.emoji||"🛍️")+"</div>"}
+async function loadList(){var q=document.getElementById("q").value.trim();var d=await (await fetch("/api/jishi/list?q="+encodeURIComponent(q))).json();
+ var box=document.getElementById("list");document.getElementById("list-empty").hidden=!!(d.items&&d.items.length);
+ box.innerHTML=(d.items||[]).map(function(x){return '<div class="card" onclick="openDetail(\''+x.id+'\')">'+cover(x)+'<div class="t">'+esc(x.title)+'</div><div class="price">'+x.price+' PKU</div><div class="seller">卖家 '+esc(x.sellerName)+"</div></div>"}).join("")}
+async function openDetail(id){var d=await (await fetch("/api/jishi/detail?id="+encodeURIComponent(id))).json();if(!d.ok)return toast(d.error||"商品不存在");cur=d.item;
+ var ship={};try{ship=JSON.parse(localStorage.getItem("pkc_mine_ship_"+username)||"{}")||{}}catch(e){}
+ var mine=cur.sellerName===username;
+ document.getElementById("sheet").innerHTML=cover(cur)+'<div class="t" style="font-size:19px">'+esc(cur.title)+'</div><div class="price" style="font-size:23px">'+cur.price+' PKU</div><div class="seller">卖家 '+esc(cur.sellerName)+(cur.status!=="on"?' · <span class="tag">已售出</span>':"")+'</div><p style="font-size:14px;line-height:1.7;opacity:.92">'+esc(cur.desc||"卖家没写描述")+"</p>"+
+ (mine?'<button class="btn btn2" style="width:100%" onclick="delist()">下架我的商品</button>':
+ cur.status!=="on"?'<button class="btn" style="width:100%" disabled>已售出</button>':
+ '<label>收货姓名 *</label><input id="b-name" value="'+esc(ship.name||"")+'" placeholder="姓名"><label>电话 *</label><input id="b-phone" type="tel" value="'+esc(ship.phone||"")+'" placeholder="电话"><label>详细地址 *</label><input id="b-addr" value="'+esc(ship.addr||"")+'" placeholder="省市区 + 详细地址"><button class="btn" style="width:100%;margin-top:15px" onclick="buy()">立即购买 · '+cur.price+' PKU</button>')+
+ '<button class="back" style="width:100%;margin-top:10px" onclick="closeModal()">关闭</button>';
+ document.getElementById("modal").className="modal show"}
+function closeModal(){document.getElementById("modal").className="modal"}
+async function buy(){if(needLogin())return;var ship={name:document.getElementById("b-name").value.trim(),phone:document.getElementById("b-phone").value.trim(),addr:document.getElementById("b-addr").value.trim()};
+ if(!ship.name||!ship.phone||!ship.addr)return toast("收货姓名、电话、地址都要填");
+ if(!confirm("确认用 "+cur.price+" PKU 买「"+cur.title+"」？"))return;
+ var d=await api("/api/jishi/buy",{accessToken:token,id:cur.id,ship:ship});
+ if(!d.ok)return toast(d.error||"购买失败");
+ try{localStorage.setItem("pkc_mine_ship_"+username,JSON.stringify(ship))}catch(e){}
+ closeModal();toast("🎉 买到了！等卖家发货");show("mine")}
+async function delist(){if(needLogin())return;var d=await api("/api/jishi/delist",{accessToken:token,id:cur.id});if(!d.ok)return toast(d.error||"下架失败");closeModal();toast("已下架");loadList()}
+var EMOJIS=["🛍️","☕","📱","👟","🎮","📚","🧸","⌚","🚲","🍺","💎","🎧"];
+document.getElementById("p-emojis").innerHTML=EMOJIS.map(function(e){return '<button type="button" class="'+(e===emoji?"on":"")+'" onclick="pickEmoji(this,\''+e+'\')">'+e+"</button>"}).join("");
+function pickEmoji(el,e){emoji=e;var bs=document.querySelectorAll("#p-emojis button");for(var i=0;i<bs.length;i++)bs[i].className="";el.className="on"}
+async function publish(){if(needLogin())return;var d=await api("/api/jishi/publish",{accessToken:token,title:document.getElementById("p-title").value,price:document.getElementById("p-price").value,desc:document.getElementById("p-desc").value,img:document.getElementById("p-img").value,emoji:emoji});
+ if(!d.ok)return toast(d.error||"发布失败");toast("🎉 已发布到集市");document.getElementById("p-title").value="";document.getElementById("p-price").value="";document.getElementById("p-desc").value="";document.getElementById("p-img").value="";show("list")}
+function statusText(s){return{paid:"待发货",shipped:"已发货",done:"已完成"}[s]||s}
+function orderHtml(o,role){var act="";
+ if(role==="sold"&&o.status==="paid")act=' <button class="btn" style="padding:7px 13px" onclick="shipOrder(\''+o.id+'\')">发货</button>';
+ if(role==="bought"&&o.status==="shipped")act=' <button class="btn" style="padding:7px 13px" onclick="confirmOrder(\''+o.id+'\')">确认收货</button>';
+ return '<div class="order"><b>'+esc(o.title)+'</b> <span class="tag">'+statusText(o.status)+'</span><br>'+o.price+' PKU · 卖家 '+esc(o.sellerName)+' · 买家 '+esc(o.buyerName)+"<br>收货："+esc(o.ship.name)+" "+esc(o.ship.phone)+"<br>"+esc(o.ship.addr)+act+"</div>"}
+async function loadMine(){if(needLogin())return;var d=await api("/api/jishi/mine",{accessToken:token});if(!d.ok)return toast(d.error||"加载失败");
+ username=d.username;document.getElementById("bal").textContent="👤 "+d.username+" · PKU 余额 "+d.pku+(d.isAdmin?" · 管理员":"");
+ document.getElementById("my-listings").innerHTML=d.myListings.length?d.myListings.map(function(x){return '<div class="order"><b>'+esc(x.emoji||"")+" "+esc(x.title)+'</b> <span class="tag">'+(x.status==="on"?"在售":x.status==="sold"?"已售出":"已下架")+"</span><br>"+x.price+" PKU</div>"}).join(""):'<div class="empty">还没发布商品</div>';
+ document.getElementById("my-bought").innerHTML=d.bought.length?d.bought.map(function(o){return orderHtml(o,"bought")}).join(""):'<div class="empty">还没买过东西</div>';
+ document.getElementById("my-sold").innerHTML=d.sold.length?d.sold.map(function(o){return orderHtml(o,"sold")}).join(""):'<div class="empty">还没卖出东西</div>';
+ document.getElementById("admin-box").hidden=!d.isAdmin;
+ if(d.isAdmin)document.getElementById("admin-orders").innerHTML=d.adminOrders.length?d.adminOrders.map(function(o){return orderHtml(o,"admin")}).join(""):'<div class="empty">暂无订单</div>'}
+async function shipOrder(id){var d=await api("/api/jishi/ship",{accessToken:token,orderId:id});if(!d.ok)return toast(d.error||"发货失败");toast("🚚 已发货");loadMine()}
+async function confirmOrder(id){var d=await api("/api/jishi/confirm",{accessToken:token,orderId:id});if(!d.ok)return toast(d.error||"确认失败");toast("✅ 已确认收货");loadMine()}
+loadList();if(token)loadMine();
+</script></body></html>
