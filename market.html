@@ -47,10 +47,18 @@ h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(18,0,43,.94);border:1px solid #ffd166;color:#fff;border-radius:13px;padding:11px 17px;font-size:14px;z-index:99;display:none;max-width:88vw;text-align:center}
 @keyframes up{from{opacity:0;transform:translateY(22px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(255,209,102,.8);box-shadow:0 0 26px rgba(236,72,153,.5);margin-bottom:12px;min-height:168px}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:heroZoom 14s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(18,0,43,.05),rgba(18,0,43,.78)),radial-gradient(260px 140px at 85% 10%,rgba(236,72,153,.45),transparent);animation:heroGlow 3.2s ease-in-out infinite alternate}
+@keyframes heroGlow{from{opacity:.65}to{opacity:1}}
+.hero-in{position:relative;z-index:2;padding:86px 14px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hero h1{font-size:30px}
+@media(prefers-reduced-motion:reduce){.hero img,.hero:before{animation:none}}
 </style></head><body>
 <div class="wrap">
- <div class="top"><div><h1>🏮 派酷集市</h1><div class="sub">大家都能卖 · PKU 结算 · 卖家到账 95%</div></div>
- <button class="back" onclick="location.href='index.html'">返回</button></div>
+ <div class="hero"><img src="market-hero.webp" alt="派酷集市"><div class="hero-in"><div><h1>🏮 派酷集市</h1><div class="sub" style="margin:0">大家都能卖 · PKU 结算 · 卖家到账 95%</div></div>
+ <button class="back" onclick="location.href='index.html'">返回</button></div></div>
  <div id="bal" class="sub"></div>
 
  <section id="view-list">
