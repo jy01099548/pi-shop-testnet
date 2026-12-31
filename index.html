@@ -678,9 +678,9 @@ body:has(#page-shop:not([hidden])) .bottom-nav button:nth-child(3)>span:last-chi
 <div class="pv-wine" data-cat="baijiu"><img src="baijiu2.jpg"><span class="pv-badge">返10% PKC</span><div><b>派辉煌小白</b><div class="pv-spec">酱香型 100mL × 24 瓶</div><div class="pv-rebate">✓ 下单返 30 PKC</div><div class="pv-price"><small>¥</small>299<span>或 Pi 支付</span></div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi支付</button></div></div></div>
 </div>
 <button class="pv-oasis" onclick="location.href='oasis.html'"><img class="pv-oasis-img" src="preview-oasis.webp" alt="绿洲城市未来飞车穿过紫金光环"><b>🌆 绿洲城市</b><span>未来飞车 · 无限跑道<br>穿光环加分，越跑越远。</span><i>▶ 立即开飞车</i></button>
-<div class="pv-sec"><h2>🎮 派酷游戏厅</h2><span>100 分 = 1 PKC · 每日基础上限 10 PKC</span></div>
+<div class="pv-sec pv-sec-stack"><div><h2>🎮 派酷游戏厅</h2><span>100 分 = 1 PKC · 每日基础上限 10 PKC</span></div></div>
 <div class="pv-games"><button onclick="location.href='world.html'"><span class="pv-ico">☕</span>咖啡师</button><button onclick="location.href='coffee-game.html'"><span class="pv-ico">🗺️</span>大冒险</button><button onclick="location.href='frozen-coffee.html'"><span class="pv-ico">🧊</span>冻咖啡</button><button onclick="location.href='games.html'"><span class="pv-ico">🏎️</span>极速赛车</button></div>
-<div class="pv-sec"><h2>为什么在派酷玩？</h2><span>规则写在明处，收益看得见</span></div>
+<div class="pv-sec pv-sec-stack"><div><h2>为什么在派酷玩？</h2><span>规则写在明处，收益看得见</span></div></div>
 <div class="pv-trust"><div><b>0.5 / 小时</b><span>PKC 挖矿速度，每日上限 12，总量 2100 万减半</span></div><div><b>返 10%</b><span>白酒下单返 PKC，喝得好还攒积分</span></div><div><b>100 分 = 1</b><span>游戏积分换 PKC，NFT 还能抬高每日上限</span></div><div><b>双支付</b><span>支付宝和 Pi 都能付，选顺手的就行</span></div></div>
 <div class="pv-steps"><div><b>1</b>点挖矿<br>PKC 自动涨</div><div><b>2</b>玩游戏<br>积分换 PKC</div><div><b>3</b>买酒水<br>白酒再返 10%</div></div>
 <div class="pv-foot">派酷咖啡 · Pi 生态小店</div>
@@ -1600,4 +1600,28 @@ fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencie
 #page-shop .pv-ali{border:0;background:linear-gradient(92deg,#ffe29a,#ffd166,#ffb703);color:#33135c;box-shadow:0 8px 22px rgba(255,183,3,.5),0 0 20px rgba(255,209,102,.5),inset 0 1px 0 rgba(255,255,255,.8)}
 #page-shop .pv-pi{background:linear-gradient(92deg,#6d28d9,#a855f7,#ff4ecd);color:#fff;border:1px solid rgba(255,209,102,.65);box-shadow:0 8px 22px rgba(168,85,247,.55),0 0 20px rgba(255,78,205,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 @media(max-width:380px){#page-shop .pv-price{font-size:22px}}
-</style><script>setInterval(function(){var p=document.getElementById('page-shop'),a=document.getElementById('pv-world-ava'),e=document.getElementById('pv-world-emoji');if(!p||!a||!e)return;var home=!p.hidden;a.style.display=home?'block':'none';e.style.display=home?'none':'block'},400)</script>
+</style><script>setInterval(function(){var p=document.getElementById('page-shop'),a=document.getElementById('pv-world-ava'),e=document.getElementById('pv-world-emoji');if(!p||!a||!e)return;var home=!p.hidden;a.style.display=home?'block':'none';e.style.display=home?'none':'block'},400)</script><style id="pv-title-mine-exact">
+#page-shop .pv-sec-stack{justify-content:flex-start;align-items:end;margin:28px 0 14px;gap:10px;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff7e8}
+#page-shop .pv-sec-stack>div{min-width:0;max-width:100%}
+#page-shop .pv-sec-stack h2{margin:0;font-size:clamp(20px,6vw,24px);font-weight:900;line-height:1.25;white-space:nowrap;text-shadow:0 0 18px rgba(168,85,247,.75)}
+#page-shop .pv-sec-stack h2::after{content:"";display:block;width:52px;height:3px;margin-top:6px;border-radius:99px;background:linear-gradient(90deg,#ffd166,#ff4ecd,transparent);box-shadow:0 0 12px rgba(255,78,205,.8)}
+#page-shop .pv-sec-stack>div>span{display:block;margin-top:5px;color:#c9b8f5;font-size:13px;line-height:1.4}
+#page-shop .pv-amt{font-family:"Orbitron","Noto Sans SC",sans-serif;font-size:36px;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums;line-height:1.12;letter-spacing:normal;text-shadow:0 0 16px rgba(255,209,102,.9),0 0 38px rgba(255,159,28,.55)!important}
+#page-shop .pv-mine-cta{width:100%;padding:18px 14px;border-radius:18px;font-size:clamp(17px,5vw,20px);font-weight:900;letter-spacing:.03em;color:#33135c;background:linear-gradient(92deg,#ffe29a,#ffd166 34%,#ffb703 58%,#ffe29a);background-size:220% 100%;box-shadow:0 8px 0 #d63d00,0 10px 0 rgba(234,88,12,.55),0 18px 36px rgba(255,69,0,.6),0 0 40px rgba(255,87,34,.8),inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(194,65,12,.55)}
+#page-shop .pv-mine-cta:active{transform:translateY(6px) scale(.99);box-shadow:0 2px 0 #d63d00,0 3px 0 rgba(234,88,12,.55),0 10px 24px rgba(255,69,0,.55),0 0 28px rgba(255,87,34,.7),inset 0 2px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(194,65,12,.5)}
+@media(max-width:480px){#page-shop .pv-amt{font-size:31px}}
+</style>
+<style id="pv-nav-exact">
+/* 底栏与预览一模一样：不用 :has（Pi Browser 可能不支持），JS 给 body 加 pv-on-home；切应用/服务/我的去掉该类即恢复原样白底+emoji */
+body.pv-on-home .bottom-nav{background:rgba(20,6,48,.72)!important;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid rgba(255,209,102,.42);box-shadow:0 -8px 34px rgba(168,85,247,.4),inset 0 1px 0 rgba(255,255,255,.16)!important;display:grid!important;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))!important;align-items:end!important}
+body.pv-on-home .bottom-nav button{background:none;color:#c9b8f5!important;font-size:12px;font-weight:900;display:grid!important;gap:3px;justify-items:center;justify-content:center;padding:4px 0}
+body.pv-on-home .bottom-nav button:first-child{color:#ffd166!important;text-shadow:0 0 12px rgba(255,209,102,.9)}
+body.pv-on-home .bottom-nav button:active{transform:scale(.92)}
+body.pv-on-home .bottom-nav button>i{display:none!important}
+body.pv-on-home .bottom-nav .pv-nav-svg{display:block!important;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(168,85,247,.7))}
+body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child{width:64px!important;height:64px!important;margin-top:-36px!important;border:3px solid #ffd166;overflow:visible!important;position:relative;background:#2c1554!important;box-shadow:0 0 0 5px rgba(255,209,102,.2),0 0 30px rgba(255,209,102,.75),0 0 54px rgba(255,78,205,.55),0 12px 26px rgba(0,0,0,.55)!important;animation:pvBob 1.6s ease-in-out infinite!important}
+body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::before,body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(255,209,102,.75);animation:pvRingOut 1.9s ease-out infinite;pointer-events:none}
+body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::after{animation-delay:.95s;border-color:rgba(255,78,205,.7)}
+body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!important;text-shadow:0 0 12px rgba(255,209,102,.9)}
+@media (prefers-reduced-motion:reduce){body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child,body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::before,body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::after{animation:none!important}}
+</style><script id="pv-nav-exact-js">(function(){function sync(){var p=document.getElementById('page-shop');if(!p||!document.body)return;var home=!p.hidden;document.body.classList.toggle('pv-on-home',home);var a=document.getElementById('pv-world-ava'),e=document.getElementById('pv-world-emoji');if(a)a.style.display=home?'block':'none';if(e)e.style.display=home?'none':'block'}sync();var p=document.getElementById('page-shop');if(p&&window.MutationObserver)new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']});setInterval(sync,400)})();</script>
