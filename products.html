@@ -396,7 +396,7 @@
     <button type="button" data-tab="apps">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M17 3v8M13 7h8"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
       应用</button>
-    <button type="button" data-tab="world"><span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin-top:-22px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#b45309);font-size:23px;box-shadow:0 8px 20px rgba(124,58,237,.55),0 0 0 4px #fff">🌍</span>派酷世界</button><button type="button" data-tab="service">
+    <button type="button" data-tab="world"><span class="pk-world-ava"><img src="preview-hero.webp" alt="派酷世界"></span><span class="pk-world-label">派酷世界</span></button><button type="button" data-tab="service">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg>
       服务</button>
     <button type="button" data-tab="mine">
@@ -475,14 +475,14 @@ function showView(name){
   $("view-home").hidden = name !== "home";
   $("view-goods").hidden = name !== "goods";
   $("view-detail").hidden = name !== "detail";
-  $("tab-bar").hidden = name === "detail";
+  $("tab-bar").hidden = false;
   $("buy-bar").hidden = name !== "detail";
   document.querySelectorAll("[data-nav]").forEach(function(b){
     b.classList.toggle("on", b.getAttribute("data-nav") === name);
   });
   document.querySelectorAll("[data-tab]").forEach(function(b){
     var k = b.getAttribute("data-tab");
-    b.classList.toggle("on", (name === "home" && k === "home") || (name === "goods" && k === "service"));
+    b.classList.toggle("on", k === "apps");
   });
   window.scrollTo(0, 0);
 }
@@ -563,3 +563,21 @@ document.querySelectorAll("[data-tab]").forEach(function(btn){
 </script>
 </html>
 <script>document.addEventListener("click",async function(e){var t=e.target.closest("[data-share]");if(!t)return;e.preventDefault();e.stopPropagation();var p=PRODUCTS[+t.dataset.idx];var tk=window.accessToken||localStorage.getItem("pi_token");if(!tk){showToast("请先 Pi 登录");return}var txt="🛒 "+p.name+" "+(p.priceYuan?("¥"+p.priceYuan+"/箱"):(p.pricePi+" Pi"))+"，来派酷小店看看：https://apppiaidesignsho8615.pinet.com/products.html";try{var r=await fetch("/api/plaza/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:tk,text:txt})});var d=await r.json();showToast(d.ok?"✅ 已分享到派酷广场":(d.error||"分享失败"))}catch(x){showToast("网络错误")}},true)</script><script>document.addEventListener("click",function(e){var t=e.target.closest("[data-pi]");if(!t)return;e.preventDefault();e.stopPropagation();buy(PRODUCTS[+t.dataset.idx])},true)</script><script>var _buy0=buy;buy=async function(p){if(!p.priceYuan)return _buy0(p);var m=document.createElement("div");m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center";m.innerHTML='<div style="background:#fff;border-radius:20px;padding:22px;width:82%;max-width:340px;text-align:center"><b style="font-size:17px">选择支付方式</b><p style="color:#666">'+p.name+'<br>需支付 <b style="font-size:22px;color:#7c3aed">'+Math.ceil(p.priceYuan/piCny)+'</b> PKU</p><p id="pay-bal" style="color:#7c3aed;font-weight:700">可用余额查询中…</p><button id="pay-pku" style="width:100%;padding:13px;border:none;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:800;margin:8px 0">扣 PKU 余额</button><button id="pay-pi" style="width:100%;padding:13px;border:none;border-radius:999px;background:#2e1065;color:#fbbf24;font-weight:800;margin:8px 0">直接 Pi 支付</button><button id="pay-x" style="width:100%;padding:10px;border:none;background:none;color:#888">取消</button></div>';document.body.appendChild(m);fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:localStorage.getItem("pi_token")})}).then(r=>r.json()).then(d=>{var e=m.querySelector("#pay-bal");if(e)e.textContent="可用余额 "+(d.pku!=null?d.pku:"--")+" PKU"}).catch(()=>{});m.querySelector("#pay-x").onclick=function(){m.remove()};m.querySelector("#pay-pi").onclick=function(){m.remove();_buy0(p)};m.querySelector("#pay-pku").onclick=async function(){m.remove();var t=localStorage.getItem("pi_token");var r=await fetch("/api/buy-pku",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:t,amount:Math.ceil(p.priceYuan/piCny),product:p.name,noRebate:p.slug.indexOf("baijiu")<0})});var d=await r.json();showToast(d.ok?"🎉 购买成功："+p.name:(d.error||"购买失败"))}};</script><style>.goods-card .price{font-size:13px!important}</style><style>.goods-card .price{font-size:12px!important;white-space:nowrap}</style><style>.goods-card{overflow:hidden}.goods-card .price{font-size:11px!important;padding-left:4px}</style><style>.goods-card .price{font-size:10px!important;margin-right:6px!important}</style><style>.product-foot{gap:6px!important}.product .price{font-size:14px!important}</style><style>.product .price{text-align:center;flex:1}</style>
+<style id="pk-bottom-nav">/* 底栏与首页一模一样:深色玻璃+SVG图标+世界大圆头像跳动光圈;购买栏叠在底栏上方 */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+#tab-bar{left:0!important;right:0!important;transform:none!important;width:auto!important;max-width:none!important;z-index:40!important;display:grid!important;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))!important;background:rgba(20,6,48,.72)!important;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid rgba(255,209,102,.42)!important;box-shadow:0 -8px 34px rgba(168,85,247,.4),inset 0 1px 0 rgba(255,255,255,.16)!important;box-sizing:border-box}
+#tab-bar button{background:none!important;color:#c9b8f5!important;font-size:12px!important;font-weight:900;display:grid!important;gap:3px;justify-items:center;justify-content:center;padding:4px 0!important}
+#tab-bar button:active{transform:scale(.92)}
+#tab-bar button.on{color:#ffd166!important;text-shadow:0 0 12px rgba(255,209,102,.9)}
+#tab-bar button svg{width:24px!important;height:24px!important;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(168,85,247,.7))}
+#tab-bar .pk-world-ava{width:64px;height:64px;margin-top:-36px;border:3px solid #ffd166;border-radius:50%;overflow:visible;position:relative;background:#2c1554;box-shadow:0 0 0 5px rgba(255,209,102,.2),0 0 30px rgba(255,209,102,.75),0 0 54px rgba(255,78,205,.55),0 12px 26px rgba(0,0,0,.55);animation:pkBob 1.6s ease-in-out infinite;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#tab-bar .pk-world-ava img{width:100%;height:100%;object-fit:cover;object-position:center 12%;border-radius:50%;display:block}
+#tab-bar .pk-world-ava::before,#tab-bar .pk-world-ava::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(255,209,102,.75);animation:pkRingOut 1.9s ease-out infinite;pointer-events:none}
+#tab-bar .pk-world-ava::after{animation-delay:.95s;border-color:rgba(255,78,205,.7)}
+#tab-bar .pk-world-label{color:#ffd166;text-shadow:0 0 12px rgba(255,209,102,.9)}
+#buy-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;z-index:39!important}
+.toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))!important}
+@keyframes pkBob{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}30%{transform:translateY(-9px) rotate(3deg) scale(1.07)}55%{transform:translateY(0) rotate(-2deg) scale(1.02)}75%{transform:translateY(-5px) rotate(2deg) scale(1.05)}}
+@keyframes pkRingOut{from{transform:scale(.82);opacity:.95}to{transform:scale(1.38);opacity:0}}
+@media (prefers-reduced-motion:reduce){#tab-bar .pk-world-ava,#tab-bar .pk-world-ava::before,#tab-bar .pk-world-ava::after{animation:none!important}}
+</style>

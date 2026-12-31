@@ -18,4 +18,19 @@ var tk=localStorage.getItem('pi_token'),usr=localStorage.getItem('pi_user');
 try{var w=JSON.parse(localStorage.getItem('pkc_wallet_'+usr)||'{}');all=w.records||[]}catch(e){}
 render();
 if(tk)fetch('/api/wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk})}).then(function(r){return r.json()}).then(function(d){if(d.records){all=d.records;render()}}).catch(function(){});
-</script></body></html>
+</script><style id="pk-bottom-nav">/* 底栏与首页一模一样:深色玻璃+SVG图标+世界大圆头像跳动光圈 */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+.pk-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(20,6,48,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid rgba(255,209,102,.42);box-shadow:0 -8px 34px rgba(168,85,247,.4),inset 0 1px 0 rgba(255,255,255,.16);box-sizing:border-box}
+.pk-bottom-nav>*{background:none;border:0;color:#c9b8f5;font-size:12px;font-weight:900;display:grid;gap:3px;justify-items:center;justify-content:center;padding:4px 0;text-decoration:none;cursor:pointer;font-family:inherit;line-height:1.2;min-height:0}
+.pk-bottom-nav>*:active{transform:scale(.92)}
+.pk-bottom-nav>.pk-active{color:#ffd166;text-shadow:0 0 12px rgba(255,209,102,.9)}
+.pk-bottom-nav svg{display:block;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(168,85,247,.7))}
+.pk-bottom-nav .pk-world-ava{width:64px;height:64px;margin-top:-36px;border:3px solid #ffd166;border-radius:50%;overflow:visible;position:relative;background:#2c1554;box-shadow:0 0 0 5px rgba(255,209,102,.2),0 0 30px rgba(255,209,102,.75),0 0 54px rgba(255,78,205,.55),0 12px 26px rgba(0,0,0,.55);animation:pkBob 1.6s ease-in-out infinite;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.pk-bottom-nav .pk-world-ava img{width:100%;height:100%;object-fit:cover;object-position:center 12%;border-radius:50%;display:block}
+.pk-bottom-nav .pk-world-ava::before,.pk-bottom-nav .pk-world-ava::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(255,209,102,.75);animation:pkRingOut 1.9s ease-out infinite;pointer-events:none}
+.pk-bottom-nav .pk-world-ava::after{animation-delay:.95s;border-color:rgba(255,78,205,.7)}
+.pk-bottom-nav .pk-world-label{color:#ffd166;text-shadow:0 0 12px rgba(255,209,102,.9)}
+@keyframes pkBob{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}30%{transform:translateY(-9px) rotate(3deg) scale(1.07)}55%{transform:translateY(0) rotate(-2deg) scale(1.02)}75%{transform:translateY(-5px) rotate(2deg) scale(1.05)}}
+@keyframes pkRingOut{from{transform:scale(.82);opacity:.95}to{transform:scale(1.38);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pk-bottom-nav .pk-world-ava,.pk-bottom-nav .pk-world-ava::before,.pk-bottom-nav .pk-world-ava::after{animation:none!important}}
+</style><nav class="pk-bottom-nav" aria-label="底部导航"><a href="index.html"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>首页</a><a href="index.html#apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>应用</a><a href="index.html#world"><span class="pk-world-ava"><img src="preview-hero.webp" alt="派酷世界"></span><span class="pk-world-label">派酷世界</span></a><a href="index.html#service"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>服务</a><a class="pk-active" aria-current="page" href="index.html#mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>我的</a></nav></body></html>
