@@ -2030,27 +2030,28 @@ body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!im
  var cv=document.createElement('canvas');cv.id='pv-fx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
  var ctx=cv.getContext('2d'),W,H,ps=[];
  var COLORS=['255,209,102','255,78,205','168,85,247','34,211,238'];
+ var sprites=COLORS.map(function(c){var sp=document.createElement('canvas');sp.width=sp.height=64;var g=sp.getContext('2d');var gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba('+c+',1)');gr.addColorStop(.16,'rgba('+c+',.9)');gr.addColorStop(.34,'rgba('+c+',.18)');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return sp});
  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
  resize();window.addEventListener('resize',resize);
- var N=Math.min(90,Math.max(42,Math.floor(window.innerWidth/9)));
+ var N=Math.min(54,Math.max(36,Math.floor(window.innerWidth/10)));
  function spawn(anywhere){
-  return{x:Math.random()*W,y:anywhere?Math.random()*H:H+8,r:.8+Math.random()*2.1,s:.22+Math.random()*.75,sway:Math.random()*Math.PI*2,swayS:.008+Math.random()*.02,c:COLORS[Math.floor(Math.random()*COLORS.length)],tw:Math.random()*Math.PI*2,twS:.02+Math.random()*.05};
+  return{x:Math.random()*W,y:anywhere?Math.random()*H:H+8,r:.8+Math.random()*2.1,s:.22+Math.random()*.75,sway:Math.random()*Math.PI*2,swayS:.008+Math.random()*.02,sp:sprites[Math.floor(Math.random()*sprites.length)],tw:Math.random()*Math.PI*2,twS:.02+Math.random()*.05};
  }
  for(var i=0;i<N;i++)ps.push(spawn(true));
  function frame(){
   var home=document.getElementById('page-shop');
-  ctx.clearRect(0,0,W,H);
-  if(home&&!home.hidden){
+  if(document.hidden||!home||home.hidden){setTimeout(frame,500);return}
+  if(!document.documentElement.classList.contains('pk-scrolling')){
+   ctx.clearRect(0,0,W,H);
    for(var i=0;i<ps.length;i++){var p=ps[i];
     p.y-=p.s;p.sway+=p.swayS;p.tw+=p.twS;
     var x=p.x+Math.sin(p.sway)*16;
     var a=.32+.55*Math.abs(Math.sin(p.tw));
-    ctx.beginPath();ctx.arc(x,p.y,p.r*3.2,0,Math.PI*2);
-    ctx.fillStyle='rgba('+p.c+','+(a*.16).toFixed(3)+')';ctx.fill();
-    ctx.beginPath();ctx.arc(x,p.y,p.r,0,Math.PI*2);
-    ctx.fillStyle='rgba('+p.c+','+a.toFixed(3)+')';ctx.fill();
+    var d=p.r*7;
+    ctx.globalAlpha=a;ctx.drawImage(p.sp,x-d/2,p.y-d/2,d,d);
     if(p.y<-10)ps[i]=spawn(false);
    }
+   ctx.globalAlpha=1;
   }
   requestAnimationFrame(frame);
  }
@@ -2253,3 +2254,27 @@ cards.forEach(function(card,idx){
 })();
 </script>
 <style id="pk-perf">html.pk-paused *,html.pk-paused *::before,html.pk-paused *::after{animation-play-state:paused!important}</style><script id="pk-perf-js">(function(){function vis(){document.documentElement.classList.toggle('pk-paused',document.hidden)}document.addEventListener('visibilitychange',vis);vis();if(!('IntersectionObserver'in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&!document.hidden){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}else if(v.pause)v.pause()})},{rootMargin:'120px'});function watch(v){if(v&&v.tagName==='VIDEO'&&!v.dataset.pkPerf){v.dataset.pkPerf='1';io.observe(v)}}document.querySelectorAll('video').forEach(watch);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;watch(n);n.querySelectorAll&&n.querySelectorAll('video').forEach(watch)})})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('visibilitychange',function(){document.querySelectorAll('video').forEach(function(v){if(document.hidden)v.pause()})})})();</script>
+<style id="pv-perf-scroll">
+/* 首页滑动优化:去大面积backdrop blur(底色加深补偿,观感不变),扫光改transform,屏外区块content-visibility,滚动时暂停重动画 */
+#page-shop .pv-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#page-shop .pv-wallet{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(18,7,34,.78)}
+#page-shop #pv-login{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(24,10,52,.62)!important}
+#page-shop .pv-quick button,#page-shop .pv-games button,#page-shop .pv-trust div,#page-shop .pv-steps div{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(46,20,96,.72)}
+#page-shop .pv-tabs button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(52,30,104,.6)}
+#page-shop .pv-tabs button.on{background:linear-gradient(92deg,#ffd166,#ffb703)}
+#page-shop .pv-wine{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(175deg,rgba(96,44,196,.66),rgba(24,9,56,.88))}
+body.pv-on-home .bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,6,48,.94)!important}
+#page-shop .pv-quick button,#page-shop .pv-wine,#page-shop .pv-games button,#page-shop .pv-btns button{transition:transform .18s}
+#page-shop .pv-cta::after{left:0;transform:translateX(-135%) skewX(-20deg);will-change:transform}
+@keyframes pvSweep{0%,55%{transform:translateX(-135%) skewX(-20deg)}100%{transform:translateX(280%) skewX(-20deg)}}
+#page-shop #pv-char{will-change:transform}
+#page-shop .pv::before{will-change:transform,opacity}
+#page-shop .pv-card::before{will-change:transform}
+#page-shop .pv-ticker div{will-change:transform}
+#page-shop .pv-grid{content-visibility:auto;contain-intrinsic-size:auto 780px}
+#page-shop .pv-oasis{content-visibility:auto;contain-intrinsic-size:auto 250px}
+#page-shop .pv-games{content-visibility:auto;contain-intrinsic-size:auto 120px}
+#page-shop .pv-trust{content-visibility:auto;contain-intrinsic-size:auto 270px}
+#page-shop .pv-steps{content-visibility:auto;contain-intrinsic-size:auto 120px}
+html.pk-scrolling #page-shop .pv-card,html.pk-scrolling #page-shop .pv-card::before,html.pk-scrolling #page-shop .pv::before,html.pk-scrolling #page-shop #pv-char,html.pk-scrolling #page-shop .pv-cta,html.pk-scrolling #page-shop .pv-cta::after,html.pk-scrolling #page-shop .pv-mine-cta,html.pk-scrolling #page-shop .pv-prog-fill,html.pk-scrolling #page-shop .pv-ticker,html.pk-scrolling #page-shop .pv-ticker div,html.pk-scrolling #page-shop .pv-brand img,html.pk-scrolling #page-shop .pv-oasis i,html.pk-scrolling body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child,html.pk-scrolling body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::before,html.pk-scrolling body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::after{animation-play-state:paused!important}
+</style><script id="pv-perf-scroll-js">(function(){var t=0;window.addEventListener('scroll',function(){var h=document.documentElement;if(!h.classList.contains('pk-scrolling'))h.classList.add('pk-scrolling');clearTimeout(t);t=setTimeout(function(){h.classList.remove('pk-scrolling')},160)},{passive:true})})();</script>
