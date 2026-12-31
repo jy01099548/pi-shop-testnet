@@ -1635,3 +1635,13 @@ body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::after{animatio
 body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!important;text-shadow:0 0 12px rgba(255,209,102,.9)}
 @media (prefers-reduced-motion:reduce){body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child,body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::before,body.pv-on-home .bottom-nav button:nth-child(3)>span:first-child::after{animation:none!important}}
 </style><script id="pv-nav-exact-js">(function(){function sync(){var p=document.getElementById('page-shop');if(!p||!document.body)return;var home=!p.hidden;document.body.classList.toggle('pv-on-home',home);var a=document.getElementById('pv-world-ava'),e=document.getElementById('pv-world-emoji');if(a)a.style.display=home?'block':'none';if(e)e.style.display=home?'none':'block'}sync();var p=document.getElementById('page-shop');if(p&&window.MutationObserver)new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']});setInterval(sync,400)})();</script>
+<style id="pv-wine-oneline">
+/* 酒卡：双按钮同排（排不下同比例缩小字号/内距），酒名规格一行不拆字 */
+#page-shop .pv-wine b{white-space:nowrap;overflow:hidden;font-size:clamp(12px,3.9vw,15.5px);letter-spacing:-.02em;min-height:0;line-height:1.35}
+#page-shop .pv-spec{display:block;white-space:nowrap;overflow:hidden;font-size:clamp(10px,3vw,12px)}
+#page-shop .pv-spec::after{content:none}
+#page-shop .pv-rebate{display:block;white-space:nowrap;overflow:hidden;font-size:clamp(10px,3vw,12px);margin-top:2px}
+#page-shop .pv-price{white-space:nowrap}
+#page-shop .pv-btns{display:flex;flex-wrap:nowrap;align-items:stretch;gap:clamp(4px,1.6vw,8px);margin-top:11px}
+#page-shop .pv-btns button{flex:1 1 0;min-width:0;width:auto!important;white-space:nowrap;padding:clamp(8px,2.6vw,12px) clamp(2px,1vw,6px);font-size:clamp(11px,3.4vw,14px)}
+</style>
