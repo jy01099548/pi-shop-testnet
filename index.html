@@ -1672,7 +1672,11 @@ async function bindInvite(){
   var d=await r.json();if(d.ok){showToast("✅ 绑定成功，+5 PKC 已到账");loadWallet()}else showToast(d.error||"绑定失败")}catch(e){showToast("绑定失败")}
 }
 async function saveProfile(){
-  if(!user){showToast("🔒 请先 Pi 登录再修改资料");return}
+  var _tok=window.accessToken||localStorage.getItem("pi_token")||"";
+  var _name=(user&&user.username)||(_tok?localStorage.getItem("pi_user"):"")||"";
+  if(!_name&&_tok){var _el=document.getElementById("profile-name");var _t=_el?_el.textContent.replace("👤","").trim():"";if(_t&&_t!=="未登录")_name=_t}
+  if(!_name){showToast("🔒 请先 Pi 登录再修改资料");return}
+  if(_tok)window.accessToken=_tok;
   var pr={nickname:document.getElementById("profile-nickname").value.trim(),
           bio:document.getElementById("profile-bio").value.trim(),avatar:pendingAvatar};
   if(window.accessToken){
@@ -1998,7 +2002,7 @@ body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!im
 #page-shop .pv-mine-cta:active{transform:translateY(3px) scale(.99)!important;box-shadow:0 1px 0 #d63d00,0 4px 10px rgba(255,69,0,.35),inset 0 2px 0 #fff!important}
 @media (prefers-reduced-motion:reduce){#page-shop .pv-prog-fill{animation:none!important}}
 </style>
-<script>/* 头像自定义: 点头像选图, 压缩裁方, 按用户名存本地 */(function(){var DEF="1798258871923.png",last="__init__";function uname(){try{return (window.user&&user.username)||""}catch(e){return ""}}function key(){return "pkc_avatar_"+uname()}function apply(){var u=uname();if(u===last)return;last=u;var src=DEF;if(u){try{src=localStorage.getItem(key())||DEF}catch(e){}}var a=document.getElementById("profile-avatar"),b=document.getElementById("avatar-preview");if(a)a.src=src;if(b)b.src=src}function pick(){var i=document.getElementById("avatar-input");if(i)i.click()}["profile-avatar","avatar-preview"].forEach(function(id){var el=document.getElementById(id);if(el){el.style.cursor="pointer";el.title="点这里换头像";el.addEventListener("click",pick)}});var inp=document.getElementById("avatar-input");if(inp)inp.addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;if(!uname()){if(window.showToast)showToast("请先 Pi 登录再换头像");return}var img=new Image(),url=URL.createObjectURL(f);img.onload=function(){var c=document.createElement("canvas");c.width=c.height=256;var side=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);var data=c.toDataURL("image/jpeg",0.82);try{localStorage.setItem(key(),data)}catch(e){}last="__force__";apply();URL.revokeObjectURL(url);if(window.showToast)showToast("✅ 头像已保存")};img.src=url});apply();setInterval(apply,800)})();</script>
+<script>/* 头像自定义: 点头像选图, 压缩裁方, 按用户名存本地 */(function(){var DEF="1798258871923.png",last="__init__";function uname(){try{if(window.user&&user.username)return user.username;if(!localStorage.getItem("pi_token"))return "";var u=localStorage.getItem("pi_user")||"";if(u)return u;var el=document.getElementById("profile-name")||document.getElementById("pi-login");u=el?el.textContent.replace("👤","").trim():"";return (u&&u!=="未登录"&&u!=="Pi 登录")?u:""}catch(e){return ""}}function key(){return "pkc_avatar_"+uname()}function apply(){var u=uname();if(u===last)return;last=u;var src=DEF;if(u){try{src=localStorage.getItem(key())||DEF}catch(e){}}var a=document.getElementById("profile-avatar"),b=document.getElementById("avatar-preview");if(a)a.src=src;if(b)b.src=src}function pick(){var i=document.getElementById("avatar-input");if(i)i.click()}["profile-avatar","avatar-preview"].forEach(function(id){var el=document.getElementById(id);if(el){el.style.cursor="pointer";el.title="点这里换头像";el.addEventListener("click",pick)}});var inp=document.getElementById("avatar-input");if(inp)inp.addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;if(!uname()){if(window.showToast)showToast("请先 Pi 登录再换头像");return}var img=new Image(),url=URL.createObjectURL(f);img.onload=function(){var c=document.createElement("canvas");c.width=c.height=256;var side=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);var data=c.toDataURL("image/jpeg",0.82);try{localStorage.setItem(key(),data)}catch(e){}last="__force__";apply();URL.revokeObjectURL(url);if(window.showToast)showToast("✅ 头像已保存")};img.src=url});apply();setInterval(apply,800)})();</script>
 <style id="mine-neon">
 #page-mine{position:relative;min-height:100dvh;box-sizing:border-box;padding:16px 14px 110px;overflow:hidden;color:#fff;background:radial-gradient(320px 220px at 90% 0,rgba(236,72,153,.55),transparent 65%),radial-gradient(280px 220px at 0 45%,rgba(34,211,238,.28),transparent 65%),radial-gradient(260px 200px at 85% 90%,rgba(245,158,11,.35),transparent 65%),linear-gradient(160deg,#0b0021,#3b0764 55%,#111827)}
 #page-mine:before{content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧";position:absolute;left:10px;right:10px;bottom:8px;color:#ffd166;letter-spacing:22px;opacity:.75;pointer-events:none;animation:mineStars 7s linear infinite}
@@ -2041,7 +2045,7 @@ body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!im
 @media (prefers-reduced-motion:reduce){#page-mine:before,#page-mine .mine-card,#page-mine .mine-card:after,#page-mine #profile-avatar{animation:none!important}}
 </style>
 <script>/* 我的页面: 资料/头像框/地址本地按账号保存, 等级, 退出 */(function(){
-function uname(){try{return (window.user&&user.username)||""}catch(e){return ""}}
+function uname(){try{if(window.user&&user.username)return user.username;if(!localStorage.getItem("pi_token"))return "";var u=localStorage.getItem("pi_user")||"";if(u)return u;var el=document.getElementById("profile-name")||document.getElementById("pi-login");u=el?el.textContent.replace("👤","").trim():"";return (u&&u!=="未登录"&&u!=="Pi 登录")?u:""}catch(e){return ""}}
 function k(n){return "pkc_mine_"+n+"_"+uname()}
 function toast(m){if(window.showToast)showToast(m)}
 function apply(){
