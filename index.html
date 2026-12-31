@@ -1166,47 +1166,63 @@ p.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.close
     <div style="position:relative"><button onclick="socMenu()" style="position:absolute;right:0;top:-38px;border:none;background:transparent;color:#5b21b6;font-size:22px;font-weight:300;padding:6px">☰</button></div>
     
 <style id="svc-cool-css">
-#page-service #svc-cool{position:relative;overflow:hidden;margin:0 0 14px;padding:16px;border-radius:22px;color:#fff;border:2px solid #f5c542;box-shadow:0 0 34px rgba(236,72,153,.65),inset 0 1px rgba(255,255,255,.5);background:radial-gradient(circle at 15% 0,rgba(236,72,153,.67),transparent 42%),radial-gradient(circle at 95% 18%,rgba(34,211,238,.4),transparent 35%),linear-gradient(180deg,#0b0120,#2e1065 55%,#701a75);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#page-service #svc-cool{position:relative;overflow:hidden;margin:0 0 12px;padding:12px 12px 14px;border-radius:22px;color:#fff;border:2px solid #f5c542;box-shadow:0 0 34px rgba(236,72,153,.65),inset 0 1px rgba(255,255,255,.5);background:radial-gradient(circle at 15% 0,rgba(236,72,153,.67),transparent 42%),radial-gradient(circle at 95% 18%,rgba(34,211,238,.4),transparent 35%),linear-gradient(180deg,#160338,#2e1065 52%,#4c1d95);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #page-service #svc-cool:before{content:"";position:absolute;inset:-40% -20%;pointer-events:none;background:radial-gradient(circle at 20% 30%,rgba(236,72,153,.45),transparent 42%),radial-gradient(circle at 85% 20%,rgba(245,197,66,.35),transparent 40%);animation:svcHalo 5s ease-in-out infinite alternate}
-#page-service #svc-cool .svc-stars{position:absolute;inset:0;color:#ffd166;letter-spacing:18px;pointer-events:none;text-shadow:0 0 12px #f5c542;animation:svcStars 4s linear infinite}
+#page-service #svc-cool .svc-stars{position:absolute;inset:0;color:#ffd166;font-size:15px;line-height:74px;letter-spacing:34px;white-space:pre-wrap;pointer-events:none;text-shadow:0 0 12px #f5c542,0 0 22px #ec4899;opacity:.9;animation:svcStars 4s linear infinite}
 #page-service #svc-cool>*{position:relative;z-index:1}
-#page-service #svc-cool .svc-hero{height:190px;border-radius:20px;background:url(service-hero.webp) center 20%/cover;border:2px solid #ffd166;box-shadow:0 0 28px #f5c542;animation:svcZoom 5s ease-in-out infinite alternate;overflow:hidden}
-#page-service #svc-cool .svc-hero:after{content:"";display:block;height:100%;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-110%) skewX(-14deg);animation:svcSweep 3.2s ease-in-out infinite}
-#page-service 1{font-size:32px;margin:14px 0 2px;color:#fff;text-shadow:0 0 20px #ec4899,0 2px 0 #4c1d95}
-#page-service #svc-cool .svc-sub{color:#fbcfe8}
-#page-service #svc-cool .svc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
-#page-service #svc-cool .svc-tabs button{padding:12px 0;border-radius:14px;background:rgba(255,255,255,.11);border:1px solid rgba(245,197,66,.6);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.45);transition:transform .12s}
-#page-service #svc-cool .svc-tabs button.svc-on{background:linear-gradient(90deg,#f5c542,#ec4899);box-shadow:0 6px 0 #701a75,0 0 18px rgba(236,72,153,.7)}
+#page-service #svc-cool .svc-hero{height:205px;border-radius:18px;background:url(service-hero.webp) center top/cover;border:2px solid #ffd166;box-shadow:0 0 26px rgba(245,197,66,.9),0 10px 24px rgba(0,0,0,.45);overflow:hidden}
+#page-service #svc-cool .svc-hero video{width:100%;height:112%;object-fit:cover;object-position:center top;display:block;animation:svcZoom 6s ease-in-out infinite alternate}
+#page-service #svc-cool .svc-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-110%) skewX(-14deg);animation:svcSweep 3.2s ease-in-out infinite;pointer-events:none}
+#page-service #svc-cool .svc-sub{margin:7px 0 9px;text-align:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:1px;text-shadow:0 0 10px #ec4899}
+#page-service #svc-cool .svc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;padding:3px;border:1px solid rgba(255,209,102,.55);border-radius:999px;background:rgba(20,4,48,.62);box-shadow:inset 0 1px rgba(255,255,255,.35),0 0 16px rgba(124,58,237,.55)}
+#page-service #svc-cool .svc-tabs button{position:relative;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:#f5d0fe;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:transform .12s}
+#page-service #svc-cool .svc-tabs button.svc-on{background:linear-gradient(90deg,#f5c542,#ec4899 72%,#db2777);color:#fff;box-shadow:0 4px 0 #701a75,0 0 18px rgba(236,72,153,.85),inset 0 1px rgba(255,255,255,.7);text-shadow:0 1px 2px rgba(76,29,149,.7)}
+#page-service #svc-cool .svc-tabs button.svc-on:before{content:"👑";position:absolute;left:50%;top:-17px;transform:translateX(-50%) rotate(-6deg);font-size:17px;filter:drop-shadow(0 0 6px #f5c542)}
 #page-service #svc-cool .svc-tabs button:active,#page-service #svc-cool .svc-grid button:active,#page-service #svc-cool .svc-card:active{transform:scale(.95)}
-#page-service #svc-cool .svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-#page-service #svc-cool .svc-grid button{background:rgba(255,255,255,.1);border:1px solid rgba(255,209,102,.47);border-radius:16px;padding:12px 0;text-align:center;color:#fff;font:inherit;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.4)}
-#page-service #svc-cool .svc-grid i{display:block;font-size:28px;font-style:normal;animation:svcBob 1.5s ease-in-out infinite alternate}
-#page-service #svc-cool .svc-grid button:nth-child(2) i{animation-delay:.2s}#page-service #svc-cool .svc-grid button:nth-child(3) i{animation-delay:.4s}#page-service #svc-cool .svc-grid button:nth-child(4) i{animation-delay:.6s}
-#page-service #svc-cool .svc-card{display:flex;width:100%;gap:12px;align-items:center;text-align:left;color:#fff;font:inherit;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(124,58,237,.2));border:1px solid rgba(255,209,102,.53);border-radius:18px;padding:14px;margin:12px 0 0;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.4);cursor:pointer;animation:svcIn .7s both;position:relative;overflow:hidden}
-#page-service #svc-cool .svc-card:after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:svcCardSweep 3.4s ease-in-out infinite;pointer-events:none}
-#page-service #svc-cool .svc-card:nth-of-type(2){animation-delay:.08s}#page-service #svc-cool .svc-card:nth-of-type(3){animation-delay:.16s}#page-service #svc-cool .svc-card:nth-of-type(4){animation-delay:.24s}
-#page-service #svc-cool .svc-ava{width:54px;height:54px;flex:none;border-radius:50%;background:linear-gradient(135deg,#f5c542,#ec4899);display:grid;place-items:center;font-size:27px;box-shadow:0 0 18px #ec4899;animation:svcBob 1.8s ease-in-out infinite alternate}
-#page-service #svc-cool .svc-badge{margin-left:auto;background:#ef4444;border-radius:999px;padding:2px 9px;font-size:13px}
-#page-service #svc-cool small{color:#f5d0fe}
-@keyframes svcStars{from{transform:translateY(30px);opacity:.2}to{transform:translateY(-40px);opacity:1}}
+#page-service #svc-cool .svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+#page-service #svc-cool .svc-grid button{height:94px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(124,58,237,.28) 55%,rgba(34,211,238,.16));border:1px solid rgba(165,243,252,.65);border-radius:17px;padding:8px 0 7px;text-align:center;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 7px 16px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.55),0 0 14px rgba(34,211,238,.28)}
+#page-service #svc-cool .svc-grid i{display:block;height:52px;font-size:42px;line-height:52px;font-style:normal;filter:saturate(1.35) drop-shadow(0 5px 3px rgba(0,0,0,.45)) drop-shadow(0 0 11px rgba(236,72,153,.8));animation:svcBob 1.5s ease-in-out infinite alternate}
+#page-service #svc-cool .svc-grid button:nth-child(2) i{color:#f0abfc;text-shadow:0 0 14px #22d3ee,0 0 24px #ec4899;animation-delay:.2s}
+#page-service #svc-cool .svc-grid button:nth-child(3) i{color:#67e8f9;font-size:48px;font-weight:900;text-shadow:0 0 8px #22d3ee,0 0 20px #22d3ee;animation-delay:.4s}
+#page-service #svc-cool .svc-grid button:nth-child(4) i{animation-delay:.6s}
+#page-service #svc-cool .svc-card{display:flex;width:100%;height:68px;gap:12px;align-items:center;text-align:left;color:#fff;font:inherit;background:linear-gradient(100deg,rgba(124,58,237,.42),rgba(255,255,255,.12) 58%,rgba(236,72,153,.2));border:1px solid rgba(255,209,102,.62);border-radius:17px;padding:8px 12px;margin:10px 0 0;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.45),0 0 13px rgba(124,58,237,.42);cursor:pointer;animation:svcIn .7s both;position:relative;overflow:hidden}
+#page-service #svc-cool .svc-card:after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.26),transparent);transform:skewX(-18deg);animation:svcCardSweep 3.4s ease-in-out infinite;pointer-events:none}
+#page-service #svc-cool .svc-card b{font-size:17px;line-height:1.25;text-shadow:0 0 9px rgba(236,72,153,.65)}
+#page-service #svc-cool .svc-card small{font-size:12.5px;color:#f5d0fe}
+#page-service #svc-cool .svc-ava{width:50px;height:50px;flex:none;border:2px solid rgba(255,209,102,.85);border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff7ed,#f5c542 38%,#ec4899 78%);display:grid;place-items:center;font-size:26px;box-shadow:0 0 17px rgba(236,72,153,.85),inset 0 -7px 12px rgba(76,29,149,.35);filter:saturate(1.25);animation:svcBob 1.8s ease-in-out infinite alternate}
+#page-service #svc-cool .svc-a2{background:radial-gradient(circle at 32% 25%,#fff7ed,#fca5a5 35%,#dc2626 78%)}
+#page-service #svc-cool .svc-a3{background:radial-gradient(circle at 32% 25%,#ecfeff,#67e8f9 35%,#7c3aed 80%)}
+#page-service #svc-cool .svc-a4{background:radial-gradient(circle at 32% 25%,#fdf2f8,#f9a8d4 35%,#db2777 80%)}
+#page-service #svc-cool .svc-badge{margin-left:auto;flex:none;background:linear-gradient(90deg,#ec4899,#db2777);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;box-shadow:0 0 12px rgba(236,72,153,.75)}
+#page-service #svc-cool .svc-b3{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+#page-service #svc-cool .svc-b4{background:linear-gradient(90deg,#0891b2,#22d3ee)}
+#page-service #svc-cool .svc-arrow{flex:none;font-size:28px;line-height:1;color:#fbcfe8;text-shadow:0 0 9px #ec4899}
+@keyframes svcStars{from{transform:translateY(24px);opacity:.35}to{transform:translateY(-34px);opacity:1}}
 @keyframes svcHalo{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,3%) scale(1.08)}}
-@keyframes svcZoom{to{transform:scale(1.03)}}
+@keyframes svcZoom{to{transform:scale(1.035)}}
 @keyframes svcSweep{0%,55%{transform:translateX(-110%) skewX(-14deg)}90%,100%{transform:translateX(110%) skewX(-14deg)}}
 @keyframes svcCardSweep{0%,55%{left:-55%}90%,100%{left:115%}}
-@keyframes svcBob{to{transform:translateY(-5px) scale(1.1)}}
-@keyframes svcIn{from{opacity:0;transform:translateY(24px)}}
+@keyframes svcBob{to{transform:translateY(-4px) scale(1.07)}}
+@keyframes svcIn{from{opacity:0;transform:translateY(20px)}}
 @media (prefers-reduced-motion:reduce){#page-service #svc-cool *,#page-service #svc-cool:before{animation:none!important}}
 </style>
 <section id="svc-cool" aria-label="派酷社区">
-<div class="svc-stars">✦　✧　　✦　　✧　✦　　✧</div>
-<div class="svc-hero"><video src="service-hero.mp4" autoplay muted loop playsinline poster="service-hero.webp" style="width:100%;height:100%;object-fit:cover;display:block"></video></div>
-<h1>派酷社区</h1><div class="svc-sub">聊天 · 广场 · 红包 · 群聊 · 好友</div>
+<div class="svc-stars">✦ ✧ ✦ ✧ ✦ ✧
+✧ ✦ ✧ ✦ ✧ ✦
+✦ ✧ ✦ ✧ ✦ ✧
+✧ ✦ ✧ ✦ ✧ ✦
+✦ ✧ ✦ ✧ ✦ ✧
+✧ ✦ ✧ ✦ ✧ ✦
+✦ ✧ ✦ ✧ ✦ ✧
+✧ ✦ ✧ ✦ ✧ ✦</div>
+<div class="svc-hero"><video src="service-hero.mp4" autoplay muted loop playsinline poster="service-hero.webp"></video></div>
+<div class="svc-sub">聊天 · 广场 · 红包 · 群聊 · 好友</div>
 <div class="svc-tabs"><button type="button" class="svc-on" data-svc-tab="chat" onclick="svcGo('chat')">聊天</button><button type="button" data-svc-tab="plaza" onclick="svcGo('plaza')">广场</button><button type="button" data-svc-tab="contacts" onclick="svcGo('contacts')">联系人</button><button type="button" data-svc-tab="discover" onclick="svcGo('discover')">发现</button></div>
-<div class="svc-grid"><button type="button" onclick="sendRedpacket()"><i>🧧</i>红包</button><button type="button" onclick="createGroup()"><i>👥</i>群聊</button><button type="button" onclick="scanTop()"><i>📷</i>扫一扫</button><button type="button" onclick="svcGo('discover')"><i>🎁</i>活动</button></div>
-<button type="button" class="svc-card" onclick="svcGo('plaza')"><span class="svc-ava">☕</span><span><b>派酷广场</b><br><small>新年一起喝咖啡</small></span><span class="svc-badge">99+</span></button>
-<button type="button" class="svc-card" onclick="sendRedpacket()"><span class="svc-ava">🧧</span><span><b>红包雨</b><br><small>PKC / PKU红包</small></span></button>
-<button type="button" class="svc-card" onclick="createGroup()"><span class="svc-ava">👥</span><span><b>派酷大群</b><br><small>500人免费群</small></span></button>
-<button type="button" class="svc-card" onclick="svcGo('contacts')"><span class="svc-ava">💬</span><span><b>好友私聊</b><br><small>图片 · 转账 · 红包</small></span></button>
+<div class="svc-grid"><button type="button" onclick="sendRedpacket()"><i>🧧</i>红包</button><button type="button" onclick="createGroup()"><i>👥</i>群聊</button><button type="button" onclick="scanTop()"><i>⌗</i>扫一扫</button><button type="button" onclick="svcGo('discover')"><i>🎁</i>活动</button></div>
+<button type="button" class="svc-card" onclick="svcGo('plaza')"><span class="svc-ava">☕</span><span><b>派酷广场</b><br><small>分享生活 · 结识新朋友</small></span><span class="svc-badge">🔥 热门</span><span class="svc-arrow">›</span></button>
+<button type="button" class="svc-card" onclick="sendRedpacket()"><span class="svc-ava svc-a2">🧧</span><span><b>红包雨</b><br><small>整点开启 · 好运来袭</small></span><span class="svc-badge">进行中</span><span class="svc-arrow">›</span></button>
+<button type="button" class="svc-card" onclick="createGroup()"><span class="svc-ava svc-a3">👥</span><span><b>派酷大群</b><br><small>一起聊天 · 热闹非凡</small></span><span class="svc-badge svc-b3">998+</span><span class="svc-arrow">›</span></button>
+<button type="button" class="svc-card" onclick="svcGo('contacts')"><span class="svc-ava svc-a4">💬</span><span><b>好友私聊</b><br><small>随时随地 · 贴心陪伴</small></span><span class="svc-badge svc-b4">● 3</span><span class="svc-arrow">›</span></button>
 </section>
 <script id="svc-cool-js">
 function svcSetTab(t){document.querySelectorAll('#svc-cool [data-svc-tab]').forEach(function(b){b.classList.toggle('svc-on',b.getAttribute('data-tab')===t||b.getAttribute('data-svc-tab')===t)})}
