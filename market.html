@@ -55,6 +55,14 @@ h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
 .hero-in{position:relative;z-index:2;padding:86px 14px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .hero h1{font-size:30px}
 @media(prefers-reduced-motion:reduce){.hero img,.hero:before{animation:none}}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips button{flex:none;border:1px solid rgba(255,209,102,.6);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:8px 15px;font-weight:800}.chips button.on{color:#451a03;background:linear-gradient(180deg,#fff3b0,#f59e0b);box-shadow:0 3px 0 #92400e}
+.heart{position:absolute;top:8px;right:8px;z-index:2;border:0;width:36px;height:36px;border-radius:50%;background:rgba(18,0,43,.65);font-size:19px;color:#fff}.heart.on{color:#ff4d7e;text-shadow:0 0 12px #ff4d7e}
+.card{position:relative}.meta{font-size:11px;opacity:.8;margin-top:3px}
+.upgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.upgrid .ph{position:relative;height:86px;border-radius:13px;overflow:hidden;border:1px solid rgba(255,209,102,.7)}.upgrid img{width:100%;height:100%;object-fit:cover}.upgrid .del{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.65);color:#fff}
+.carousel{position:relative}.carousel .dots{position:absolute;bottom:9px;left:0;right:0;text-align:center}.carousel .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45);margin:0 3px}.carousel .dots i.on{background:#ffd166;box-shadow:0 0 9px #ffd166}
+.carousel .nav{position:absolute;top:50%;transform:translateY(-50%);border:0;width:36px;height:36px;border-radius:50%;background:rgba(18,0,43,.65);color:#ffd166;font-size:20px;z-index:2}
+.rowbtns{display:flex;gap:9px;margin-top:12px}.rowbtns button{flex:1}
+.cm{border-bottom:1px solid rgba(255,255,255,.14);padding:9px 0;font-size:13px;line-height:1.55}.cm b{color:#ffd166}
 </style></head><body>
 <div class="wrap">
  <div class="hero"><img src="market-hero.webp" alt="派酷集市"><div class="hero-in"><div><h1>🏮 派酷集市</h1><div class="sub" style="margin:0">大家都能卖 · PKU 结算 · 卖家到账 95%</div></div>
@@ -64,7 +72,7 @@ h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
  <section id="view-list">
   <div class="search"><input id="q" placeholder="搜商品、卖家…" onkeydown="if(event.key==='Enter')loadList()">
   <button class="btn" onclick="loadList()">搜索</button></div>
-  <div id="list" class="grid"></div>
+  <div class="chips" id="cat-chips"></div><div id="list" class="grid"></div>
   <div id="list-empty" class="empty" hidden>还没有商品，去发布第一个吧</div>
  </section>
 
@@ -73,6 +81,12 @@ h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
    <label>商品标题 *</label><input id="p-title" maxlength="60" placeholder="例如：九成新咖啡机">
    <label>价格（PKU）*</label><input id="p-price" type="number" min="0.01" step="0.01" placeholder="例如：20">
    <label>描述</label><textarea id="p-desc" rows="3" maxlength="500" placeholder="成色、规格、怎么交付…"></textarea>
+   <label>分类</label><div class="chips" id="p-cats" style="padding-bottom:2px"></div>
+   <label>成色</label><div class="chips" id="p-conds" style="padding-bottom:2px"></div>
+   <label>上传图片（打开相册多选，最多 6 张）</label>
+   <input type="file" id="p-files" accept="image/*" multiple hidden onchange="pickFiles(this)">
+   <button type="button" class="btn btn2" style="width:100%" onclick="document.getElementById('p-files').click()">📷 打开相册选图</button>
+   <div class="upgrid" id="p-previews"></div>
    <label>图片链接（可空，空了用下面 emoji 封面）</label><input id="p-img" placeholder="https://…">
    <label>emoji 封面</label><div class="emojirow" id="p-emojis"></div>
    <button class="btn" style="width:100%;margin-top:16px" onclick="publish()">发布到集市</button>
@@ -80,10 +94,11 @@ h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
  </section>
 
  <section id="view-mine" hidden>
+  <h3>❤️ 我的收藏</h3><div class="panel" id="my-favs"></div>
   <h3>📤 我的发布</h3><div class="panel" id="my-listings"></div>
   <h3>🛒 我买到的</h3><div class="panel" id="my-bought"></div>
   <h3>💰 我卖出的</h3><div class="panel" id="my-sold"></div>
-  <div id="admin-box" hidden><h3>👑 卖家订单后台（全部订单，仅管理员）</h3><div class="panel" id="admin-orders"></div></div>
+  <div id="admin-box" hidden><h3>👑 卖家订单后台（全部订单，仅管理员）</h3><div class="panel" id="admin-orders"></div><h3>🚨 举报（仅管理员）</h3><div class="panel" id="admin-reports"></div></div>
  </section>
 </div>
 
@@ -95,25 +110,41 @@ h3{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.7);margin:18px 0 10px}
  <button id="tab-mine" onclick="show('mine')">📦 我的</button>
 </nav>
 <script>
-var token=localStorage.getItem("pi_token")||"",username=localStorage.getItem("pi_user")||"",cur=null,emoji="🛍️";
+var token=localStorage.getItem("pi_token")||"",username=localStorage.getItem("pi_user")||"",cur=null,emoji="🛍️",catFilter="",pCat="其他",pCond="其他",upImgs=[],favIds=[],carIdx=0;
+var CATS=["数码","服饰","食品","虚拟","其他"],CONDS=["全新","九成新","八成新","其他"];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
 function needLogin(){if(token)return false;toast("请先回首页 Pi 登录");setTimeout(function(){location.href="index.html"},900);return true}
 async function api(path,body){var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});return r.json()}
 function show(v){["list","publish","mine"].forEach(function(x){document.getElementById("view-"+x).hidden=x!==v;document.getElementById("tab-"+x).className=x===v?"on":""});if(v==="mine")loadMine();if(v==="list")loadList()}
-function cover(x){return x.img?'<div class="cover"><img src="'+esc(x.img)+'" alt=""></div>':'<div class="cover">'+esc(x.emoji||"🛍️")+"</div>"}
-async function loadList(){var q=document.getElementById("q").value.trim();var d=await (await fetch("/api/jishi/list?q="+encodeURIComponent(q))).json();
+function imgsOf(x){return x.imgs&&x.imgs.length?x.imgs:(x.img?[x.img]:[])}
+function cover(x){var im=imgsOf(x);return im.length?'<div class="cover"><img src="'+esc(im[0])+'" alt=""></div>':'<div class="cover">'+esc(x.emoji||"🛍️")+"</div>"}
+function renderChips(){document.getElementById("cat-chips").innerHTML=["全部"].concat(CATS).map(function(c){var v=c==="全部"?"":c;return '<button class="'+(catFilter===v?"on":"")+'" onclick="setCat(\''+v+'\')">'+c+"</button>"}).join("");
+ document.getElementById("p-cats").innerHTML=CATS.map(function(c){return '<button type="button" class="'+(pCat===c?"on":"")+'" onclick="pCat=\''+c+'\';renderChips()">'+c+"</button>"}).join("");
+ document.getElementById("p-conds").innerHTML=CONDS.map(function(c){return '<button type="button" class="'+(pCond===c?"on":"")+'" onclick="pCond=\''+c+'\';renderChips()">'+c+"</button>"}).join("")}
+function setCat(c){catFilter=c;renderChips();loadList()}
+async function loadList(){var q=document.getElementById("q").value.trim();var d=await (await fetch("/api/jishi/list?q="+encodeURIComponent(q)+"&cat="+encodeURIComponent(catFilter))).json();
  var box=document.getElementById("list");document.getElementById("list-empty").hidden=!!(d.items&&d.items.length);
- box.innerHTML=(d.items||[]).map(function(x){return '<div class="card" onclick="openDetail(\''+x.id+'\')">'+cover(x)+'<div class="t">'+esc(x.title)+'</div><div class="price">'+x.price+' PKU</div><div class="seller">卖家 '+esc(x.sellerName)+"</div></div>"}).join("")}
+ box.innerHTML=(d.items||[]).map(function(x){return '<div class="card" onclick="openDetail(\''+x.id+'\')"><button class="heart '+(favIds.indexOf(x.id)>=0?"on":"")+'" onclick="event.stopPropagation();toggleFav(\''+x.id+'\',this)">'+(favIds.indexOf(x.id)>=0?"❤️":"🤍")+"</button>"+cover(x)+'<div class="t">'+esc(x.title)+'</div><div class="price">'+x.price+' PKU</div><div class="meta">'+esc(x.cat||"其他")+" · "+esc(x.cond||"其他")+(imgsOf(x).length>1?" · "+imgsOf(x).length+"图":"")+'</div><div class="seller">卖家 '+esc(x.sellerName)+"</div></div>"}).join("")}
+async function toggleFav(id,el){if(needLogin())return;var d=await api("/api/jishi/fav",{accessToken:token,id:id});if(!d.ok)return toast(d.error||"收藏失败");favIds=d.favIds||[];toast(d.faved?"❤️ 已收藏":"已取消收藏");loadList()}
 async function openDetail(id){var d=await (await fetch("/api/jishi/detail?id="+encodeURIComponent(id))).json();if(!d.ok)return toast(d.error||"商品不存在");cur=d.item;
  var ship={};try{ship=JSON.parse(localStorage.getItem("pkc_mine_ship_"+username)||"{}")||{}}catch(e){}
  var mine=cur.sellerName===username;
- document.getElementById("sheet").innerHTML=cover(cur)+'<div class="t" style="font-size:19px">'+esc(cur.title)+'</div><div class="price" style="font-size:23px">'+cur.price+' PKU</div><div class="seller">卖家 '+esc(cur.sellerName)+(cur.status!=="on"?' · <span class="tag">已售出</span>':"")+'</div><p style="font-size:14px;line-height:1.7;opacity:.92">'+esc(cur.desc||"卖家没写描述")+"</p>"+
+ carIdx=0;var ims=imgsOf(cur);
+ document.getElementById("sheet").innerHTML=(ims.length?'<div class="carousel"><div class="cover"><img id="car-img" src="'+esc(ims[0])+'" alt=""></div>'+(ims.length>1?'<button class="nav" style="left:8px" onclick="carMove(-1)">‹</button><button class="nav" style="right:8px" onclick="carMove(1)">›</button><div class="dots" id="car-dots">'+ims.map(function(_,i){return '<i class="'+(i===0?"on":"")+'"></i>'}).join("")+"</div>":"")+"</div>":cover(cur))+'<div class="t" style="font-size:19px">'+esc(cur.title)+'</div><div class="price" style="font-size:23px">'+cur.price+' PKU</div><div class="seller">卖家 '+esc(cur.sellerName)+(cur.status!=="on"?' · <span class="tag">已售出</span>':"")+'</div><p style="font-size:14px;line-height:1.7;opacity:.92">'+esc(cur.desc||"卖家没写描述")+"</p>"+
  (mine?'<button class="btn btn2" style="width:100%" onclick="delist()">下架我的商品</button>':
  cur.status!=="on"?'<button class="btn" style="width:100%" disabled>已售出</button>':
  '<label>收货姓名 *</label><input id="b-name" value="'+esc(ship.name||"")+'" placeholder="姓名"><label>电话 *</label><input id="b-phone" type="tel" value="'+esc(ship.phone||"")+'" placeholder="电话"><label>详细地址 *</label><input id="b-addr" value="'+esc(ship.addr||"")+'" placeholder="省市区 + 详细地址"><button class="btn" style="width:100%;margin-top:15px" onclick="buy()">立即购买 · '+cur.price+' PKU</button>')+
+ '<div class="rowbtns"><button class="btn btn2" onclick="toggleFav(\''+cur.id+'\')">❤️ 收藏</button><button class="btn btn2" onclick="document.getElementById(\'cm-text\').focus()">💬 和卖家聊聊</button>'+(mine?"":'<button class="back" onclick="reportItem()">🚨 举报</button>')+'</div>'+
+ '<h3>💬 留言聊聊</h3><div id="cm-list"><div class="empty">加载留言…</div></div><div class="search" style="margin-top:10px"><input id="cm-text" maxlength="300" placeholder="问问卖家成色、能不能便宜…"><button class="btn" onclick="sendComment()">发送</button></div>'+
  '<button class="back" style="width:100%;margin-top:10px" onclick="closeModal()">关闭</button>';
+ loadComments();
  document.getElementById("modal").className="modal show"}
+function carMove(d){var ims=imgsOf(cur);if(ims.length<2)return;carIdx=(carIdx+d+ims.length)%ims.length;document.getElementById("car-img").src=ims[carIdx];var dots=document.querySelectorAll("#car-dots i");for(var i=0;i<dots.length;i++)dots[i].className=i===carIdx?"on":""}
+async function loadComments(){var d=await (await fetch("/api/jishi/comments?id="+encodeURIComponent(cur.id))).json();var box=document.getElementById("cm-list");if(!box)return;
+ box.innerHTML=d.comments&&d.comments.length?d.comments.map(function(c){return '<div class="cm"><b>'+esc(c.from)+(c.isSeller?"（卖家）":"")+"</b> "+esc(c.text)+"</div>"}).join(""):'<div class="empty">还没有留言，问问卖家吧</div>'}
+async function sendComment(){if(needLogin())return;var t=document.getElementById("cm-text").value.trim();if(!t)return toast("先写留言");var d=await api("/api/jishi/comment",{accessToken:token,id:cur.id,text:t});if(!d.ok)return toast(d.error||"发送失败");document.getElementById("cm-text").value="";loadComments();toast("💬 已发送")}
+async function reportItem(){if(needLogin())return;var r=prompt("举报原因（虚假商品/诈骗/违规/其他）","虚假商品");if(r==null)return;var d=await api("/api/jishi/report",{accessToken:token,id:cur.id,reason:r});toast(d.ok?"🚨 已举报，管理员会处理":(d.error||"举报失败"))}
 function closeModal(){document.getElementById("modal").className="modal"}
 async function buy(){if(needLogin())return;var ship={name:document.getElementById("b-name").value.trim(),phone:document.getElementById("b-phone").value.trim(),addr:document.getElementById("b-addr").value.trim()};
  if(!ship.name||!ship.phone||!ship.addr)return toast("收货姓名、电话、地址都要填");
@@ -126,21 +157,31 @@ async function delist(){if(needLogin())return;var d=await api("/api/jishi/delist
 var EMOJIS=["🛍️","☕","📱","👟","🎮","📚","🧸","⌚","🚲","🍺","💎","🎧"];
 document.getElementById("p-emojis").innerHTML=EMOJIS.map(function(e){return '<button type="button" class="'+(e===emoji?"on":"")+'" onclick="pickEmoji(this,\''+e+'\')">'+e+"</button>"}).join("");
 function pickEmoji(el,e){emoji=e;var bs=document.querySelectorAll("#p-emojis button");for(var i=0;i<bs.length;i++)bs[i].className="";el.className="on"}
-async function publish(){if(needLogin())return;var d=await api("/api/jishi/publish",{accessToken:token,title:document.getElementById("p-title").value,price:document.getElementById("p-price").value,desc:document.getElementById("p-desc").value,img:document.getElementById("p-img").value,emoji:emoji});
- if(!d.ok)return toast(d.error||"发布失败");toast("🎉 已发布到集市");document.getElementById("p-title").value="";document.getElementById("p-price").value="";document.getElementById("p-desc").value="";document.getElementById("p-img").value="";show("list")}
+function pickFiles(input){var files=[].slice.call(input.files||[]);input.value="";
+ files.slice(0,6-upImgs.length).forEach(function(f){if(!/^image\//.test(f.type))return;
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){var scale=Math.min(1,900/Math.max(img.width,img.height));var cv=document.createElement("canvas");cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+   var data=cv.toDataURL("image/jpeg",0.72);if(data.length>380000)data=cv.toDataURL("image/jpeg",0.5);
+   if(upImgs.length<6){upImgs.push(data);renderPreviews()}};
+  img.onerror=function(){URL.revokeObjectURL(url);toast("这张图读不了")};img.src=url});
+ if(files.length&&upImgs.length>=6)toast("最多 6 张图")}
+function renderPreviews(){document.getElementById("p-previews").innerHTML=upImgs.map(function(d,i){return '<div class="ph"><img src="'+d+'"><button type="button" class="del" onclick="upImgs.splice('+i+',1);renderPreviews()">✕</button></div>'}).join("")}
+async function publish(){if(needLogin())return;var d=await api("/api/jishi/publish",{accessToken:token,title:document.getElementById("p-title").value,price:document.getElementById("p-price").value,desc:document.getElementById("p-desc").value,img:document.getElementById("p-img").value,imgs:upImgs,cat:pCat,cond:pCond,emoji:emoji});
+ if(!d.ok)return toast(d.error||"发布失败");toast("🎉 已发布到集市");document.getElementById("p-title").value="";document.getElementById("p-price").value="";document.getElementById("p-desc").value="";document.getElementById("p-img").value="";upImgs=[];renderPreviews();show("list")}
 function statusText(s){return{paid:"待发货",shipped:"已发货",done:"已完成"}[s]||s}
 function orderHtml(o,role){var act="";
  if(role==="sold"&&o.status==="paid")act=' <button class="btn" style="padding:7px 13px" onclick="shipOrder(\''+o.id+'\')">发货</button>';
  if(role==="bought"&&o.status==="shipped")act=' <button class="btn" style="padding:7px 13px" onclick="confirmOrder(\''+o.id+'\')">确认收货</button>';
  return '<div class="order"><b>'+esc(o.title)+'</b> <span class="tag">'+statusText(o.status)+'</span><br>'+o.price+' PKU · 卖家 '+esc(o.sellerName)+' · 买家 '+esc(o.buyerName)+"<br>收货："+esc(o.ship.name)+" "+esc(o.ship.phone)+"<br>"+esc(o.ship.addr)+act+"</div>"}
 async function loadMine(){if(needLogin())return;var d=await api("/api/jishi/mine",{accessToken:token});if(!d.ok)return toast(d.error||"加载失败");
- username=d.username;document.getElementById("bal").textContent="👤 "+d.username+" · PKU 余额 "+d.pku+(d.isAdmin?" · 管理员":"");
+ username=d.username;favIds=d.favIds||[];document.getElementById("my-favs").innerHTML=d.favorites&&d.favorites.length?d.favorites.map(function(x){return '<div class="order" onclick="openDetail(\''+x.id+'\')"><b>'+esc(x.title)+"</b><br>"+x.price+" PKU · "+esc(x.cat||"其他")+" · 卖家 "+esc(x.sellerName)+"</div>"}).join(""):'<div class="empty">还没收藏，点商品上的爱心</div>';document.getElementById("bal").textContent="👤 "+d.username+" · PKU 余额 "+d.pku+(d.isAdmin?" · 管理员":"");
  document.getElementById("my-listings").innerHTML=d.myListings.length?d.myListings.map(function(x){return '<div class="order"><b>'+esc(x.emoji||"")+" "+esc(x.title)+'</b> <span class="tag">'+(x.status==="on"?"在售":x.status==="sold"?"已售出":"已下架")+"</span><br>"+x.price+" PKU</div>"}).join(""):'<div class="empty">还没发布商品</div>';
  document.getElementById("my-bought").innerHTML=d.bought.length?d.bought.map(function(o){return orderHtml(o,"bought")}).join(""):'<div class="empty">还没买过东西</div>';
  document.getElementById("my-sold").innerHTML=d.sold.length?d.sold.map(function(o){return orderHtml(o,"sold")}).join(""):'<div class="empty">还没卖出东西</div>';
  document.getElementById("admin-box").hidden=!d.isAdmin;
+ if(d.isAdmin){document.getElementById("admin-reports").innerHTML=d.adminReports&&d.adminReports.length?d.adminReports.map(function(r){return '<div class="order">🚨 <b>'+esc(r.title)+'</b><br>卖家 '+esc(r.sellerName)+' · 举报人 '+esc(r.by)+"<br>原因："+esc(r.reason)+"</div>"}).join(""):'<div class="empty">暂无举报</div>'}
  if(d.isAdmin)document.getElementById("admin-orders").innerHTML=d.adminOrders.length?d.adminOrders.map(function(o){return orderHtml(o,"admin")}).join(""):'<div class="empty">暂无订单</div>'}
 async function shipOrder(id){var d=await api("/api/jishi/ship",{accessToken:token,orderId:id});if(!d.ok)return toast(d.error||"发货失败");toast("🚚 已发货");loadMine()}
 async function confirmOrder(id){var d=await api("/api/jishi/confirm",{accessToken:token,orderId:id});if(!d.ok)return toast(d.error||"确认失败");toast("✅ 已确认收货");loadMine()}
-loadList();if(token)loadMine();
+renderChips();loadList();if(token)loadMine();
 </script></body></html>

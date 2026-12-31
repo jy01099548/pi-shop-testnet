@@ -3,7 +3,7 @@ import fs from "fs";
 import PiNetworkPkg from "pi-backend";
 const PiNetwork = PiNetworkPkg.default || PiNetworkPkg;
 const app = express();
-app.use(express.json());
+app.use(express.json({limit:"8mb"}));
 app.use(express.static("."));
 app.get("/coffee-game.html",(req,res)=>res.sendFile(__dirname+"/coffee-game.html"));
 
@@ -469,18 +469,26 @@ app.post("/api/nft/buy",async(req,res)=>{var me=await verifyUser(req.body.access
 /* ===== 派酷集市（原创二手集市）：发布/购买/订单/发货/确认收货 ===== */
 const JISHI_ADMINS=["zhaohy2020","Atik120888"];
 function jishiDb(){if(!Array.isArray(db.jishi))db.jishi=[];if(!Array.isArray(db.orders))db.orders=[];return db}
-function jishiPub(x){return{id:x.id,title:x.title,price:x.price,desc:x.desc,img:x.img||"",emoji:x.emoji||"🛍️",sellerName:x.sellerName,status:x.status,createdAt:x.createdAt}}
+const JISHI_CATS=["数码","服饰","食品","虚拟","其他"],JISHI_CONDS=["全新","九成新","八成新","其他"];
+function jishiPub(x){const imgs=Array.isArray(x.imgs)&&x.imgs.length?x.imgs:(x.img?[x.img]:[]);return{id:x.id,title:x.title,price:x.price,desc:x.desc,img:imgs[0]||"",imgs,emoji:x.emoji||"🛍️",cat:x.cat||"其他",cond:x.cond||"其他",sellerName:x.sellerName,status:x.status,createdAt:x.createdAt,commentCount:(x.comments||[]).length,reportCount:(x.reports||[]).length}}
 function jishiOrder(o){return{id:o.id,itemId:o.itemId,title:o.title,price:o.price,sellerName:o.sellerName,buyerName:o.buyerName,ship:o.ship,status:o.status,createdAt:o.createdAt,shippedAt:o.shippedAt||0,doneAt:o.doneAt||0}}
-app.get("/api/jishi/list",(req,res)=>{jishiDb();const q=String(req.query.q||"").trim().toLowerCase();let items=db.jishi.filter(x=>x.status==="on");if(q)items=items.filter(x=>(x.title+" "+x.desc+" "+x.sellerName).toLowerCase().includes(q));res.json({ok:true,items:items.slice().reverse().map(jishiPub)})});
+app.get("/api/jishi/list",(req,res)=>{jishiDb();const q=String(req.query.q||"").trim().toLowerCase();const cat=String(req.query.cat||"");let items=db.jishi.filter(x=>x.status==="on");if(JISHI_CATS.includes(cat))items=items.filter(x=>(x.cat||"其他")===cat);if(q)items=items.filter(x=>(x.title+" "+x.desc+" "+x.sellerName+" "+(x.cat||"")).toLowerCase().includes(q));res.json({ok:true,items:items.slice().reverse().map(jishiPub)})});
+app.get("/api/jishi/comments",(req,res)=>{jishiDb();const x=db.jishi.find(v=>v.id===String(req.query.id||""));if(!x)return res.json({ok:false,error:"商品不存在"});res.json({ok:true,comments:(x.comments||[]).slice(-100)})});
 app.get("/api/jishi/detail",(req,res)=>{jishiDb();const x=db.jishi.find(v=>v.id===String(req.query.id||""));if(!x)return res.json({ok:false,error:"商品不存在"});res.json({ok:true,item:jishiPub(x)})});
 app.post("/api/jishi/publish",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();getUser(me.uid,me.username);
  const title=String(req.body.title||"").trim().slice(0,60);const desc=String(req.body.desc||"").trim().slice(0,500);
  const price=Math.round(Number(req.body.price)*100)/100;
  let img=String(req.body.img||"").trim().slice(0,500);const emoji=String(req.body.emoji||"🛍️").trim().slice(0,8)||"🛍️";
+ const cat=JISHI_CATS.includes(req.body.cat)?req.body.cat:"其他";const cond=JISHI_CONDS.includes(req.body.cond)?req.body.cond:"其他";
+ let imgs=Array.isArray(req.body.imgs)?req.body.imgs.slice(0,6):[];
+ if(imgs.length>6)return res.json({ok:false,error:"最多上传 6 张图"});
+ let total=0;for(const im of imgs){if(typeof im!=="string"||im.length>380000||!(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(im)||/^https?:\/\//i.test(im)))return res.json({ok:false,error:"图片太大或格式不对，请换小一点的图"});total+=im.length}
+ if(total>2000000)return res.json({ok:false,error:"图片总大小超限，最多约 1.5MB"});
+ if(!imgs.length&&img)imgs=[img];
  if(!title)return res.json({ok:false,error:"请填商品标题"});
  if(!(price>0)||price>100000)return res.json({ok:false,error:"价格填 0.01~100000 PKU"});
  if(img&&!/^https?:\/\//i.test(img))return res.json({ok:false,error:"图片链接要以 http 开头，或留空用 emoji 封面"});
- const item={id:"js"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),title,desc,price,img,emoji,sellerUid:me.uid,sellerName:me.username,status:"on",createdAt:Date.now()};
+ const item={id:"js"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),title,desc,price,img:imgs[0]&&/^https?:/.test(imgs[0])?imgs[0]:"",imgs,emoji,cat,cond,comments:[],reports:[],sellerUid:me.uid,sellerName:me.username,status:"on",createdAt:Date.now()};
  db.jishi.push(item);saveDb();res.json({ok:true,item:jishiPub(item)})});
 app.post("/api/jishi/delist",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();const x=db.jishi.find(v=>v.id===String(req.body.id||""));if(!x)return res.json({ok:false,error:"商品不存在"});if(x.sellerUid!==me.uid)return res.json({ok:false,error:"只能下架自己发布的"});if(x.status!=="on")return res.json({ok:false,error:"已售出，不能下架"});x.status="off";saveDb();res.json({ok:true})});
 app.post("/api/jishi/buy",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();
@@ -509,9 +517,15 @@ app.post("/api/jishi/mine",async(req,res)=>{const me=await verifyUser(req.body.a
   myListings:db.jishi.filter(x=>x.sellerUid===me.uid).slice().reverse().map(jishiPub),
   bought:db.orders.filter(o=>o.buyerUid===me.uid).slice().reverse().map(jishiOrder),
   sold:db.orders.filter(o=>o.sellerUid===me.uid).slice().reverse().map(jishiOrder),
-  adminOrders:isAdmin?db.orders.slice().reverse().map(jishiOrder):[]})});
+  favorites:db.jishi.filter(x=>(u.jishiFavs||[]).includes(x.id)).slice().reverse().map(jishiPub),favIds:u.jishiFavs||[],
+  adminOrders:isAdmin?db.orders.slice().reverse().map(jishiOrder):[],
+  adminReports:isAdmin?db.jishi.flatMap(x=>(x.reports||[]).map(r=>({itemId:x.id,title:x.title,sellerName:x.sellerName,by:r.by,reason:r.reason,at:r.at}))).sort((a,b)=>b.at-a.at):[]})});
 app.post("/api/jishi/ship",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();const o=db.orders.find(v=>v.id===String(req.body.orderId||""));if(!o)return res.json({ok:false,error:"订单不存在"});if(o.sellerUid!==me.uid)return res.json({ok:false,error:"只有卖家能发货"});if(o.status!=="paid")return res.json({ok:false,error:"订单状态不对，不能发货"});o.status="shipped";o.shippedAt=Date.now();saveDb();res.json({ok:true,order:jishiOrder(o)})});
 app.post("/api/jishi/confirm",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();const o=db.orders.find(v=>v.id===String(req.body.orderId||""));if(!o)return res.json({ok:false,error:"订单不存在"});if(o.buyerUid!==me.uid)return res.json({ok:false,error:"只有买家能确认收货"});if(o.status!=="shipped")return res.json({ok:false,error:"卖家还没发货"});o.status="done";o.doneAt=Date.now();saveDb();res.json({ok:true,order:jishiOrder(o)})});
+
+app.post("/api/jishi/fav",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();const u=getUser(me.uid,me.username);const x=db.jishi.find(v=>v.id===String(req.body.id||""));if(!x)return res.json({ok:false,error:"商品不存在"});u.jishiFavs=Array.isArray(u.jishiFavs)?u.jishiFavs:[];const i=u.jishiFavs.indexOf(x.id);if(i>=0)u.jishiFavs.splice(i,1);else u.jishiFavs.push(x.id);saveDb();res.json({ok:true,faved:i<0,favIds:u.jishiFavs})});
+app.post("/api/jishi/comment",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();getUser(me.uid,me.username);const x=db.jishi.find(v=>v.id===String(req.body.id||""));if(!x)return res.json({ok:false,error:"商品不存在"});const text=String(req.body.text||"").trim().slice(0,300);if(!text)return res.json({ok:false,error:"留言不能为空"});x.comments=Array.isArray(x.comments)?x.comments:[];x.comments.push({id:"cm"+Date.now().toString(36),from:me.username,isSeller:x.sellerUid===me.uid,text,at:Date.now()});if(x.comments.length>200)x.comments=x.comments.slice(-200);saveDb();res.json({ok:true,comments:x.comments.slice(-100)})});
+app.post("/api/jishi/report",async(req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});jishiDb();getUser(me.uid,me.username);const x=db.jishi.find(v=>v.id===String(req.body.id||""));if(!x)return res.json({ok:false,error:"商品不存在"});if(x.sellerUid===me.uid)return res.json({ok:false,error:"不能举报自己的商品"});const reason=String(req.body.reason||"其他").trim().slice(0,200)||"其他";x.reports=Array.isArray(x.reports)?x.reports:[];if(x.reports.some(r=>r.by===me.username))return res.json({ok:false,error:"你已举报过，管理员会处理"});x.reports.push({by:me.username,reason,at:Date.now()});saveDb();res.json({ok:true})});
 
 app.listen(process.env.PORT || 3000);
 app.post("/api/game/reward",async(req,res)=>{var me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false});var u=getUser(me.uid,me.username);var day=new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});if(u.gameDay!==day){u.gameDay=day;u.gameToday=0}var _b=0;(u.nfts||[]).forEach(function(id){var f=NFTS.find(function(x){return x.id===id});if(f&&f.bonus>_b)_b=f.bonus});var n=Math.min(10*(1+_b)-(u.gameToday||0),Math.max(0,(Number(req.body.pkc)||0)*(1+_b)));n=Math.round(n*100)/100;u.gameToday=(u.gameToday||0)+n;u.pkc+=n;u.records=u.records||[];if(n>0)u.records.unshift(["游戏厅奖励","+"+n+" PKC",new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})]);saveDb();res.json({ok:true,pkc:u.pkc,earned:u.gameToday,cap:10*(1+_b),bonus:_b})});
