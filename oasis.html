@@ -68,8 +68,8 @@ color:#ffe28a;text-shadow:0 0 12px rgba(255,200,0,.8);opacity:0;pointer-events:n
 .switch[aria-pressed="true"] i{left:22px;background:#00e5ff;box-shadow:0 0 10px #00e5ff}
 #report{margin-top:10px;padding:9px 10px;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.4);font-size:11px;line-height:1.65;color:#d8ccff;font-variant-numeric:tabular-nums}
 #report b{color:#fff}
-#modeBar{display:none;left:50%;transform:translateX(-50%);bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:8px;padding:8px}
-.mBtn{font:inherit;min-height:42px;padding:0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#bfe9ff;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.4);cursor:pointer;
+#modeBar{display:none;left:50%;transform:translateX(-50%);bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:8px;padding:8px;justify-content:center;align-items:center;text-align:center;z-index:40}
+.mBtn{font:inherit;min-height:42px;padding:0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#bfe9ff;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.4);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;
 clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .mBtn:active{transform:translateY(1px)}
 .mBtn.on{color:#081026;background:linear-gradient(100deg,#00e5ff,#7CFC9B);border-color:#00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55)}
@@ -135,8 +135,9 @@ body.playing #driveData{display:flex}
 #tech{top:calc(114px + env(safe-area-inset-top,0px));width:min(240px,calc(100vw - 20px));max-height:calc(100vh - 300px)}
 body.playing #menuBtn{display:block}
 body.playing #modeBar{display:none}
-body.playing #modeBar.open{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(300px,86vw);
-bottom:calc(62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px}
+body.playing #modeBar.open{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,86vw);
+top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);padding:14px;
+align-content:center;justify-content:center;justify-items:stretch;text-align:center}
 .mBtn{min-height:38px;padding:0 8px;font-size:12px;white-space:nowrap}
 body.touch.playing #driveData{top:calc(86px + env(safe-area-inset-top,0px));bottom:auto;left:10px;padding:5px 9px;gap:10px}
 #driveData .v{font-size:14px}#driveData .k{font-size:8px}
