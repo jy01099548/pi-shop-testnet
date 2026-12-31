@@ -493,22 +493,65 @@ body{background:#070313!important;color:#f5f0ff}
 .bottom-nav button:nth-child(3) span:first-child{animation:worldPulse 1.6s ease-in-out infinite,pvRing 2.2s ease-out infinite!important}
 .pv-coin{position:fixed;z-index:9999;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff7cc,#f5b841 60%,#b45309);color:#7c2d12;font-weight:900;font-size:14px;pointer-events:none;box-shadow:0 0 14px rgba(245,184,65,.9)}
 @media (prefers-reduced-motion:reduce){.pv::before,.pv-top,.pv h1,.pv-sub,.pv-card,.pv-quick,.pv h2,.pv-grid,.pv-game,.pv-wine,.pv-brand img,.pv-cta,.pv-cta::after,.pv-card::before{animation:none!important}}
+</style><style id="pv-char">#pv-home{position:relative;overflow:hidden}#pv-char{position:absolute;right:-30px;top:60px;width:230px;height:300px;object-fit:cover;border-radius:50% 50% 40% 40%;opacity:.38;filter:drop-shadow(0 0 30px rgba(245,184,65,.7));pointer-events:none;z-index:0;animation:pvFloat 3.6s ease-in-out infinite;mask-image:radial-gradient(closest-side,#000 55%,transparent 98%)}@keyframes pvFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}#pv-home>*{position:relative;z-index:1}</style><style id="pv-match">
+.pv-ticker{overflow:hidden;border:1px solid rgba(245,184,65,.45);border-radius:999px;background:rgba(255,255,255,.06);padding:8px 0;margin-bottom:12px;white-space:nowrap}
+.pv-ticker div{display:inline-block;animation:pvMar 18s linear infinite;color:#fde68a;font-weight:800;font-size:13px}
+@keyframes pvMar{to{transform:translateX(-50%)}}
+.pv-hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 16px 6px;background:linear-gradient(160deg,rgba(124,58,237,.35),rgba(219,39,119,.18),rgba(245,184,65,.12));border:1px solid rgba(245,184,65,.4)}
+#pv-char{position:absolute;right:-24px;top:34px;width:220px;height:300px;object-fit:cover;opacity:.5;z-index:0;pointer-events:none;filter:drop-shadow(0 0 28px rgba(245,184,65,.75));mask-image:radial-gradient(closest-side,#000 55%,transparent 98%);animation:pvFloat 3.6s ease-in-out infinite}
+.pv-hero>*{position:relative;z-index:1}
+.pv-rate{display:flex;gap:14px;color:#c4b5fd;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.pv-status{color:#fde68a;font-weight:800}
+.pv-note{color:#a78bfa;font-size:12px;text-align:center;margin-top:8px}
+.pv-sec{display:flex;justify-content:space-between;align-items:end;margin:20px 0 10px}
+.pv-sec h2{margin:0;font-size:21px}.pv-sec span{color:#c4b5fd;font-size:12px}
+.pv-tabs{display:flex;gap:8px;margin-bottom:12px}
+.pv-tabs button{border:1px solid rgba(245,184,65,.5);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800}
+.pv-tabs button.on{background:linear-gradient(90deg,#f59e0b,#fde68a);color:#2a1450}
+.pv-spec{color:#c4b5fd;font-size:12px;margin:3px 0}
+.pv-rebate{color:#4ade80;font-size:12px;font-weight:800}
+.pv-oasis{display:block;width:100%;text-align:left;border:1px solid #f5b841;border-radius:22px;padding:22px 18px;color:#fff;background:linear-gradient(135deg,#1e1b4b,#7c3aed 55%,#db2777);margin:16px 0;box-shadow:0 0 26px rgba(124,58,237,.55)}
+.pv-oasis b{font-size:24px}.pv-oasis span{display:block;color:#e9d5ff;margin:6px 0 12px}
+.pv-oasis i{font-style:normal;background:linear-gradient(90deg,#f59e0b,#fde68a);color:#2a1450;font-weight:900;border-radius:999px;padding:10px 18px;display:inline-block}
+.pv-games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv-games button{background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.45);color:#fff;border-radius:18px;padding:16px 8px;font-weight:900;font-size:16px}
+.pv-trust{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv-trust div{background:rgba(255,255,255,.06);border:1px solid rgba(245,184,65,.35);border-radius:18px;padding:14px}
+.pv-trust b{color:#fde68a;font-size:19px;display:block}.pv-trust span{color:#c4b5fd;font-size:12px}
+.pv-steps{display:flex;gap:8px;margin:14px 0}
+.pv-steps div{flex:1;text-align:center;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 4px;color:#e9d5ff;font-size:13px}
+.pv-steps b{display:block;color:#fde68a;font-size:20px}
+.pv-foot{text-align:center;color:#a78bfa;font-size:12px;padding:16px 0 90px}
 </style></head>
 <body>
 <div class="neon-particles" aria-hidden="true"></div>
 
 <!-- ============ 一级页：派酷小店（与正式小店一致，只增加羊毛情报局按钮） ============ -->
 <div id="page-shop">
-  <main class="shop-wrap"><div class="pv">
+  <main class="shop-wrap"><div class="pv" id="pv-home">
+<div class="pv-ticker"><div>✦ PKC 挖矿 0.5 / 小时 ✦ 白酒下单返 10% PKC ✦ 游戏 100 分 = 1 PKC ✦ 支付宝 / Pi 双支付 ✦ PKC 挖矿 0.5 / 小时 ✦ 白酒下单返 10% PKC ✦ 游戏 100 分 = 1 PKC ✦ 支付宝 / Pi 双支付&nbsp;</div></div>
+<div class="pv-hero"><img id="pv-char" src="world-hero1.jpg" alt="派酷咖啡师">
 <div class="pv-top"><div class="pv-brand"><img src="logo.jpg">派酷咖啡</div><button class="pv-wallet" onclick="openMine()">👛 我的钱包</button></div>
-<h1>挖矿赚 PKC<br>喝酒返积分</h1><div class="pv-sub">Pi AI设计小店 · 用 Pi 买设计 · <span id="pv-piprice"></span></div>
-<div class="pv-card"><div>⚡ 挖矿收益</div><div class="pv-amt" id="pv-mined">0.0000 PKC</div><div style="color:#c4b5fd">0.5 PKC/小时 · 每24小时一轮 · 直接进钱包</div><button class="pv-cta" onclick="document.getElementById('bolt').click()">⚡ 立即挖矿</button><button class="pv-cta" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" onclick="document.getElementById('pi-login').click()" id="pv-login">Pi 登录</button></div>
-<div class="pv-quick"><button onclick="location.href='products.html'">🛍️ 商品</button><button onclick="openApps()">🧩 应用</button><button onclick="location.href='games.html'">🎮 游戏厅</button><button onclick="openService()">💬 社区</button></div>
-<h2>🍷 酒水专区</h2><div class="pv-grid">
-<div class="pv-wine"><img src="beer.jpg"><div><b>派小娃德式小麦白啤</b><div class="pv-price">¥58/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('beer')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div><div class="pv-wine"><img src="beer2.jpg"><div><b>派小娃精酿啤酒</b><div class="pv-price">¥76/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('beer2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div><div class="pv-wine"><img src="baijiu.jpg"><div><b>派辉煌白酒 · 返10% PKC</b><div class="pv-price">¥270/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div><div class="pv-wine"><img src="baijiu2.jpg"><div><b>派辉煌小白 · 返10% PKC</b><div class="pv-price">¥299/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div></div>
-<button class="pv-game" onclick="location.href='oasis.html'">🕹️ 绿洲城市 · 飞车探索 ›</button>
-<button class="pv-game" onclick="location.href='games.html'">🎮 派酷游戏厅 · 玩游戏赚 PKC ›</button>
-</div><script>setInterval(function(){var m=document.getElementById('mined'),t=document.getElementById('pv-mined');if(m&&t)t.textContent=m.textContent;var p=document.getElementById('pi-price'),q=document.getElementById('pv-piprice');if(p&&q)q.textContent='π '+p.textContent;var l=document.getElementById('pi-login'),v=document.getElementById('pv-login');if(l&&v)v.textContent=l.textContent},800)</script>
+<h1>喝咖啡，挖 PKC<br>玩转派酷世界</h1><div class="pv-sub">挖矿、酒水、游戏、社区，一页全开。白酒下单还返 10% PKC。 <span id="pv-piprice"></span></div>
+<div class="pv-card"><div>今日已挖 PKC <span class="pv-status">● 挖矿中</span></div><div class="pv-amt" id="pv-mined">0.0000 PKC</div><div class="pv-rate"><span>0.5 PKC / 小时</span><span>每日上限 12</span></div><button class="pv-cta" onclick="document.getElementById('bolt').click()">⛏ 立即挖矿 · 0.5 PKC/小时</button><button class="pv-cta" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" onclick="document.getElementById('pi-login').click()" id="pv-login">Pi 登录</button><div class="pv-note">总量 21,000,000 · 减半机制 · 越早挖越多</div></div></div>
+<div class="pv-quick"><button onclick="document.querySelector('.pv-sec').scrollIntoView({behavior:'smooth'})">🍺<br>酒水福利</button><button onclick="location.href='oasis.html'">🌆<br>绿洲城市</button><button onclick="location.href='games.html'">🎮<br>游戏厅</button><button onclick="openService()">💬<br>派酷社区</button></div>
+<div class="pv-sec"><h2>🍺 酒水福利</h2><span>支付宝 / Pi 双支付 · 白酒返 10% PKC</span></div>
+<div class="pv-tabs"><button class="on" onclick="pvFilter(this,'all')">全部</button><button onclick="pvFilter(this,'beer')">啤酒</button><button onclick="pvFilter(this,'baijiu')">白酒</button></div>
+<div class="pv-grid">
+<div class="pv-wine" data-cat="beer"><img src="beer.jpg"><div><b>派小娃德式小麦白啤</b><div class="pv-spec">500mL × 12 瓶</div><div class="pv-price">¥58/箱</div><div class="pv-rebate">支付宝 / Pi 双支付</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('beer')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div>
+<div class="pv-wine" data-cat="beer"><img src="beer2.jpg"><div><b>派小娃精酿啤酒</b><div class="pv-spec">500mL × 12 瓶</div><div class="pv-price">¥76/箱</div><div class="pv-rebate">支付宝 / Pi 双支付</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('beer2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div>
+<div class="pv-wine" data-cat="baijiu"><img src="baijiu.jpg"><div><b>派辉煌白酒</b><div class="pv-spec">酱香型 500mL × 6 瓶</div><div class="pv-price">¥270/箱</div><div class="pv-rebate">返 10% PKC</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div>
+<div class="pv-wine" data-cat="baijiu"><img src="baijiu2.jpg"><div><b>派辉煌小白</b><div class="pv-spec">酱香型 100mL × 24 瓶</div><div class="pv-price">¥299/箱</div><div class="pv-rebate">返 10% PKC</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div>
+</div>
+<button class="pv-oasis" onclick="location.href='oasis.html'"><b>🌆 绿洲城市</b><span>未来飞车 · 无限跑道<br>穿光环加分，越跑越远。</span><i>▶ 立即开飞车</i></button>
+<div class="pv-sec"><h2>🎮 派酷游戏厅</h2><span>100 分 = 1 PKC · 每日基础上限 10 PKC</span></div>
+<div class="pv-games"><button onclick="location.href='world.html'">☕ 咖啡师</button><button onclick="location.href='coffee-game.html'">🗺️ 大冒险</button><button onclick="location.href='frozen-coffee.html'">🧊 冻咖啡</button><button onclick="location.href='games.html'">🏎️ 极速赛车</button></div>
+<div class="pv-sec"><h2>为什么在派酷玩？</h2><span>规则写在明处，收益看得见</span></div>
+<div class="pv-trust"><div><b>0.5 / 小时</b><span>PKC 挖矿速度，每日上限 12，总量 2100 万减半</span></div><div><b>返 10%</b><span>白酒下单返 PKC，喝得好还攒积分</span></div><div><b>100 分 = 1</b><span>游戏积分换 PKC，NFT 还能抬高每日上限</span></div><div><b>双支付</b><span>支付宝和 Pi 都能付，选顺手的就行</span></div></div>
+<div class="pv-steps"><div><b>1</b>点挖矿<br>PKC 自动涨</div><div><b>2</b>玩游戏<br>积分换 PKC</div><div><b>3</b>买酒水<br>白酒再返 10%</div></div>
+<div class="pv-foot">派酷咖啡 · Pi 生态小店</div>
+</div><script>function pvFilter(b,c){document.querySelectorAll('.pv-tabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');document.querySelectorAll('.pv-wine').forEach(function(w){w.style.display=(c=='all'||w.dataset.cat==c)?'':'none'})}</script>
+<script>setInterval(function(){var m=document.getElementById('mined'),t=document.getElementById('pv-mined');if(m&&t)t.textContent=m.textContent;var p=document.getElementById('pi-price'),q=document.getElementById('pv-piprice');if(p&&q)q.textContent='π '+p.textContent;var l=document.getElementById('pi-login'),v=document.getElementById('pv-login');if(l&&v)v.textContent=l.textContent},800)</script>
     <div class="mining-ticker"><span class="ticker-inner">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span> · π Pi 价格 <b id="pi-price">加载中…</b></span></div>
     <header class="shop-hero">
       <img src="logo.jpg" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
