@@ -816,9 +816,10 @@ body:has(#page-shop:not([hidden])) .bottom-nav button:nth-child(3)>span:last-chi
 <div id="page-mine" hidden>
   <div class="mine-wrap">
     
+    <h2 class="mine-title">我的</h2>
     <section class="mine-card profile">
-      <img id="profile-avatar" src="1798258871923.png" alt="头像">
-      <div><h2 id="profile-name" style="margin:0">未登录</h2><p class="mine-note" id="profile-sub" style="margin:.3rem 0 0">点首页「Pi 登录」后显示个人资料</p></div>
+      <span class="mine-avwrap"><img id="profile-avatar" src="1798258871923.png" alt="头像"><i class="mine-change">换头像</i></span>
+      <div><h2 id="profile-name" style="margin:0">未登录</h2> <span class="mine-lv" id="mine-level">Lv.1</span><p class="mine-note" id="profile-sub" style="margin:.3rem 0 0">点首页「Pi 登录」后显示个人资料</p></div>
     </section>
     <section class="mine-card">
       <h2>个人资料修改</h2>
@@ -872,7 +873,16 @@ body:has(#page-shop:not([hidden])) .bottom-nav button:nth-child(3)>span:last-chi
       <div class="mine-row" id="invite-bind-row"><input id="invite-input" type="text" placeholder="填朋友的邀请码"><button class="mine-btn" onclick="bindInvite()">绑定得 5 PKC</button></div>
       <p class="mine-note" id="invite-bound" hidden>✅ 你已绑定邀请码</p>
     </section>
-    <section class="mine-card"><h2>钱包记录</h2><div id="records"><p class="mine-note">暂无记录</p></div><button onclick="location.href='records.html'" style="width:100%;margin-top:10px;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:700">查看更多记录 ›</button></section>
+    <section class="mine-card" id="mine-profile-list"><h2>个人资料</h2>
+<div class="mine-item" onclick="document.getElementById('profile-nickname').focus();document.getElementById('profile-nickname').scrollIntoView({behavior:'smooth',block:'center'})"><span>✏️ 编辑昵称/简介</span><span>›</span></div>
+<div class="mine-item"><span>🖼️ 头像框</span><span class="mine-frames"><button type="button" data-frame="gold">金色</button><button type="button" data-frame="pink">粉色</button><button type="button" data-frame="purple">紫色</button></span></div>
+<div class="mine-item" onclick="copyInvite()"><span>🎟️ 邀请码</span><span>复制 ›</span></div>
+<div class="mine-item mine-addr"><span>📍 收货地址</span><span><input id="mine-ship-addr" placeholder="姓名 电话 地址"><button type="button" id="mine-ship-save">保存</button></span></div>
+<div class="mine-item" onclick="location.href='products.html'"><span>📦 我的订单</span><span>›</span></div>
+<div class="mine-item mine-addr"><span>👛 保存派地址</span><span><input id="mine-pi-addr" placeholder="Pi钱包地址"><button type="button" id="mine-pi-save">保存</button></span></div>
+<div class="mine-item" id="mine-logout"><span>🚪 退出登录</span><span>›</span></div>
+</section>
+<section class="mine-card"><h2>钱包记录</h2><div id="records"><p class="mine-note">暂无记录</p></div><button onclick="location.href='records.html'" style="width:100%;margin-top:10px;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:700">查看更多记录 ›</button></section>
   </div>
 </div>
 
@@ -1504,7 +1514,7 @@ function renderWallet(){
   var hi=document.getElementById("halving-info");if(hi){var stage=totalMined>=15000000?4:totalMined>=10000000?3:totalMined>=5000000?2:1;var nextAt=[5000000,10000000,15000000,21000000][stage-1];var remain=Math.max(0,nextAt-totalMined);var perDay=mineRate*24;hi.textContent="当前第 "+stage+" 阶段："+mineRate+" PKC/小时 · 每人每天产 "+perDay+" PKC · 全站已挖 "+fmt(totalMined,2)+" PKC";var hn=document.getElementById("halving-next");if(hn)hn.textContent=stage<4?("距离下一次减产还差 "+fmt(remain,2)+" PKC，约需 "+Math.ceil(remain/perDay).toLocaleString()+" 人·天挖满"):"已到最后阶段，挖完 2100 万为止";var uc=document.getElementById("user-count");if(uc)uc.textContent=window.accessToken?("👥 已有 "+userCount+" 位矿工加入"):"👥 登录后显示矿工人数";for(var bi=1;bi<=4;bi++){var bar=document.getElementById("bar"+bi);if(bar)bar.style.outline=(bi===stage?"3px solid #f59e0b":"none")}}
   var ta=document.getElementById("total-assets");if(ta)ta.textContent=fmt(wallet.pkc+(wallet.totalSpent||0),4)+" PKC";
   var r=document.getElementById("records");
-  r.innerHTML=records.length?records.slice(0,5).map(function(x){return '<div class="record"><span>'+x[0]+(x[2]?'<br><small style="color:#999">'+x[2]+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
+  r.innerHTML=records.length?records.slice(0,6).map(function(x){return '<div class="record"><span>'+x[0]+(x[2]?'<br><small style="color:#999">'+x[2]+'</small>':'')+'</span><b>'+x[1]+'</b></div>'}).join(""):'<p class="mine-note">暂无记录</p>';
 }
 setInterval(function(){if(window.accessToken&&document.getElementById("page-mine")&&!document.getElementById("page-mine").hidden&&window.loadWallet)loadWallet()},5000);
 function addRecord(t,v){records.unshift([t,v]);renderWallet();saveLocal()}
@@ -1989,3 +1999,99 @@ body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!im
 @media (prefers-reduced-motion:reduce){#page-shop .pv-prog-fill{animation:none!important}}
 </style>
 <script>/* 头像自定义: 点头像选图, 压缩裁方, 按用户名存本地 */(function(){var DEF="1798258871923.png",last="__init__";function uname(){try{return (window.user&&user.username)||""}catch(e){return ""}}function key(){return "pkc_avatar_"+uname()}function apply(){var u=uname();if(u===last)return;last=u;var src=DEF;if(u){try{src=localStorage.getItem(key())||DEF}catch(e){}}var a=document.getElementById("profile-avatar"),b=document.getElementById("avatar-preview");if(a)a.src=src;if(b)b.src=src}function pick(){var i=document.getElementById("avatar-input");if(i)i.click()}["profile-avatar","avatar-preview"].forEach(function(id){var el=document.getElementById(id);if(el){el.style.cursor="pointer";el.title="点这里换头像";el.addEventListener("click",pick)}});var inp=document.getElementById("avatar-input");if(inp)inp.addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;if(!uname()){if(window.showToast)showToast("请先 Pi 登录再换头像");return}var img=new Image(),url=URL.createObjectURL(f);img.onload=function(){var c=document.createElement("canvas");c.width=c.height=256;var side=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);var data=c.toDataURL("image/jpeg",0.82);try{localStorage.setItem(key(),data)}catch(e){}last="__force__";apply();URL.revokeObjectURL(url);if(window.showToast)showToast("✅ 头像已保存")};img.src=url});apply();setInterval(apply,800)})();</script>
+<style id="mine-neon">
+#page-mine{position:relative;min-height:100dvh;box-sizing:border-box;padding:16px 14px 110px;overflow:hidden;color:#fff;background:radial-gradient(320px 220px at 90% 0,rgba(236,72,153,.55),transparent 65%),radial-gradient(280px 220px at 0 45%,rgba(34,211,238,.28),transparent 65%),radial-gradient(260px 200px at 85% 90%,rgba(245,158,11,.35),transparent 65%),linear-gradient(160deg,#0b0021,#3b0764 55%,#111827)}
+#page-mine:before{content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧";position:absolute;left:10px;right:10px;bottom:8px;color:#ffd166;letter-spacing:22px;opacity:.75;pointer-events:none;animation:mineStars 7s linear infinite}
+@keyframes mineStars{to{transform:translateY(-90vh)}}
+#page-mine .mine-wrap{position:relative;z-index:1;max-width:30rem;margin:0 auto}
+#page-mine .mine-title{margin:0 0 6px;font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 20px #ec4899}
+#page-mine .mine-card{position:relative;overflow:hidden;margin:0 0 12px;padding:16px;border-radius:20px;color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.62),rgba(236,72,153,.32));border:1px solid rgba(255,209,102,.75);box-shadow:0 0 24px rgba(236,72,153,.38),inset 0 1px rgba(255,255,255,.55);animation:mineIn .55s both}
+@keyframes mineIn{from{opacity:0;transform:translateY(22px) scale(.97)}}
+#page-mine .mine-card:after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:mineSweep 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes mineSweep{0%,55%{left:-55%}85%,100%{left:120%}}
+#page-mine .mine-card h2{color:#ffd166;text-shadow:0 0 14px rgba(245,158,11,.8)}
+#page-mine .mine-note{color:#f5d0fe!important}
+#page-mine .profile{display:flex;gap:14px;align-items:center}
+#page-mine .mine-avwrap{position:relative;flex:none;width:72px;height:72px}
+#page-mine #profile-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #ffd166;box-shadow:0 0 24px #ec4899,0 7px 0 #581c87;animation:mineBob 1.9s ease-in-out infinite;cursor:pointer}
+#page-mine[data-frame="pink"] #profile-avatar{border-color:#ff4ecd;box-shadow:0 0 26px #ff4ecd,0 7px 0 #831843}
+#page-mine[data-frame="purple"] #profile-avatar{border-color:#a855f7;box-shadow:0 0 26px #a855f7,0 7px 0 #3b0764}
+@keyframes mineBob{50%{transform:translateY(-6px) rotate(-2deg)}}
+#page-mine .mine-change{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#ffd166;color:#451a03;font-size:10px;font-style:normal;font-weight:900;border-radius:99px;padding:2px 8px;white-space:nowrap;pointer-events:none}
+#page-mine #profile-name{display:inline;color:#fff;font-size:19px}
+#page-mine .mine-lv{background:linear-gradient(180deg,#fff3b0,#f59e0b);color:#451a03;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:900;box-shadow:0 3px 0 #92400e;vertical-align:2px}
+#page-mine .bal{background:rgba(11,0,33,.42);border:1px solid rgba(255,209,102,.45);border-radius:16px;padding:13px}
+#page-mine .bal b{font-family:Orbitron,system-ui,sans-serif;font-size:26px;color:#ffd166;text-shadow:0 0 16px rgba(245,158,11,.9);font-variant-numeric:tabular-nums}
+#page-mine .bal span{color:#f5d0fe}
+#page-mine .mine-btn,#page-mine .mine-card>button{border:0;border-radius:14px;padding:12px 16px;font-weight:900;color:#451a03;background:linear-gradient(180deg,#fff7cc,#f59e0b);box-shadow:0 6px 0 #92400e,0 0 18px rgba(245,158,11,.55);transition:transform .12s,box-shadow .12s}
+#page-mine .mine-btn:active,#page-mine .mine-card>button:active{transform:translateY(4px);box-shadow:0 2px 0 #92400e}
+#page-mine input{border:1px solid rgba(255,209,102,.55)!important;background:rgba(11,0,33,.5)!important;color:#fff!important;border-radius:12px;padding:11px}
+#page-mine input::placeholder{color:#c4b5fd}
+#page-mine .mine-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.16);font-size:14px;cursor:pointer}
+#page-mine .mine-item:last-child{border-bottom:0}
+#page-mine .mine-item:active{opacity:.65}
+#page-mine .mine-frames button{border:1px solid #ffd166;background:rgba(11,0,33,.45);color:#ffd166;border-radius:99px;padding:5px 10px;margin-left:5px;font-weight:800}
+#page-mine .mine-addr{cursor:default}
+#page-mine .mine-addr span:last-child{display:flex;gap:6px;flex:1;justify-content:flex-end}
+#page-mine .mine-addr input{flex:1;min-width:0;padding:8px}
+#page-mine .mine-addr button{border:0;border-radius:10px;padding:8px 12px;font-weight:900;color:#451a03;background:linear-gradient(180deg,#fff7cc,#f59e0b);box-shadow:0 4px 0 #92400e}
+#page-mine #records .record{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.15);font-size:13px}
+#page-mine #records .record b{color:#ffd166;white-space:nowrap}
+#page-mine #invite-code,#page-mine #invite-link{color:#ffd166!important}
+@media (prefers-reduced-motion:reduce){#page-mine:before,#page-mine .mine-card,#page-mine .mine-card:after,#page-mine #profile-avatar{animation:none!important}}
+</style>
+<script>/* 我的页面: 资料/头像框/地址本地按账号保存, 等级, 退出 */(function(){
+function uname(){try{return (window.user&&user.username)||""}catch(e){return ""}}
+function k(n){return "pkc_mine_"+n+"_"+uname()}
+function toast(m){if(window.showToast)showToast(m)}
+function apply(){
+ var u=uname();if(!u)return;
+ try{
+  var pr=JSON.parse(localStorage.getItem(k("profile"))||"null");
+  if(pr){var nn=document.getElementById("profile-nickname"),bb=document.getElementById("profile-bio");
+   if(nn&&document.activeElement!==nn)nn.value=pr.nickname||"";
+   if(bb&&document.activeElement!==bb)bb.value=pr.bio||"";
+   if(pr.nickname)document.getElementById("profile-name").textContent=pr.nickname;
+   if(pr.bio)document.getElementById("profile-sub").textContent=pr.bio;}
+  var fr=localStorage.getItem(k("frame"))||"gold";
+  document.getElementById("page-mine").dataset.frame=fr;
+  var sa=document.getElementById("mine-ship-addr"),pa=document.getElementById("mine-pi-addr");
+  if(sa&&document.activeElement!==sa)sa.value=localStorage.getItem(k("ship"))||"";
+  if(pa&&document.activeElement!==pa)pa.value=localStorage.getItem(k("piaddr"))||"";
+  var pkc=(window.wallet&&wallet.pkc)||0,lv=1+Math.floor(pkc/100);
+  document.getElementById("mine-level").textContent="Lv."+lv;
+ }catch(e){}
+}
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t&&t.getAttribute&&t.getAttribute("onclick")==="saveProfile()"){
+  if(!uname())return;
+  try{localStorage.setItem(k("profile"),JSON.stringify({nickname:document.getElementById("profile-nickname").value.trim(),bio:document.getElementById("profile-bio").value.trim()}))}catch(err){}
+  setTimeout(apply,300);
+ }
+});
+document.querySelectorAll("#page-mine .mine-frames button").forEach(function(b){
+ b.addEventListener("click",function(){
+  if(!uname()){toast("请先 Pi 登录");return}
+  try{localStorage.setItem(k("frame"),b.dataset.frame)}catch(e){}
+  apply();toast("✅ 头像框已切换");
+ });
+});
+function bindSave(btnId,inputId,key,label){
+ var b=document.getElementById(btnId);if(!b)return;
+ b.addEventListener("click",function(){
+  if(!uname()){toast("请先 Pi 登录");return}
+  try{localStorage.setItem(k(key),document.getElementById(inputId).value.trim())}catch(e){}
+  toast("✅ "+label+"已保存");
+ });
+}
+bindSave("mine-ship-save","mine-ship-addr","ship","收货地址");
+bindSave("mine-pi-save","mine-pi-addr","piaddr","派地址");
+var lo=document.getElementById("mine-logout");
+if(lo)lo.addEventListener("click",function(){
+ try{localStorage.removeItem("pi_token");localStorage.removeItem("pi_login_time")}catch(e){}
+ window.accessToken=null;try{user=null}catch(e){}
+ toast("已退出登录");location.href="index.html";
+});
+apply();setInterval(apply,1200);
+})();</script>
