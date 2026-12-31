@@ -877,7 +877,7 @@ body:has(#page-shop:not([hidden])) .bottom-nav button:nth-child(3)>span:last-chi
 <div class="mine-item" onclick="document.getElementById('profile-nickname').focus();document.getElementById('profile-nickname').scrollIntoView({behavior:'smooth',block:'center'})"><span>✏️ 编辑昵称/简介</span><span>›</span></div>
 <div class="mine-item"><span>🖼️ 头像框</span><span class="mine-frames"><button type="button" data-frame="gold">金色</button><button type="button" data-frame="pink">粉色</button><button type="button" data-frame="purple">紫色</button></span></div>
 <div class="mine-item" onclick="copyInvite()"><span>🎟️ 邀请码</span><span>复制 ›</span></div>
-<div class="mine-item mine-addr"><span>📍 收货地址</span><span><input id="mine-ship-addr" placeholder="姓名 电话 地址"><button type="button" id="mine-ship-save">保存</button></span></div>
+<div class="mine-item mine-addr"><span>📍 收货地址</span><span style="flex-direction:column;align-items:stretch"><input id="mine-ship-name" placeholder="姓名" autocomplete="name"><input id="mine-ship-phone" placeholder="电话" type="tel" autocomplete="tel"><input id="mine-ship-addr" placeholder="详细地址" autocomplete="street-address"><button type="button" id="mine-ship-save">保存</button></span></div>
 <div class="mine-item" onclick="location.href='products.html'"><span>📦 我的订单</span><span>›</span></div>
 <div class="mine-item mine-addr"><span>👛 保存派地址</span><span><input id="mine-pi-addr" placeholder="Pi钱包地址"><button type="button" id="mine-pi-save">保存</button></span></div>
 <div class="mine-item" id="mine-logout"><span>🚪 退出登录</span><span>›</span></div>
@@ -2055,8 +2055,11 @@ function apply(){
    if(pr.bio)document.getElementById("profile-sub").textContent=pr.bio;}
   var fr=localStorage.getItem(k("frame"))||"gold";
   document.getElementById("page-mine").dataset.frame=fr;
-  var sa=document.getElementById("mine-ship-addr"),pa=document.getElementById("mine-pi-addr");
-  if(sa&&document.activeElement!==sa)sa.value=localStorage.getItem(k("ship"))||"";
+  var sn=document.getElementById("mine-ship-name"),sp=document.getElementById("mine-ship-phone"),sa=document.getElementById("mine-ship-addr"),pa=document.getElementById("mine-pi-addr");
+  var shipRaw=localStorage.getItem(k("ship"))||"",ship={};try{ship=JSON.parse(shipRaw)||{}}catch(e){ship={addr:shipRaw}}
+  if(sn&&document.activeElement!==sn)sn.value=ship.name||"";
+  if(sp&&document.activeElement!==sp)sp.value=ship.phone||"";
+  if(sa&&document.activeElement!==sa)sa.value=ship.addr||"";
   if(pa&&document.activeElement!==pa)pa.value=localStorage.getItem(k("piaddr"))||"";
   var pkc=(window.wallet&&wallet.pkc)||0,lv=1+Math.floor(pkc/100);
   document.getElementById("mine-level").textContent="Lv."+lv;
@@ -2085,7 +2088,13 @@ function bindSave(btnId,inputId,key,label){
   toast("✅ "+label+"已保存");
  });
 }
-bindSave("mine-ship-save","mine-ship-addr","ship","收货地址");
+var shipBtn=document.getElementById("mine-ship-save");
+if(shipBtn)shipBtn.addEventListener("click",function(){
+ if(!uname()){toast("请先 Pi 登录");return}
+ var ship={name:document.getElementById("mine-ship-name").value.trim(),phone:document.getElementById("mine-ship-phone").value.trim(),addr:document.getElementById("mine-ship-addr").value.trim()};
+ try{localStorage.setItem(k("ship"),JSON.stringify(ship))}catch(e){}
+ toast("✅ 收货地址已保存");
+});
 bindSave("mine-pi-save","mine-pi-addr","piaddr","派地址");
 var lo=document.getElementById("mine-logout");
 if(lo)lo.addEventListener("click",function(){
