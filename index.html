@@ -446,13 +446,43 @@ body{background:#070313!important;color:#f5f0ff}
 .toast{background:rgba(18,8,38,.95)!important;color:#fde68a!important;border:1px solid rgba(245,184,65,.55)}
 #world-choose>div{background:linear-gradient(165deg,rgba(38,20,74,.96),rgba(12,5,28,.97))!important;border:1px solid rgba(245,184,65,.5);box-shadow:0 0 34px rgba(124,58,237,.6)}
 @media (prefers-reduced-motion:reduce){.neon-particles,.shop-hero img[src="logo.jpg"],.pi-login-btn,.mine-btn,.buy-btn,#opcBtn,.shop-pill{animation:none!important}}
+</style><style id="pv-home">
+#page-shop .mining-ticker,#page-shop .shop-hero,#page-shop .login-bar,#page-shop .mining-card{display:none!important}
+.pv{color:#fff;font-family:system-ui}
+.pv-top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
+.pv-brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:20px}
+.pv-brand img{width:52px;height:52px;border-radius:50%;border:2px solid #f5b841;box-shadow:0 0 18px #f5b841}
+.pv-wallet{background:rgba(255,255,255,.08);border:1px solid rgba(245,184,65,.5);color:#fde68a;border-radius:999px;padding:9px 14px;font-weight:800}
+.pv h1{font-size:34px;line-height:1.15;margin:8px 0;background:linear-gradient(90deg,#fff,#fde68a,#e879f9);-webkit-background-clip:text;color:transparent}
+.pv-sub{color:#c4b5fd;margin-bottom:14px}
+.pv-card{background:rgba(255,255,255,.07);border:1px solid rgba(245,184,65,.45);border-radius:22px;padding:18px;box-shadow:0 0 24px rgba(124,58,237,.45);backdrop-filter:blur(8px);margin:14px 0}
+.pv-amt{font-size:32px;font-weight:900;color:#fde68a;text-shadow:0 0 14px rgba(245,184,65,.7)}
+.pv-cta{width:100%;border:0;border-radius:999px;padding:16px;font-size:19px;font-weight:900;background:linear-gradient(90deg,#f59e0b,#fde68a,#f59e0b);color:#2a1450;box-shadow:0 0 22px rgba(245,184,65,.65);margin-top:12px}
+.pv-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.pv-quick button{background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.4);color:#fff;border-radius:16px;padding:12px 2px;font-weight:700}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pv-wine{background:rgba(255,255,255,.07);border:1px solid rgba(245,184,65,.4);border-radius:18px;overflow:hidden}
+.pv-wine img{width:100%;height:120px;object-fit:cover}
+.pv-wine div{padding:10px}.pv-price{color:#fde68a;font-weight:900;font-size:19px}
+.pv-btns{display:flex;gap:6px;margin-top:8px}.pv-btns button{flex:1;border:0;border-radius:999px;padding:9px 2px;font-weight:800}
+.pv-ali{background:#1677ff;color:#fff}.pv-pi{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff}
+.pv-game{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#4c1d95,#db2777);color:#fff;border:1px solid #f5b841;border-radius:20px;padding:18px;font-size:19px;font-weight:900;margin:14px 0}
 </style></head>
 <body>
 <div class="neon-particles" aria-hidden="true"></div>
 
 <!-- ============ 一级页：派酷小店（与正式小店一致，只增加羊毛情报局按钮） ============ -->
 <div id="page-shop">
-  <main class="shop-wrap">
+  <main class="shop-wrap"><div class="pv">
+<div class="pv-top"><div class="pv-brand"><img src="logo.jpg">派酷咖啡</div><button class="pv-wallet" onclick="openMine()">👛 我的钱包</button></div>
+<h1>挖矿赚 PKC<br>喝酒返积分</h1><div class="pv-sub">Pi AI设计小店 · 用 Pi 买设计 · <span id="pv-piprice"></span></div>
+<div class="pv-card"><div>⚡ 挖矿收益</div><div class="pv-amt" id="pv-mined">0.0000 PKC</div><div style="color:#c4b5fd">0.5 PKC/小时 · 每24小时一轮 · 直接进钱包</div><button class="pv-cta" onclick="document.getElementById('bolt').click()">⚡ 立即挖矿</button><button class="pv-cta" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" onclick="document.getElementById('pi-login').click()" id="pv-login">Pi 登录</button></div>
+<div class="pv-quick"><button onclick="location.href='products.html'">🛍️ 商品</button><button onclick="openApps()">🧩 应用</button><button onclick="location.href='games.html'">🎮 游戏厅</button><button onclick="openService()">💬 社区</button></div>
+<h2>🍷 酒水专区</h2><div class="pv-grid">
+<div class="pv-wine"><img src="beer.jpg"><div><b>派小娃德式小麦白啤</b><div class="pv-price">¥58/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('beer')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div><div class="pv-wine"><img src="beer2.jpg"><div><b>派小娃精酿啤酒</b><div class="pv-price">¥76/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('beer2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div><div class="pv-wine"><img src="baijiu.jpg"><div><b>派辉煌白酒 · 返10% PKC</b><div class="pv-price">¥270/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div><div class="pv-wine"><img src="baijiu2.jpg"><div><b>派辉煌小白 · 返10% PKC</b><div class="pv-price">¥299/箱</div><div class="pv-btns"><button class="pv-ali" onclick="opcBuy('baijiu2')">支付宝</button><button class="pv-pi" onclick="location.href='products.html'">Pi购买</button></div></div></div></div>
+<button class="pv-game" onclick="location.href='oasis.html'">🕹️ 绿洲城市 · 飞车探索 ›</button>
+<button class="pv-game" onclick="location.href='games.html'">🎮 派酷游戏厅 · 玩游戏赚 PKC ›</button>
+</div><script>setInterval(function(){var m=document.getElementById('mined'),t=document.getElementById('pv-mined');if(m&&t)t.textContent=m.textContent;var p=document.getElementById('pi-price'),q=document.getElementById('pv-piprice');if(p&&q)q.textContent='π '+p.textContent;var l=document.getElementById('pi-login'),v=document.getElementById('pv-login');if(l&&v)v.textContent=l.textContent},800)</script>
     <div class="mining-ticker"><span class="ticker-inner">⚡ 挖矿动态：全站累计挖出 <b id="ticker-total">0.0000 PKC</b> · <span id="ticker-status">登录后点绿色闪电开始挖矿</span> · π Pi 价格 <b id="pi-price">加载中…</b></span></div>
     <header class="shop-hero">
       <img src="logo.jpg" alt="派酷小店 logo" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(245,184,65,.45)">
