@@ -151,6 +151,134 @@
     background:#2a0a4a; color:#fff; font-size:.9rem; line-height:1.55; padding:.8rem 1.15rem;
     border-radius:14px; max-width:min(30rem,90vw); text-align:center; box-shadow:0 12px 28px rgba(0,0,0,.35); }
 .buy-bar button{flex:1;min-width:0;padding:10px 4px!important;font-size:13px!important;white-space:nowrap}.buy-bar{gap:6px!important}.buy-bar .price{font-size:15px!important;flex:none}.buy-bar button{flex:1;min-width:0;padding:8px 2px!important;font-size:12px!important}.buy-bar .bp b{font-size:15px!important}.buy-bar button{height:42px;border-radius:21px!important}*{-webkit-tap-highlight-color:transparent!important}button:focus,button:active{outline:none!important;box-shadow:none!important}</style>
+
+<style id="dt-neon">
+/* ===== 派酷购物三级页 · 炫酷动画（仅详情页） ===== */
+#view-detail{position:relative;isolation:isolate;margin:-1.6rem -1.1rem -7.5rem;padding:1.6rem 1.1rem 9rem;
+  background:
+    radial-gradient(420px 300px at 85% -40px,rgba(236,72,153,.45),transparent 65%),
+    radial-gradient(460px 340px at -10% 260px,rgba(124,58,237,.55),transparent 65%),
+    radial-gradient(380px 280px at 110% 62%,rgba(245,184,65,.28),transparent 65%),
+    linear-gradient(180deg,#1b0533 0,#2a0a4a 340px,#1e0638 760px,#150329 100%);
+  color:#fff;overflow:hidden}
+#view-detail::before{content:"";position:absolute;inset:-40% 0 0;z-index:0;pointer-events:none;opacity:.9;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px,#ffd166 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 130px 90px,#ff7ac8 50%,transparent 51%),
+    radial-gradient(1.8px 1.8px at 230px 40px,#c4b5fd 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 70px 160px,#67e8f9 50%,transparent 51%),
+    radial-gradient(2px 2px at 300px 150px,#ffd166 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 180px 210px,#fff 50%,transparent 51%);
+  background-size:340px 260px;animation:dtStars 14s linear infinite,dtTwinkle 2.6s ease-in-out infinite alternate}
+#view-detail::after{content:"";position:absolute;left:-30%;top:-120px;width:70%;height:300px;z-index:0;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,209,102,.35),transparent);filter:blur(10px);
+  animation:dtHalo 7s ease-in-out infinite alternate}
+@keyframes dtStars{from{transform:translateY(0)}to{transform:translateY(260px)}}
+@keyframes dtTwinkle{from{opacity:.45}to{opacity:1}}
+@keyframes dtHalo{from{transform:translate(0,0) scale(1)}to{transform:translate(120px,60px) scale(1.25)}}
+#view-detail>*{position:relative;z-index:1}
+#view-detail.dt-in>*{animation:dtRise .65s cubic-bezier(.2,.9,.25,1.15) both}
+#view-detail.dt-in>*:nth-child(1){animation-delay:.02s}#view-detail.dt-in>*:nth-child(2){animation-delay:.1s}
+#view-detail.dt-in>*:nth-child(3){animation-delay:.2s}#view-detail.dt-in>*:nth-child(4){animation-delay:.3s}
+#view-detail.dt-in>*:nth-child(5){animation-delay:.38s}#view-detail.dt-in>*:nth-child(6){animation-delay:.46s}
+#view-detail.dt-in>*:nth-child(7){animation-delay:.54s}#view-detail.dt-in>*:nth-child(n+8){animation-delay:.62s}
+@keyframes dtRise{from{opacity:0;transform:translateY(34px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* 顶栏 */
+#view-detail .back-btn{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(124,58,237,.35));
+  border:1.5px solid rgba(255,209,102,.85);color:#ffe9b0;font-weight:800;backdrop-filter:blur(8px);
+  box-shadow:0 4px 0 rgba(146,64,14,.9),0 10px 22px rgba(0,0,0,.45),0 0 16px rgba(245,184,65,.35);
+  transition:transform .12s,box-shadow .12s}
+#view-detail .back-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(146,64,14,.9),0 4px 12px rgba(0,0,0,.4)}
+#view-detail .detail-crumb{color:#f5c6ff;font-weight:700;text-shadow:0 0 12px rgba(236,72,153,.8)}
+/* 主图轮播 */
+#view-detail .detail-img{position:relative;padding:2.5px;border:0;border-radius:26px;overflow:hidden;
+  box-shadow:0 24px 48px -14px rgba(0,0,0,.75),0 0 34px rgba(168,85,247,.55),0 0 18px rgba(245,184,65,.35);
+  animation:dtImgGlow 3.2s ease-in-out infinite alternate}
+@keyframes dtImgGlow{from{box-shadow:0 24px 48px -14px rgba(0,0,0,.75),0 0 22px rgba(168,85,247,.45),0 0 12px rgba(245,184,65,.25)}
+  to{box-shadow:0 24px 52px -12px rgba(0,0,0,.8),0 0 44px rgba(236,72,153,.65),0 0 26px rgba(245,184,65,.55)}}
+#view-detail .detail-img::before{content:"";position:absolute;inset:-65%;z-index:0;
+  background:conic-gradient(from 0deg,transparent 0 38%,rgba(255,209,102,.95) 46%,rgba(255,78,205,.95) 52%,transparent 62% 100%);
+  animation:dtRim 4.5s linear infinite}
+@keyframes dtRim{to{transform:rotate(360deg)}}
+#view-detail .detail-img::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;z-index:2;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);
+  animation:dtSweep 3.4s ease-in-out infinite}
+@keyframes dtSweep{0%,55%{left:-70%}90%,100%{left:135%}}
+#view-detail .detail-img img{position:relative;z-index:1;border-radius:23px;aspect-ratio:4/3;object-fit:cover;width:100%;
+  animation:dtKen 9s ease-in-out infinite alternate}
+@keyframes dtKen{from{transform:scale(1)}to{transform:scale(1.09)}}
+#view-detail .detail-img img.dt-flip{animation:dtFlip .7s cubic-bezier(.2,.8,.3,1) both,dtKen 9s ease-in-out .7s infinite alternate}
+@keyframes dtFlip{0%{opacity:.15;transform:translateX(46px) scale(1.12) rotate(1.2deg);filter:blur(7px) saturate(1.6)}
+  60%{opacity:1;filter:blur(0) saturate(1.25)}100%{opacity:1;transform:translateX(0) scale(1.02);filter:none}}
+.dt-dots{position:absolute;left:0;right:0;bottom:14px;z-index:3;display:flex;gap:7px;justify-content:center}
+.dt-dots button{width:9px;height:9px;min-height:9px;padding:0;border-radius:999px;background:rgba(255,255,255,.45);
+  border:1px solid rgba(255,209,102,.7);transition:all .35s cubic-bezier(.2,.9,.3,1.4)}
+.dt-dots button.on{width:26px;background:linear-gradient(90deg,#ffd166,#ff2fb3);box-shadow:0 0 12px rgba(255,47,179,.9)}
+/* 玻璃卡片 */
+#view-detail .detail-card,#view-detail .block{position:relative;overflow:hidden;border-radius:22px;
+  background:linear-gradient(150deg,rgba(124,58,237,.42),rgba(42,10,74,.78) 55%,rgba(236,72,153,.22));
+  border:1.5px solid rgba(255,209,102,.55);backdrop-filter:blur(12px);color:#fff;
+  box-shadow:0 18px 38px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.28),0 0 22px rgba(124,58,237,.35)}
+#view-detail .detail-card::before,#view-detail .block::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:40%;
+  pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);
+  transform:skewX(-18deg);animation:dtSweep 5.5s ease-in-out infinite}
+#view-detail .detail-tag{background:linear-gradient(90deg,#ffd166,#ff7ac8);color:#2a0a4a;
+  box-shadow:0 3px 0 rgba(146,64,14,.85),0 0 16px rgba(255,122,200,.55)}
+#view-detail .detail-card h1{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 22px rgba(168,85,247,.75)}
+#view-detail .detail-intro{color:#e9defc}
+#view-detail .detail-price-row{border-top:1.5px dashed rgba(255,209,102,.55)}
+#view-detail .detail-price{font-size:2.3rem;font-weight:900;letter-spacing:.5px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff7d6,#ffd166 45%,#f59e0b 75%,#ff7ac8);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 3px 0 rgba(146,64,14,.75)) drop-shadow(0 0 16px rgba(245,184,65,.55));
+  animation:dtPricePop .8s cubic-bezier(.2,.9,.3,1.5) both .35s}
+@keyframes dtPricePop{from{transform:scale(.6) translateY(10px);opacity:0}to{transform:scale(1);opacity:1}}
+#view-detail .detail-price-note{color:#f5c6ff}
+#view-detail .block h2{color:#ffd166;text-shadow:0 0 14px rgba(245,184,65,.65)}
+#view-detail .block h2::before{background:linear-gradient(180deg,#ffd166,#ff2fb3);box-shadow:0 0 10px rgba(255,47,179,.8)}
+#view-detail .deliver-list li{background:rgba(255,255,255,.1);border:1px solid rgba(255,209,102,.35);color:#fff;
+  transition:transform .15s,background .15s}
+#view-detail .deliver-list li:active{transform:scale(.98);background:rgba(255,209,102,.22)}
+#view-detail .deliver-list li::before{color:#ffd166;text-shadow:0 0 8px rgba(255,209,102,.9)}
+#view-detail .fit p,#view-detail .note p{color:#f3eaff}
+#view-detail .steps li{color:#f3eaff}
+#view-detail .steps li::before{background:linear-gradient(180deg,#ffe9b0,#f59e0b);color:#2a0a4a;
+  box-shadow:0 3px 0 rgba(146,64,14,.9),0 0 14px rgba(245,184,65,.6)}
+#view-detail .note{background:linear-gradient(150deg,rgba(245,158,11,.32),rgba(236,72,153,.25));border-color:rgba(255,209,102,.7)}
+#view-detail #d-gallery{padding:0!important}
+#view-detail #d-gallery img{border:2px solid rgba(255,209,102,.6);border-radius:20px!important;
+  box-shadow:0 16px 34px -12px rgba(0,0,0,.7),0 0 20px rgba(168,85,247,.4)}
+#view-detail .more-item{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,209,102,.4);color:#fff;
+  transition:transform .15s,box-shadow .15s}
+#view-detail .more-item:active{transform:scale(.96);box-shadow:0 0 20px rgba(255,47,179,.55)}
+#view-detail .more-item img{border-radius:12px}
+#view-detail .more-item span{color:#ffd166;text-shadow:0 0 10px rgba(245,184,65,.7)}
+/* 底部购买栏（仅详情显示） */
+#buy-bar{background:rgba(24,4,48,.88)!important;backdrop-filter:blur(16px) saturate(1.4);
+  border-top:1.5px solid rgba(255,209,102,.75)!important;
+  box-shadow:0 -14px 36px rgba(0,0,0,.55),0 0 26px rgba(124,58,237,.5)}
+#buy-bar .bp b{font-size:1.35rem!important;font-weight:900;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff7d6,#ffd166 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 0 rgba(146,64,14,.8)) drop-shadow(0 0 12px rgba(245,184,65,.6))}
+#buy-bar .bp span{color:#f5c6ff!important}
+#buy-bar button{position:relative;overflow:hidden;height:46px!important;border-radius:999px!important;font-weight:900!important;
+  transition:transform .12s,box-shadow .12s!important}
+#buy-bar button::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:42%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);
+  animation:dtSweep 2.6s ease-in-out infinite}
+#buy-bar #buy-btn{background:linear-gradient(180deg,#fff3c4,#ffd166 40%,#f59e0b)!important;color:#2a0a4a!important;
+  box-shadow:0 5px 0 #b45309,0 12px 24px rgba(245,158,11,.5),inset 0 1px 0 #fff!important;
+  animation:dtBtnPulse 1.9s ease-in-out infinite}
+#buy-bar button:not(#buy-btn){background:linear-gradient(180deg,#c084fc,#7c3aed 45%,#ec4899)!important;color:#fff!important;
+  box-shadow:0 5px 0 #4c1d95,0 12px 24px rgba(236,72,153,.5),inset 0 1px 0 rgba(255,255,255,.7)!important}
+@keyframes dtBtnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+#buy-bar button:active{transform:translateY(4px) scale(.98)!important;animation:none!important;
+  box-shadow:0 1px 0 rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.45)!important}
+@media (prefers-reduced-motion:reduce){
+  #view-detail::before,#view-detail::after,#view-detail .detail-img,#view-detail .detail-img::before,
+  #view-detail .detail-img::after,#view-detail .detail-img img,#view-detail .detail-card::before,
+  #view-detail .block::before,#view-detail .detail-price,#buy-bar button,#buy-bar button::after,
+  #view-detail.dt-in>*{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -398,5 +526,40 @@ document.querySelectorAll("[data-tab]").forEach(function(btn){
 });
 </script>
 <script>async function opcBuy(slug){var t=localStorage.getItem("pi_token");if(!t){showToast("请先回首页登录");return}var r=await fetch("/api/opcpay/purchase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:t,slug:slug||(window.current||{}).slug})});var d=await r.json();var u=d.purchase_url||d.url||d.link;if(u)location.href=u;else showToast(d.error||"支付宝打开失败")}</script><script>document.addEventListener("click",function(e){var t=e.target.closest("[data-opc]");if(t){e.preventDefault();e.stopPropagation();opcBuy(t.dataset.slug)}},true)</script>
+
+<script>
+/* 详情页视觉增强：轮播过渡+圆点+入场重播，不改购买/支付逻辑 */
+(function(){
+  var img=document.getElementById("d-img"),box=document.querySelector("#view-detail .detail-img"),
+      view=document.getElementById("view-detail");
+  if(!img||!box||!view||typeof openDetail!=="function")return;
+  var dots=document.createElement("div");dots.className="dt-dots";box.appendChild(dots);
+  function imgs(){return (window.current&&window.current.imgs)||(window.current?[window.current.img]:[])}
+  function buildDots(){
+    var list=imgs();dots.innerHTML="";
+    if(list.length<2)return;
+    list.forEach(function(src,i){
+      var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","第"+(i+1)+"张图");
+      if(i===0)b.className="on";
+      b.addEventListener("click",function(){img.src=src});
+      dots.appendChild(b);
+    });
+  }
+  function syncDots(){
+    var list=imgs(),cur=img.getAttribute("src")||"",idx=0;
+    list.forEach(function(src,i){if(cur.slice(-src.length)===src)idx=i});
+    Array.prototype.forEach.call(dots.children,function(b,i){b.classList.toggle("on",i===idx)});
+  }
+  new MutationObserver(function(){
+    img.classList.remove("dt-flip");void img.offsetWidth;img.classList.add("dt-flip");syncDots();
+  }).observe(img,{attributes:true,attributeFilter:["src"]});
+  var _openDetail0=openDetail;
+  openDetail=function(i){
+    _openDetail0(i);
+    buildDots();syncDots();
+    view.classList.remove("dt-in");void view.offsetWidth;view.classList.add("dt-in");
+  };
+})();
+</script>
 </html>
 <script>document.addEventListener("click",async function(e){var t=e.target.closest("[data-share]");if(!t)return;e.preventDefault();e.stopPropagation();var p=PRODUCTS[+t.dataset.idx];var tk=window.accessToken||localStorage.getItem("pi_token");if(!tk){showToast("请先 Pi 登录");return}var txt="🛒 "+p.name+" "+(p.priceYuan?("¥"+p.priceYuan+"/箱"):(p.pricePi+" Pi"))+"，来派酷小店看看：https://apppiaidesignsho8615.pinet.com/products.html";try{var r=await fetch("/api/plaza/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:tk,text:txt})});var d=await r.json();showToast(d.ok?"✅ 已分享到派酷广场":(d.error||"分享失败"))}catch(x){showToast("网络错误")}},true)</script><script>document.addEventListener("click",function(e){var t=e.target.closest("[data-pi]");if(!t)return;e.preventDefault();e.stopPropagation();buy(PRODUCTS[+t.dataset.idx])},true)</script><script>var _buy0=buy;buy=async function(p){if(!p.priceYuan)return _buy0(p);var m=document.createElement("div");m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center";m.innerHTML='<div style="background:#fff;border-radius:20px;padding:22px;width:82%;max-width:340px;text-align:center"><b style="font-size:17px">选择支付方式</b><p style="color:#666">'+p.name+'<br>需支付 <b style="font-size:22px;color:#7c3aed">'+Math.ceil(p.priceYuan/piCny)+'</b> PKU</p><p id="pay-bal" style="color:#7c3aed;font-weight:700">可用余额查询中…</p><button id="pay-pku" style="width:100%;padding:13px;border:none;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:800;margin:8px 0">扣 PKU 余额</button><button id="pay-pi" style="width:100%;padding:13px;border:none;border-radius:999px;background:#2e1065;color:#fbbf24;font-weight:800;margin:8px 0">直接 Pi 支付</button><button id="pay-x" style="width:100%;padding:10px;border:none;background:none;color:#888">取消</button></div>';document.body.appendChild(m);fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:localStorage.getItem("pi_token")})}).then(r=>r.json()).then(d=>{var e=m.querySelector("#pay-bal");if(e)e.textContent="可用余额 "+(d.pku!=null?d.pku:"--")+" PKU"}).catch(()=>{});m.querySelector("#pay-x").onclick=function(){m.remove()};m.querySelector("#pay-pi").onclick=function(){m.remove();_buy0(p)};m.querySelector("#pay-pku").onclick=async function(){m.remove();var t=localStorage.getItem("pi_token");var r=await fetch("/api/buy-pku",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:t,amount:Math.ceil(p.priceYuan/piCny),product:p.name,noRebate:p.slug.indexOf("baijiu")<0})});var d=await r.json();showToast(d.ok?"🎉 购买成功："+p.name:(d.error||"购买失败"))}};</script><style>.goods-card .price{font-size:13px!important}</style><style>.goods-card .price{font-size:12px!important;white-space:nowrap}</style><style>.goods-card{overflow:hidden}.goods-card .price{font-size:11px!important;padding-left:4px}</style><style>.goods-card .price{font-size:10px!important;margin-right:6px!important}</style><style>.product-foot{gap:6px!important}.product .price{font-size:14px!important}</style><style>.product .price{text-align:center;flex:1}</style>
