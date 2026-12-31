@@ -485,8 +485,9 @@ body:has(#page-shop:not([hidden])) .bottom-nav button span[style*="border-radius
 .pv-coin{position:fixed;z-index:9999;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff7cc,#f5b841 60%,#b45309);color:#7c2d12;font-weight:900;font-size:14px;pointer-events:none;box-shadow:0 0 14px rgba(245,184,65,.9)}
 @media (prefers-reduced-motion:reduce){.pv::before,.pv-top,.pv h1,.pv-sub,.pv-card,.pv-quick,.pv h2,.pv-grid,.pv-game,.pv-wine,.pv-brand img,.pv-cta,.pv-cta::after,.pv-card::before,.pv-ticker,.pv-ticker div{animation:none!important}}
 </style><style id="pv-char">#pv-home{position:relative;overflow:hidden}#pv-char{position:absolute;right:-30px;top:60px;width:230px;height:300px;object-fit:cover;border-radius:50% 50% 40% 40%;opacity:.38;filter:drop-shadow(0 0 30px rgba(245,184,65,.7));pointer-events:none;z-index:0;animation:pvFloat 3.6s ease-in-out infinite;mask-image:radial-gradient(closest-side,#000 55%,transparent 98%)}@keyframes pvFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}#pv-home>*{position:relative;z-index:1}</style><style id="pv-match">
-.pv-ticker{overflow:hidden;border:0;border-radius:0;background:linear-gradient(90deg,#ff4500,#ff6a00,#7c3aed,#a855f7,#ff2fb3,#ff7ac8,#ff0033,#ff4500);background-size:300% 100%;animation:pvRainbow 5s linear infinite;box-shadow:0 0 18px rgba(255,69,0,.55),0 0 28px rgba(255,47,179,.45);padding:8px 0;width:100vw;margin:-1.4rem calc(50% - 50vw) 12px;white-space:nowrap;box-sizing:border-box}
-.pv-ticker div{display:inline-block;animation:pvMar 18s linear infinite;color:#fff;font-weight:900;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.35)}
+#page-shop .shop-wrap{padding-top:0}
+.pv-ticker{overflow:hidden;border:0;border-radius:0;background:linear-gradient(90deg,#ff4500,#ff6a00,#7c3aed,#a855f7,#ff2fb3,#ff7ac8,#ff0033,#ff4500);background-size:300% 100%;animation:pvRainbow 5s linear infinite;box-shadow:0 0 18px rgba(255,69,0,.55),0 0 28px rgba(255,47,179,.45);padding:10px 0;width:100vw;margin:0 calc(50% - 50vw) 12px;white-space:nowrap;box-sizing:border-box;line-height:1.4}
+.pv-ticker div{display:inline-block;animation:pvMar 18s linear infinite;color:#fff;font-weight:900;font-size:13px;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.35)}
 @keyframes pvMar{to{transform:translateX(-50%)}}
 @keyframes pvRainbow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 .pv-hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 16px 6px;background:linear-gradient(160deg,rgba(124,58,237,.35),rgba(219,39,119,.18),rgba(245,184,65,.12));border:1px solid rgba(245,184,65,.4)}
@@ -651,7 +652,8 @@ body:has(#page-shop:not([hidden])) .bottom-nav button:nth-child(3)>span:last-chi
 #page-shop .pv-prog{margin:13px 0 15px}
 #page-shop .pv-prog-bar{height:10px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
 #page-shop .pv-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7,#ff4ecd,#ffd166);background-size:220% 100%;animation:goldShine 2s linear infinite;box-shadow:0 0 16px rgba(255,78,205,.85)}
-#page-shop .pv-mine-cta{width:100%;padding:18px 14px;border-radius:18px;font-size:20px;font-weight:900;letter-spacing:.03em;color:#33135c}
+#page-shop .pv-mine-cta{width:100%;padding:18px 14px;border-radius:18px;font-size:20px;font-weight:900;letter-spacing:.03em;color:#33135c;margin-bottom:4px;box-shadow:0 8px 0 #d63d00,0 10px 0 rgba(234,88,12,.55),0 18px 36px rgba(255,69,0,.6),0 0 40px rgba(255,87,34,.8),inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(194,65,12,.55);transition:transform .1s,box-shadow .1s}
+#page-shop .pv-mine-cta:active{transform:translateY(6px) scale(.99);box-shadow:0 2px 0 #d63d00,0 3px 0 rgba(234,88,12,.55),0 10px 24px rgba(255,69,0,.55),0 0 28px rgba(255,87,34,.7),inset 0 2px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(194,65,12,.5)}
 @media(max-width:480px){#page-shop .pv-mine-cta{font-size:18px}}
 #page-shop .pv-note{text-align:center;color:#c9b8f5;font-size:12px;margin:11px 0 0;letter-spacing:.06em}
 #page-shop #pv-login{width:100%;margin-top:12px}
