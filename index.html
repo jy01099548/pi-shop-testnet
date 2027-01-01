@@ -2156,23 +2156,25 @@ body.pv-on-home .bottom-nav button:nth-child(3)>span:last-child{color:#ffd166!im
 function uname(){try{if(window.user&&user.username)return user.username;if(!localStorage.getItem("pi_token"))return "";var u=localStorage.getItem("pi_user")||"";if(u)return u;var el=document.getElementById("profile-name")||document.getElementById("pi-login");u=el?el.textContent.replace("👤","").trim():"";return (u&&u!=="未登录"&&u!=="Pi 登录")?u:""}catch(e){return ""}}
 function k(n){return "pkc_mine_"+n+"_"+uname()}
 function toast(m){if(window.showToast)showToast(m)}
+var dirty={},lastU="";
 function apply(){
  var u=uname();if(!u)return;
+ if(u!==lastU){dirty={};lastU=u}
  try{
   var pr=JSON.parse(localStorage.getItem(k("profile"))||"null");
   if(pr){var nn=document.getElementById("profile-nickname"),bb=document.getElementById("profile-bio");
-   if(nn&&document.activeElement!==nn)nn.value=pr.nickname||"";
-   if(bb&&document.activeElement!==bb)bb.value=pr.bio||"";
+   if(nn&&document.activeElement!==nn&&!dirty["profile-nickname"])nn.value=pr.nickname||"";
+   if(bb&&document.activeElement!==bb&&!dirty["profile-bio"])bb.value=pr.bio||"";
    if(pr.nickname)document.getElementById("profile-name").textContent=pr.nickname;
    if(pr.bio)document.getElementById("profile-sub").textContent=pr.bio;}
   var fr=localStorage.getItem(k("frame"))||"gold";
   document.getElementById("page-mine").dataset.frame=fr;
   var sn=document.getElementById("mine-ship-name"),sp=document.getElementById("mine-ship-phone"),sa=document.getElementById("mine-ship-addr"),pa=document.getElementById("mine-pi-addr");
   var shipRaw=localStorage.getItem(k("ship"))||"",ship={};try{ship=JSON.parse(shipRaw)||{}}catch(e){ship={addr:shipRaw}}
-  if(sn&&document.activeElement!==sn)sn.value=ship.name||"";
-  if(sp&&document.activeElement!==sp)sp.value=ship.phone||"";
-  if(sa&&document.activeElement!==sa)sa.value=ship.addr||"";
-  if(pa&&document.activeElement!==pa)pa.value=localStorage.getItem(k("piaddr"))||"";
+  if(sn&&document.activeElement!==sn&&!dirty["mine-ship-name"])sn.value=ship.name||"";
+  if(sp&&document.activeElement!==sp&&!dirty["mine-ship-phone"])sp.value=ship.phone||"";
+  if(sa&&document.activeElement!==sa&&!dirty["mine-ship-addr"])sa.value=ship.addr||"";
+  if(pa&&document.activeElement!==pa&&!dirty["mine-pi-addr"])pa.value=localStorage.getItem(k("piaddr"))||"";
   var pkc=(window.wallet&&wallet.pkc)||0,lv=1+Math.floor(pkc/100);
   document.getElementById("mine-level").textContent="Lv."+lv;
  }catch(e){}
@@ -2213,6 +2215,18 @@ if(lo)lo.addEventListener("click",function(){
  try{localStorage.removeItem("pi_token");localStorage.removeItem("pi_login_time")}catch(e){}
  window.accessToken=null;try{user=null}catch(e){}
  toast("已退出登录");location.href="index.html";
+});
+["profile-nickname","profile-bio","mine-ship-name","mine-ship-phone","mine-ship-addr","mine-pi-addr"].forEach(function(id){
+ var el=document.getElementById(id);if(!el)return;
+ el.addEventListener("input",function(){
+  dirty[id]=true;
+  if(!uname())return;
+  try{
+   if(id==="mine-pi-addr")localStorage.setItem(k("piaddr"),el.value.trim());
+   else if(id.indexOf("mine-ship-")===0)localStorage.setItem(k("ship"),JSON.stringify({name:document.getElementById("mine-ship-name").value.trim(),phone:document.getElementById("mine-ship-phone").value.trim(),addr:document.getElementById("mine-ship-addr").value.trim()}));
+   else localStorage.setItem(k("profile"),JSON.stringify({nickname:document.getElementById("profile-nickname").value.trim(),bio:document.getElementById("profile-bio").value.trim()}));
+  }catch(e){}
+ });
 });
 apply();setInterval(function(){if(!document.hidden)apply()},3000);
 })();</script>
