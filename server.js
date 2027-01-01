@@ -333,6 +333,7 @@ function queueMail(to, subject, text) {
 }
 /* 给一批用户名发通知（自动跳过发送者本人、未绑邮箱者、冷却中/超限者），异步不阻塞聊天 */
 function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewText) {
+  notifyByWechat(usernames, senderName, kind, convKey, convLabel, previewText);
   if (!mailConfigured()) return;
   const now = Date.now();
   if (now - notifyHour.start >= 3600000) notifyHour = { start: now, count: 0 };
@@ -359,6 +360,12 @@ function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewT
   }
   saveDb();
 }
+/* 微信公众号通知：WX_APPID/WX_SECRET/WX_TEMPLATE_ID，关注后openid绑定 */
+let wxToken={v:"",exp:0};
+function wxConfigured(){return !!(process.env.WX_APPID&&process.env.WX_SECRET&&process.env.WX_TEMPLATE_ID)}
+async function wxAccess(){if(wxToken.v&&Date.now()<wxToken.exp)return wxToken.v;const r=await fetch("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid="+encodeURIComponent(process.env.WX_APPID)+"&secret="+encodeURIComponent(process.env.WX_SECRET));const d=await r.json();if(!d.access_token)throw new Error("微信token失败"+(d.errmsg||""));wxToken={v:d.access_token,exp:Date.now()+(d.expires_in-300)*1000};return wxToken.v}
+async function sendWx(openid,title,body){const t=await wxAccess();const r=await fetch("https://api.weixin.qq.com/cgi-bin/message/template/send?access_token="+t,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({touser:openid,template_id:process.env.WX_TEMPLATE_ID,data:{first:{value:title},keyword1:{value:body.slice(0,60)},keyword2:{value:new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})},remark:{value:"打开派酷查看"}}})});const d=await r.json();if(d.errcode)throw new Error("微信发送失败"+d.errcode+d.errmsg)}
+function notifyByWechat(names,sender,kind,key,label,preview){if(!wxConfigured())return;const now=Date.now(),cd=NOTIFY_COOLDOWN[kind]||300000;for(const name of names||[]){if(!name||name===sender)continue;const u=Object.values(db.users).find(x=>x.username===name);if(!u||!u.wxOpenid)continue;u.wxLast=u.wxLast||{};if(now-(u.wxLast[key]||0)<cd)continue;u.wxLast[key]=now;sendWx(u.wxOpenid,"派酷社区新消息",sender+"在"+label+"："+notifyPreview(preview)).catch(e=>console.error("wx notify",name,e.message))}saveDb()}
 app.post("/api/notify/bind", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
