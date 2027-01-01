@@ -2645,12 +2645,16 @@ html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-sc
 #page-shop .crb-coin{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff7cc,#ffd166 42%,#f59e0b 72%,#b45309);color:#7c2d12;font-size:10px;font-weight:1000;letter-spacing:.2px;border:2px solid #fff3c4;box-shadow:0 0 0 3px rgba(255,209,102,.25),0 4px 12px rgba(0,0,0,.32),inset 0 -3px 6px rgba(146,64,14,.45);animation:crbPulse 1.8s ease-in-out infinite}
 #page-shop .crb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.18}
 #page-shop .crb-main b{font-size:14px;font-weight:1000;letter-spacing:.2px;text-shadow:0 1px 5px rgba(0,0,0,.45);white-space:nowrap}
-#page-shop .crb-main small{font-size:11px;font-weight:800;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+#page-shop .crb-main small{font-size:11px;font-weight:800;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+#page-shop .crb-marquee{display:inline-flex;white-space:nowrap;will-change:transform}
+#page-shop .crb-marquee>span{padding-right:30px}
+#page-shop .crb-marquee.crb-scrolling{animation:crbMarquee 7s linear infinite}
+@keyframes crbMarquee{to{transform:translateX(-50%)}}
 #page-shop .crb-go{flex:none;padding:6px 8px;border-radius:999px;background:linear-gradient(180deg,#fff3c4,#ffd166);color:#7c2d12;font-size:12px;font-weight:1000;box-shadow:0 3px 0 #b45309,0 6px 14px rgba(0,0,0,.28)}
 @keyframes crbShine{0%,58%{left:-28%}88%,100%{left:118%}}
 @keyframes crbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-html.pk-scrolling #page-shop #chat-reward-banner::after,html.pk-scrolling #page-shop .crb-coin{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){#page-shop #chat-reward-banner::after,#page-shop .crb-coin{animation:none}}
+html.pk-scrolling #page-shop #chat-reward-banner::after,html.pk-scrolling #page-shop .crb-coin,html.pk-scrolling #page-shop .crb-marquee{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#page-shop #chat-reward-banner::after,#page-shop .crb-coin,#page-shop .crb-marquee{animation:none}}
 </style>
 <script>/* 社区聊天积分：首页小横幅 + 每日进广场领 5 + 广场/群聊每条 1，社区每天最高 10，与游戏分开 */
 (function(){
@@ -2660,13 +2664,28 @@ html.pk-scrolling #page-shop #chat-reward-banner::after,html.pk-scrolling #page-
   var claiming=false,claimedKey='';
   function token(){try{return window.accessToken||localStorage.getItem('pi_token')||''}catch(e){return window.accessToken||''}}
   function me(){try{return (window.user&&user.username)||localStorage.getItem('pi_user')||''}catch(e){return ''}}
+  var lastStatusText='';
+  function setStatusText(txt){
+    if(!statusEl)return;
+    lastStatusText=txt;
+    var safe=String(txt).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    statusEl.innerHTML='<span class="crb-marquee"><span>'+safe+'</span><span aria-hidden="true">'+safe+'</span></span>';
+    requestAnimationFrame(function(){
+      var mq=statusEl.querySelector('.crb-marquee');if(!mq)return;
+      var first=mq.children[0],second=mq.children[1];
+      if(first&&statusEl.clientWidth&&first.scrollWidth-30>statusEl.clientWidth){mq.classList.add('crb-scrolling')}
+      else if(second){second.style.display='none'}
+    });
+  }
   function setStatus(r){
     if(!r||!statusEl)return;
     var today=Math.min(10,Math.max(0,Number(r.today)||0));
-    if(today>=10)statusEl.textContent='今日社区积分已满 10/10 PKC · 明天再来';
-    else if(r.enterClaimed)statusEl.textContent='今日已得 '+today+'/10 PKC · 聊天每条再 +1';
-    else statusEl.textContent='进广场 +5 · 每条聊天 +1 · 每天最高 10 PKC';
+    if(today>=10)setStatusText('今日社区积分已满 10/10 PKC · 明天再来');
+    else if(r.enterClaimed)setStatusText('今日已得 '+today+'/10 PKC · 聊天每条再 +1 · 每天最高 10 PKC');
+    else setStatusText('进广场 +5 · 每条聊天 +1 · 每天最高 10 PKC');
   }
+  if(statusEl)setStatusText(statusEl.textContent.trim());
+  window.addEventListener('resize',function(){if(lastStatusText)setStatusText(lastStatusText)});
   function toast(msg){if(window.showToast)showToast(msg)}
   async function postReward(path){
     var tk=token();if(!tk)return null;
