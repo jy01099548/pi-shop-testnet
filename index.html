@@ -2499,9 +2499,12 @@ html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-sc
 })();
 </script>
 <script>
-/* 微信/邮箱通知绑定入口：按 Pi 账号存本地，服务页卡片显示绑定状态 */
+/* 微信/邮箱通知绑定：本地保存 + 同步服务端（服务端用 SMTP 发绑定邮箱，关App也能收到） */
 (function(){
   function me(){try{return localStorage.getItem("pi_user")||""}catch(e){return ""}}
+  function tok(){try{return window.accessToken||localStorage.getItem("pi_token")||""}catch(e){return ""}}
+  function api(path,body){return fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({accessToken:tok()},body||{}))}).then(function(r){return r.json()})}
+  function syncToServer(email,wechat){if(!tok())return Promise.resolve(null);return api("/api/notify/bind",{email:email||"",wechat:wechat||""}).catch(function(){return null})}
   function key(){return "pkc_notify_bind_"+me()}
   function getBind(){if(!me())return null;try{return JSON.parse(localStorage.getItem(key())||"null")}catch(e){return null}}
   function mask(v){v=String(v||"");if(v.indexOf("@")>0){var a=v.split("@");return a[0].slice(0,2)+"***@"+a[1]}return v.length>4?v.slice(0,2)+"***"+v.slice(-2):v}
@@ -2525,6 +2528,7 @@ html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-sc
       +'<input id="nb-wechat" type="text" placeholder="填写你的微信号" value="'+String(d.wechat||"").replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:none;border-radius:14px;font-size:16px;outline:none">'
       +'<div id="nb-status" style="min-height:20px;margin-top:10px;font-size:13px;color:#ede9fe">'+((d.email||d.wechat)?("已绑定："+[d.email?("邮箱 "+mask(d.email)):"",d.wechat?("微信 "+mask(d.wechat)):""].filter(Boolean).join(" · ")):"还没绑定，填一个就能收到提醒")+'</div>'
       +'<button type="button" id="nb-save" style="width:100%;margin-top:8px;padding:14px;border:none;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#7c2d12;font-weight:900;font-size:16px;box-shadow:0 5px 0 #92400e">保存绑定</button>'
+      +(d.email?'<button type="button" id="nb-test" style="width:100%;margin-top:10px;padding:11px;border:1px solid rgba(255,209,102,.9);border-radius:999px;background:rgba(255,209,102,.18);color:#fde68a;font-weight:800">发送测试邮件到我的邮箱</button>':"")
       +((d.email||d.wechat)?'<button type="button" id="nb-unbind" style="width:100%;margin-top:10px;padding:11px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:transparent;color:#fff;font-weight:800">解除绑定</button>':"")
       +'<div style="margin-top:10px;font-size:12px;color:#ddd6fe;text-align:center">只用于新消息提醒，不公开显示</div></div>';
     document.body.appendChild(m);
@@ -2537,13 +2541,32 @@ html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-sc
       if(!email&&!wechat){st.textContent="邮箱和微信至少填一个";return}
       if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){st.textContent="邮箱格式不对，检查一下";return}
       try{localStorage.setItem(key(),JSON.stringify({email:email,wechat:wechat,updatedAt:Date.now()}))}catch(e){}
-      refreshBadge();close();
-      if(window.showToast)showToast("已绑定通知："+[email?"邮箱":"",wechat?"微信":""].filter(Boolean).join(" + "));
+      refreshBadge();
+      st.textContent="正在同步到服务器…";
+      syncToServer(email,wechat).then(function(r){
+        close();
+        if(r&&r.ok){if(window.showToast)showToast(email?(r.smtpConfigured?"已绑定，邮箱通知已开通":"已绑定（服务器还没配发信）"):"已保存微信号（微信通知待开通）")}
+        else if(window.showToast)showToast("已存本地，同步服务器失败，稍后重开再保存一次");
+      });
+    };
+    var test=m.querySelector("#nb-test");
+    if(test)test.onclick=function(){
+      var st=m.querySelector("#nb-status");st.textContent="正在发送测试邮件…";test.disabled=true;
+      syncToServer(d.email||"",d.wechat||"").then(function(){return api("/api/notify/test",{})}).then(function(r){
+        test.disabled=false;
+        st.textContent=r&&r.ok?("测试邮件已发到 "+r.email+"，去邮箱看看（没收到查垃圾箱）"):("发送失败："+((r&&r.error)||"网络错误"));
+      }).catch(function(){test.disabled=false;st.textContent="发送失败：网络错误"});
     };
     var un=m.querySelector("#nb-unbind");
-    if(un)un.onclick=function(){try{localStorage.removeItem(key())}catch(e){}refreshBadge();close();if(window.showToast)showToast("已解除通知绑定")};
+    if(un)un.onclick=function(){try{localStorage.removeItem(key())}catch(e){}syncToServer("","");refreshBadge();close();if(window.showToast)showToast("已解除通知绑定")};
   };
   refreshBadge();setInterval(refreshBadge,3000);
+  /* 已有本地绑定自动迁移到服务端（每账号只同步一次，之后以保存/解除为准） */
+  var migrated={};
+  setInterval(function(){
+    var d=getBind();if(!d||(!d.email&&!d.wechat)||!tok()||migrated[me()])return;
+    migrated[me()]=1;syncToServer(d.email||"",d.wechat||"");
+  },4000);
 })();
 </script>
 

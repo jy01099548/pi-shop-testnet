@@ -1,5 +1,7 @@
 import express from "express";
 import fs from "fs";
+import tls from "tls";
+import net from "net";
 import PiNetworkPkg from "pi-backend";
 const PiNetwork = PiNetworkPkg.default || PiNetworkPkg;
 const app = express();
@@ -85,6 +87,129 @@ async function verifyUser(accessToken) {
   const me = await r.json();
   return me && me.uid ? me : null;
 }
+
+/* ===== 邮箱通知：SMTP_USER/SMTP_PASS（QQ邮箱授权码）发绑定邮箱，广场/群/私聊新消息提醒 =====
+   防刷限频：同一收件人同一会话冷却（广场30分钟/群5分钟/私聊2分钟），每人每天最多20封，
+   全站每小时最多120封，发送串行排队。微信号只存档，暂无发送通道。 */
+const SMTP_USER = () => (process.env.SMTP_USER || "").trim();
+const SMTP_PASS = () => (process.env.SMTP_PASS || "").trim();
+const SMTP_HOST = () => (process.env.SMTP_HOST || "smtp.qq.com").trim();
+const SMTP_PORT = () => Number(process.env.SMTP_PORT) || 465;
+const NOTIFY_DAILY_CAP = 20, NOTIFY_HOURLY_CAP = 120;
+const NOTIFY_COOLDOWN = { plaza: 30 * 60000, group: 5 * 60000, dm: 2 * 60000, test: 60000 };
+let notifyHour = { start: 0, count: 0 };
+let mailQueue = Promise.resolve(), mailQueued = 0;
+function smtpConfigured() { return !!(SMTP_USER() && SMTP_PASS()); }
+function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "")) && String(e).length <= 80; }
+function maskEmail(e) { const a = String(e || "").split("@"); return a.length === 2 ? a[0].slice(0, 2) + "***@" + a[1] : ""; }
+function notifyPreview(text) {
+  let t = String(text || "");
+  if (/data:image\//.test(t) || /^\[图片/.test(t)) return "[图片]";
+  t = t.replace(/data:[^\s]+/g, "[附件]").replace(/\s+/g, " ").trim();
+  return t.length > 80 ? t.slice(0, 80) + "…" : (t || "[新消息]");
+}
+function sendSmtpMail(to, subject, text) {
+  return new Promise((resolve, reject) => {
+    const user = SMTP_USER(), pass = SMTP_PASS();
+    if (!user || !pass) return reject(new Error("SMTP未配置"));
+    const port = SMTP_PORT(), host = SMTP_HOST();
+    const sock = port === 465
+      ? tls.connect({ host, port, servername: host })
+      : net.connect({ host, port });
+    let buf = "", step = 0, done = false;
+    const timer = setTimeout(() => finish(new Error("SMTP超时")), 20000);
+    function finish(err) { if (done) return; done = true; clearTimeout(timer); try { sock.destroy(); } catch (e) {} err ? reject(err) : resolve(true); }
+    sock.on("error", finish);
+    const b64 = s => Buffer.from(String(s), "utf8").toString("base64");
+    const body = ["From: =?UTF-8?B?" + b64("派酷社区") + "?= <" + user + ">",
+      "To: <" + to + ">",
+      "Subject: =?UTF-8?B?" + b64(subject) + "?=",
+      "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64", "", b64(text), "."].join("\r\n") + "\r\n";
+    const cmds = ["EHLO paiku.local", "AUTH LOGIN", b64(user), b64(pass),
+      "MAIL FROM:<" + user + ">", "RCPT TO:<" + to + ">", "DATA", body, "QUIT"];
+    sock.on("data", chunk => {
+      buf += chunk.toString("utf8");
+      let idx;
+      while ((idx = buf.indexOf("\r\n")) >= 0) {
+        const line = buf.slice(0, idx); buf = buf.slice(idx + 2);
+        if (/^\d{3}-/.test(line)) continue; /* 多行响应未结束 */
+        const code = Number(line.slice(0, 3));
+        if (code >= 400) return finish(new Error("SMTP " + line.slice(0, 80)));
+        if (step >= cmds.length) return finish(null);
+        sock.write(cmds[step++] + "\r\n");
+        if (step >= cmds.length) return finish(null);
+      }
+    });
+  });
+}
+function queueMail(to, subject, text) {
+  if (mailQueued >= 50) return Promise.reject(new Error("邮件队列已满"));
+  mailQueued++;
+  const job = mailQueue.then(() => sendSmtpMail(to, subject, text));
+  mailQueue = job.catch(() => {}).then(() => { mailQueued--; });
+  return job;
+}
+/* 给一批用户名发通知（自动跳过发送者本人、未绑邮箱者、冷却中/超限者），异步不阻塞聊天 */
+function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewText) {
+  if (!smtpConfigured()) return;
+  const now = Date.now();
+  if (now - notifyHour.start >= 3600000) notifyHour = { start: now, count: 0 };
+  const day = new Date().toLocaleDateString("zh-CN", { timeZone: "Asia/Shanghai" });
+  const cooldown = NOTIFY_COOLDOWN[kind] || 5 * 60000;
+  const seen = new Set();
+  for (const name of usernames || []) {
+    if (!name || name === senderName || seen.has(name)) continue;
+    seen.add(name);
+    if (notifyHour.count >= NOTIFY_HOURLY_CAP) break;
+    const u = Object.values(db.users).find(x => x.username === name);
+    if (!u || !validEmail(u.notifyEmail)) continue;
+    if (u.notifyDay !== day) { u.notifyDay = day; u.notifyToday = 0; }
+    if ((u.notifyToday || 0) >= NOTIFY_DAILY_CAP) continue;
+    u.notifyLast = u.notifyLast || {};
+    if (now - (u.notifyLast[convKey] || 0) < cooldown) continue;
+    u.notifyLast[convKey] = now;
+    u.notifyToday = (u.notifyToday || 0) + 1;
+    notifyHour.count++;
+    const subject = "【派酷社区】" + convLabel + "有新消息";
+    const text = senderName + " 在「" + convLabel + "」发了新消息：\n\n" + notifyPreview(previewText) +
+      "\n\n打开 Pi 浏览器里的派酷应用，进「服务」就能看。\n（同一会话短时间内只提醒一次，每天最多 " + NOTIFY_DAILY_CAP + " 封；不想收可在服务页解除邮箱绑定）";
+    queueMail(u.notifyEmail, subject, text).catch(e => console.log("notify mail fail", name, String(e && e.message || e).slice(0, 100)));
+  }
+  saveDb();
+}
+app.post("/api/notify/bind", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const email = String(req.body.email || "").trim().slice(0, 80);
+  const wechat = String(req.body.wechat || "").trim().slice(0, 40);
+  if (email && !validEmail(email)) return res.json({ ok: false, error: "邮箱格式不对" });
+  const u = getUser(me.uid, me.username);
+  u.notifyEmail = email; u.notifyWechat = wechat;
+  saveDb();
+  res.json({ ok: true, email: maskEmail(email), wechat: wechat ? wechat.slice(0, 2) + "***" : "", smtpConfigured: smtpConfigured() });
+});
+app.post("/api/notify/status", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username);
+  res.json({ ok: true, bound: !!u.notifyEmail, email: maskEmail(u.notifyEmail), wechat: u.notifyWechat ? String(u.notifyWechat).slice(0, 2) + "***" : "", smtpConfigured: smtpConfigured() });
+});
+app.post("/api/notify/test", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username);
+  if (!validEmail(u.notifyEmail)) return res.json({ ok: false, error: "先绑定邮箱再发测试" });
+  if (!smtpConfigured()) return res.json({ ok: false, error: "服务器还没配 SMTP_USER/SMTP_PASS" });
+  const now = Date.now();
+  u.notifyLast = u.notifyLast || {};
+  if (now - (u.notifyLast.test || 0) < NOTIFY_COOLDOWN.test) return res.json({ ok: false, error: "测试邮件1分钟只能发一次" });
+  u.notifyLast.test = now; saveDb();
+  try {
+    await queueMail(u.notifyEmail, "【派酷社区】邮箱通知测试", "这是一封测试邮件。\n\n收到它说明邮箱通知已开通：广场、群聊、私聊有新消息时，会发到这个邮箱提醒你。");
+    res.json({ ok: true, email: maskEmail(u.notifyEmail) });
+  } catch (e) { res.json({ ok: false, error: "发送失败：" + String(e && e.message || e).slice(0, 80) }); }
+});
 
 app.post("/api/wallet", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
@@ -313,6 +438,7 @@ app.post("/api/plaza/send", async (req,res)=>{
   if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
   const chatReward=grantChatReward(pu,1,"社区聊天奖励");
   saveDb(); res.json({ok:true,chatReward});
+  notifyByEmail(Object.values(db.users).map(x=>x.username),me.username,"plaza","plaza","派酷社区广场",text);
 });
 
 app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});const ru=getUser(me.uid,me.username);if(!ru.records)ru.records=[];let refundMsg="撤回消息";if(m.type==="redpacket"&&m.rp&&db.redpackets&&db.redpackets[m.rp]){const rp=db.redpackets[m.rp];if(!rp.refunded){const left=Math.round((rp.left||0)*100)/100;if(left>0){if(rp.currency==="PKU")ru.pku=(ru.pku||0)+left;else ru.pkc=(ru.pkc||0)+left;refundMsg="撤回红包退回 +"+left+" "+(rp.currency||"PKC")}rp.refunded=true;rp.left=0}}m.text="你撤回了一条消息";m.type="recall";ru.records.unshift(stamp([refundMsg,""]));saveDb();res.json({ok:true})});
@@ -333,6 +459,9 @@ app.post("/api/redpacket/send", async (req,res)=>{
   const id="rp"+Date.now(); db.redpackets[id]={from:me.username,to:req.body.to||"",amount,left:amount,count,leftCount:count,claimed:{},currency:cur,mode};
   const bless=String(req.body.blessing||"恭喜发财，大吉大利").slice(0,30); const rpMsg={name:me.username,text:bless+"｜"+amount+" "+cur+"（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）",type:"redpacket",rp:id,blessing:bless,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})};if(req.body.to){if(!db.dms)db.dms=[];db.dms.push({from:me.username,to:req.body.to,text:rpMsg.text,type:"redpacket",rp:id,blessing:bless,time:rpMsg.time})}else if(req.body.group){var g=(db.groups||[]).find(function(x){return x.id===req.body.group});if(g){if(!g.msgs)g.msgs=[];g.msgs.push(rpMsg)}}else db.plaza.push(rpMsg);
   u.records.unshift(stamp(["发红包（"+count+"个，"+(mode==="equal"?"平均分":"拼手气")+"）","-"+amount+" "+cur])); saveDb(); res.json({ok:true,...walletView(u)});
+  if(req.body.to)notifyByEmail([req.body.to],me.username,"dm","dm:"+me.username,"私聊","发了一个红包："+bless);
+  else if(req.body.group){var _g=(db.groups||[]).find(function(x){return x.id===req.body.group});if(_g)notifyByEmail(_g.members,me.username,"group","group:"+_g.id,"群聊「"+_g.name+"」","发了一个红包："+bless);}
+  else notifyByEmail(Object.values(db.users).map(x=>x.username),me.username,"plaza","plaza","派酷社区广场","发了一个红包："+bless);
 });
 function dispName(n){var uu=Object.values(db.users).find(function(x){return x.username===n});return (uu&&uu.profile&&uu.profile.nickname)||n}
 function backfillClaim(rp){if(!rp.claimList)rp.claimList=[];Object.keys(rp.claimed||{}).forEach(function(n){var uu=Object.values(db.users).find(function(x){return x.username===n});var av=uu&&uu.profile?uu.profile.avatar||"":"";var ex=rp.claimList.find(function(x){return x.orig===n||x.name===n});if(!ex)rp.claimList.push({name:dispName(n),orig:n,avatar:av,got:rp.claimed[n],time:""});else{ex.orig=n;ex.name=dispName(n);if(av)ex.avatar=av}})}
@@ -376,6 +505,7 @@ app.post("/api/dm/send", async (req,res)=>{
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
   if(!db.dms)db.dms=[]; db.dms.push({id:"dm"+Date.now(),from:me.username,to,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   if(db.dms.length>1000)db.dms=db.dms.slice(-1000); saveDb(); res.json({ok:true});
+  notifyByEmail([to],me.username,"dm","dm:"+me.username,"私聊",text);
 });
 app.post("/api/dm/list", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
@@ -410,6 +540,7 @@ app.post("/api/group/send", async (req,res)=>{
   if(g.msgs.length>200)g.msgs=g.msgs.slice(-200);
   const chatReward=grantChatReward(u,1,"社区聊天奖励");
   saveDb(); res.json({ok:true,chatReward});
+  notifyByEmail(g.members,me.username,"group","group:"+g.id,"群聊「"+g.name+"」",text);
 });
 app.post("/api/group/upgrade", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
