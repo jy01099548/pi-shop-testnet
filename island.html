@@ -318,7 +318,7 @@
     <div class="swatches" id="skinSwatches"></div>
     <button class="bigbtn" id="btnLogin">派账号登录 · 添加我的角色</button>
     <button class="ghostbtn" id="btnGuest">先以游客 Skye 逛逛</button>
-    <div class="finePrint">岛上玩法：收集星果 · 钓鱼 · 挖宝藏 · 环岛竞速 · 做任务赚 PKC · 商店买 NFT 装备进背包穿上身。演示大厅，角色与资产保存在本页会话。</div>
+    <div class="finePrint">岛上玩法：收集星果 · 钓鱼 · 挖宝藏 · 环岛竞速 · 做任务赚 PKC · 商店买 NFT 装备进背包穿上身。角色按派账号保存在本机，下次登录自动加载，不用重新创建。</div>
   </div>
 </div>
 <div id="panel" class="hidden">
@@ -2640,7 +2640,7 @@ function loadRealPkc(){
   if(!tk){pkcKnown=false;updateHUD();return;}
   fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:tk})})
     .then(function(r){return r.json();})
-    .then(function(d){if(d&&d.ok&&isFinite(Number(d.pkc))){pkc=Number(d.pkc);pkcKnown=true;}else{pkcKnown=false;}updateHUD();})
+    .then(function(d){if(d&&d.ok&&isFinite(Number(d.pkc))){pkc=Number(d.pkc);pkcKnown=true;}else{pkcKnown=false;}updateHUD();if(d&&d.ok&&d.username)syncIslandCharWithWalletUser(String(d.username));})
     .catch(function(){pkcKnown=false;updateHUD();});
 }
 function updateHUD(){
@@ -2806,6 +2806,7 @@ function renderPanel(){
         '<div style="font-size:12px;color:#bfeaf5">'+spName+(r.controlling?" · 当前控制":" · 在岛上自由活动")+'</div></div>'+
         (r.controlling?'<span class="nftTag">控制中</span>':'<button class="claimBtn" data-switch="'+i+'">切换控制</button>')+'</div>';
     });
+    if(playerCfg.piName)html+='<button class="ghostbtn" id="btnRecreateChar">重新创建我的角色</button>';
     html+='<div class="secTitle">再添加一个派账号角色</div>';
     html+='<input class="txtInput" id="addPiName" maxlength="20" placeholder="派账号用户名">';
     html+='<div class="fieldLabel">角色类型</div><div class="chips" id="addSpecies"></div>';
@@ -2871,6 +2872,8 @@ function renderPanel(){
   body.querySelectorAll("[data-switch]").forEach(function(b){
     b.addEventListener("click",function(){switchCharacter(parseInt(b.getAttribute("data-switch"),10));});
   });
+  var recreateBtn=$("btnRecreateChar");
+  if(recreateBtn)recreateBtn.addEventListener("click",recreateMyChar);
   if(currentTab==="char")initAddCharForm();
 }
 function showDetail(id){
@@ -2976,6 +2979,130 @@ function copyLook(target,draft){
   target.species=draft.species;target.color=draft.color;target.gender=draft.gender;
   target.hair=draft.hair;target.outfit=draft.outfit;target.skin=draft.skin;return target;
 }
+
+/* ---------- 角色保存：按 pi_user 隔离，下次自动加载 ---------- */
+function islandCharKey(user){return "pkc_island_char_"+user;}
+function currentPiUser(){
+  try{return (localStorage.getItem("pi_user")||"").trim().replace(/^@/,"");}catch(e){return "";}
+}
+function cleanCharCfg(raw,fallbackUser){
+  if(!raw||typeof raw!=="object")return null;
+  var piName=String(raw.piName||fallbackUser||"").trim().replace(/^@/,"");
+  if(!piName)return null;
+  function pickId(list,v,def){return list.some(function(x){return x.id===v;})?v:def;}
+  function pickNum(v,def){v=Number(v);return isFinite(v)?v:def;}
+  return {name:String(raw.name||piName).slice(0,14),piName:piName,
+    species:pickId(SPECIES,raw.species,"human"),color:pickNum(raw.color,0x4a2c18),
+    gender:raw.gender==="female"?"female":"male",hair:pickId(HAIR_STYLES,raw.hair,"short"),
+    outfit:pickNum(raw.outfit,0x8b46d6),skin:pickNum(raw.skin,0xf7cfa5)};
+}
+function loadIslandRecord(user){
+  user=String(user||"").trim().replace(/^@/,"");
+  if(!user)return null;
+  try{
+    var raw=localStorage.getItem(islandCharKey(user));
+    if(!raw)return null;
+    var d=JSON.parse(raw);
+    var main=cleanCharCfg((d&&d.main)||d,user);
+    if(!main||main.piName!==user)return null;
+    var others=(d&&Array.isArray(d.others)?d.others:[])
+      .map(function(c){return cleanCharCfg(c,c&&c.piName);})
+      .filter(function(c){return c&&c.piName!==user;}).slice(0,11);
+    return {main:main,others:others};
+  }catch(e){return null;}
+}
+function saveIslandChar(cfg,others){
+  var clean=cleanCharCfg(cfg,cfg&&cfg.piName);
+  if(!clean)return false;
+  try{
+    var prev=loadIslandRecord(clean.piName);
+    var list=(others||(prev?prev.others:[]))
+      .map(function(c){return cleanCharCfg(c,c&&c.piName);})
+      .filter(function(c){return c&&c.piName!==clean.piName;}).slice(0,11);
+    localStorage.setItem(islandCharKey(clean.piName),
+      JSON.stringify({v:1,main:clean,others:list,updatedAt:Date.now()}));
+    return true;
+  }catch(e){return false;}
+}
+function saveCurrentIslandRoster(){
+  if(!playerCfg.piName)return;
+  var others=roster.filter(function(r){
+    return !r.controlling&&r.cfg&&r.cfg.piName&&r.cfg.piName!==playerCfg.piName;
+  }).map(function(r){return r.cfg;});
+  saveIslandChar(playerCfg,others);
+  roster.forEach(function(r){if(r.cfg&&r.cfg.piName)saveIslandChar(r.cfg);});
+}
+function removeRosterChar(piName){
+  for(var i=roster.length-1;i>=0;i--){
+    if(roster[i].cfg&&roster[i].cfg.piName===piName){
+      if(roster[i].npcRef){
+        scene.remove(roster[i].npcRef.critter.group);
+        var j=npcs.indexOf(roster[i].npcRef);if(j>=0)npcs.splice(j,1);
+      }
+      roster.splice(i,1);
+    }
+  }
+}
+function enterWithSavedChar(record){
+  if(!record||!record.main)return false;
+  var cfg=record.main;
+  roster.slice().forEach(function(r){if(r.cfg&&r.cfg.piName)removeRosterChar(r.cfg.piName);});
+  roster=[];
+  playerCfg=copyLook({name:cfg.name,piName:cfg.piName},cfg);
+  copyLook(draftCfg,cfg);
+  roster.unshift({cfg:copyLook({name:cfg.name,piName:cfg.piName},cfg),controlling:true,npcRef:null});
+  (record.others||[]).slice(0,11).forEach(function(other,i){
+    var ang=i/11*Math.PI*2+0.6;
+    var nx=S.pos.x+Math.cos(ang)*4.5,nz=S.pos.z+Math.sin(ang)*4.5;
+    var npc=spawnNPC(other,nx,nz,14,true);
+    roster.push({cfg:other,controlling:false,npcRef:npc});
+  });
+  rebuildPlayer();startGame();
+  toast("欢迎回来，@"+cfg.piName+"！已加载保存的角色",3600);
+  chatLine("系统","@"+cfg.piName+" 登录上岛，角色已自动加载");
+  return true;
+}
+function tryAutoLoadIslandChar(user){
+  if(S.playing)return false;
+  var u=String(user||currentPiUser()||"").trim().replace(/^@/,"");
+  if(!u)return false;
+  var input=$("piName");
+  if(input){input.value=u;input.readOnly=true;}
+  var record=loadIslandRecord(u);
+  if(record)return enterWithSavedChar(record);
+  return false;
+}
+function syncIslandCharWithWalletUser(username){
+  var u=String(username||"").trim().replace(/^@/,"");
+  if(!u)return;
+  try{localStorage.setItem("pi_user",u);}catch(e){}
+  if(!S.playing){tryAutoLoadIslandChar(u);return;}
+  if(playerCfg.piName){
+    if(playerCfg.piName!==u){
+      var cfg=copyLook({name:playerCfg.name,piName:u},playerCfg);
+      saveIslandChar(cfg,roster.filter(function(r){
+        return r.cfg&&r.cfg.piName&&r.cfg.piName!==u;
+      }).map(function(r){return r.cfg;}));
+    }else{
+      saveCurrentIslandRoster();
+    }
+  }
+}
+function recreateMyChar(){
+  var user=playerCfg.piName||currentPiUser();
+  if(!user){toast("先用派账号登录");return;}
+  try{localStorage.removeItem(islandCharKey(user));}catch(e){}
+  copyLook(draftCfg,playerCfg);
+  $("piName").value=user;
+  $("piName").readOnly=!!currentPiUser();
+  $("nickName").value=playerCfg.name||user;
+  fillCreator($("speciesChips"),$("colorSwatches"),draftCfg,previewDraft,
+    {g:$("genderChips"),h:$("hairChips"),o:$("outfitSwatches"),s:$("skinSwatches")});
+  closePanel();S.playing=false;
+  document.body.classList.add("pre");
+  $("startCard").classList.remove("hidden");
+  toast("改好样子后点登录，新角色会保存",3400);
+}
 function fillCreator(chipsEl,swEl,draft,onChange,extra){
   function again(){fillCreator(chipsEl,swEl,draft,onChange,extra);onChange();}
   chipsEl.innerHTML=SPECIES.map(function(s){
@@ -3033,15 +3160,19 @@ function startGame(){
   audio();updateHUD();
 }
 $("btnLogin").addEventListener("click",function(){
-  var name=$("piName").value.trim().replace(/^@/,"");
+  var name=currentPiUser()||$("piName").value.trim().replace(/^@/,"");
   if(!name){toast("先输入派账号用户名");$("piName").focus();return;}
+  var saved=loadIslandRecord(name);
+  if(saved){enterWithSavedChar(saved);return;}
   var nick=$("nickName").value.trim()||name;
   playerCfg.piName=name;playerCfg.name=nick;
   copyLook(playerCfg,draftCfg);
+  removeRosterChar(name);
   roster.forEach(function(r){r.controlling=false;});
   roster.unshift({cfg:copyLook({name:nick,piName:name},draftCfg),controlling:true,npcRef:null});
+  saveCurrentIslandRoster();
   rebuildPlayer();startGame();
-  toast("欢迎上岛，@"+name+"！你的角色已添加到小岛",3600);
+  toast("欢迎上岛，@"+name+"！角色已保存，下次自动加载",3600);
   chatLine("系统","@"+name+" 用派账号登录，角色已上岛");
   burst(new THREE.Vector3(S.pos.x,S.pos.y+2,S.pos.z),70,3.4,5,[0xffd166,0xc482ff,0x8fe3f5],1.5,4.5);
   setTimeout(function(){toast("左上角商店买 NFT，任务页赚 PKC");},3800);
@@ -3053,6 +3184,7 @@ $("btnGuest").addEventListener("click",function(){
   rebuildPlayer();startGame();
   toast("游客模式：在「角色」页随时用派账号添加角色",3400);
 });
+tryAutoLoadIslandChar();
 function initAddCharForm(){
   fillCreator($("addSpecies"),$("addColors"),addDraft,function(){},
     {g:$("addGender"),h:$("addHair"),o:$("addOutfit"),s:$("addSkin")});
@@ -3065,6 +3197,7 @@ function initAddCharForm(){
     var nx=S.pos.x+Math.cos(ang)*4,nz=S.pos.z+Math.sin(ang)*4;
     var npc=spawnNPC(cfg,nx,nz,14,true);
     roster.push({cfg:cfg,controlling:false,npcRef:npc});
+    saveIslandChar(cfg);saveCurrentIslandRoster();
     sfx.levelup();
     burst(new THREE.Vector3(nx,terrainH(nx,nz)+2,nz),60,3,4.6,[0xffd166,0xc482ff,0xffffff],1.4,4.5);
     toast("@"+name+" 的角色已添加到小岛，就在你身边！",3600);
@@ -3091,6 +3224,7 @@ function switchCharacter(idx){
     target.npcRef=null;
   }
   playerCfg=copyLook({name:target.cfg.name,piName:target.cfg.piName},target.cfg);
+  saveCurrentIslandRoster();
   rebuildPlayer();updateHUD();closePanel();
   toast("现在控制 @"+(playerCfg.piName||playerCfg.name));
   sfx.equip();
