@@ -1752,8 +1752,9 @@ document.getElementById("withdraw-amt").addEventListener("input",function(){
 var pendingAvatar="";
 function applyProfile(pr){
   if(pr.avatar){document.getElementById("profile-avatar").src=pr.avatar;document.getElementById("avatar-preview").src=pr.avatar;}
-  if(pr.nickname){document.getElementById("profile-nickname").value=pr.nickname;document.getElementById("profile-name").textContent=pr.nickname;}
-  if(pr.bio){document.getElementById("profile-bio").value=pr.bio;document.getElementById("profile-sub").textContent=pr.bio;}
+  var _nn=document.getElementById("profile-nickname"),_bb=document.getElementById("profile-bio");
+  if(pr.nickname){if(_nn&&!_nn.value&&document.activeElement!==_nn)_nn.value=pr.nickname;document.getElementById("profile-name").textContent=pr.nickname;}
+  if(pr.bio){if(_bb&&!_bb.value&&document.activeElement!==_bb)_bb.value=pr.bio;document.getElementById("profile-sub").textContent=pr.bio;}
 }
 document.getElementById("avatar-input").addEventListener("change",function(){
   var file=this.files&&this.files[0];if(!file)return;
@@ -2158,23 +2159,34 @@ function k(n){return "pkc_mine_"+n+"_"+uname()}
 function toast(m){if(window.showToast)showToast(m)}
 var dirty={},lastU="";
 function apply(){
- var u=uname();if(!u)return;
- if(u!==lastU){dirty={};lastU=u}
+ var u=uname();
+ if(!u){try{var _p=JSON.parse(localStorage.getItem("pkc_mine_ship_pending")||"null");
+  if(_p){var _sn=document.getElementById("mine-ship-name"),_sp=document.getElementById("mine-ship-phone"),_sa=document.getElementById("mine-ship-addr");
+   if(_sn&&!_sn.value)_sn.value=_p.name||"";if(_sp&&!_sp.value)_sp.value=_p.phone||"";if(_sa&&!_sa.value)_sa.value=_p.addr||"";}
+ }catch(e){}return;}
+ if(u!==lastU){lastU=u;
+  /* 账号名刚确定/变化: 把已输入内容存到该账号, 绝不清 dirty 覆盖输入框 */
+  try{var _pend=localStorage.getItem("pkc_mine_ship_pending");
+   if(_pend&&!localStorage.getItem(k("ship")))localStorage.setItem(k("ship"),_pend);
+   if(dirty["mine-ship-name"]||dirty["mine-ship-phone"]||dirty["mine-ship-addr"])
+    localStorage.setItem(k("ship"),JSON.stringify({name:document.getElementById("mine-ship-name").value,phone:document.getElementById("mine-ship-phone").value,addr:document.getElementById("mine-ship-addr").value}));
+  }catch(e){}
+ }
  try{
   var pr=JSON.parse(localStorage.getItem(k("profile"))||"null");
   if(pr){var nn=document.getElementById("profile-nickname"),bb=document.getElementById("profile-bio");
-   if(nn&&document.activeElement!==nn&&!dirty["profile-nickname"])nn.value=pr.nickname||"";
-   if(bb&&document.activeElement!==bb&&!dirty["profile-bio"])bb.value=pr.bio||"";
+   if(nn&&!nn.value&&document.activeElement!==nn&&!dirty["profile-nickname"])nn.value=pr.nickname||"";
+   if(bb&&!bb.value&&document.activeElement!==bb&&!dirty["profile-bio"])bb.value=pr.bio||"";
    if(pr.nickname)document.getElementById("profile-name").textContent=pr.nickname;
    if(pr.bio)document.getElementById("profile-sub").textContent=pr.bio;}
   var fr=localStorage.getItem(k("frame"))||"gold";
   document.getElementById("page-mine").dataset.frame=fr;
   var sn=document.getElementById("mine-ship-name"),sp=document.getElementById("mine-ship-phone"),sa=document.getElementById("mine-ship-addr"),pa=document.getElementById("mine-pi-addr");
   var shipRaw=localStorage.getItem(k("ship"))||"",ship={};try{ship=JSON.parse(shipRaw)||{}}catch(e){ship={addr:shipRaw}}
-  if(sn&&document.activeElement!==sn&&!dirty["mine-ship-name"])sn.value=ship.name||"";
-  if(sp&&document.activeElement!==sp&&!dirty["mine-ship-phone"])sp.value=ship.phone||"";
-  if(sa&&document.activeElement!==sa&&!dirty["mine-ship-addr"])sa.value=ship.addr||"";
-  if(pa&&document.activeElement!==pa&&!dirty["mine-pi-addr"])pa.value=localStorage.getItem(k("piaddr"))||"";
+  if(sn&&!sn.value&&document.activeElement!==sn&&!dirty["mine-ship-name"])sn.value=ship.name||"";
+  if(sp&&!sp.value&&document.activeElement!==sp&&!dirty["mine-ship-phone"])sp.value=ship.phone||"";
+  if(sa&&!sa.value&&document.activeElement!==sa&&!dirty["mine-ship-addr"])sa.value=ship.addr||"";
+  if(pa&&!pa.value&&document.activeElement!==pa&&!dirty["mine-pi-addr"])pa.value=localStorage.getItem(k("piaddr"))||"";
   var pkc=(window.wallet&&wallet.pkc)||0,lv=1+Math.floor(pkc/100);
   document.getElementById("mine-level").textContent="Lv."+lv;
  }catch(e){}
@@ -2216,17 +2228,23 @@ if(lo)lo.addEventListener("click",function(){
  window.accessToken=null;try{user=null}catch(e){}
  toast("已退出登录");location.href="index.html";
 });
+function saveNow(id){
+ dirty[id]=true;
+ try{
+  var u=uname();
+  if(id==="mine-pi-addr"){var v=document.getElementById(id).value;if(u)localStorage.setItem(k("piaddr"),v);localStorage.setItem("pkc_mine_piaddr_pending",v)}
+  else if(id.indexOf("mine-ship-")===0){var ship=JSON.stringify({name:document.getElementById("mine-ship-name").value,phone:document.getElementById("mine-ship-phone").value,addr:document.getElementById("mine-ship-addr").value});if(u)localStorage.setItem(k("ship"),ship);localStorage.setItem("pkc_mine_ship_pending",ship)}
+  else{var pr=JSON.stringify({nickname:document.getElementById("profile-nickname").value,bio:document.getElementById("profile-bio").value});if(u)localStorage.setItem(k("profile"),pr);localStorage.setItem("pkc_mine_profile_pending",pr)}
+ }catch(e){}
+}
 ["profile-nickname","profile-bio","mine-ship-name","mine-ship-phone","mine-ship-addr","mine-pi-addr"].forEach(function(id){
  var el=document.getElementById(id);if(!el)return;
- el.addEventListener("input",function(){
-  dirty[id]=true;
-  if(!uname())return;
-  try{
-   if(id==="mine-pi-addr")localStorage.setItem(k("piaddr"),el.value.trim());
-   else if(id.indexOf("mine-ship-")===0)localStorage.setItem(k("ship"),JSON.stringify({name:document.getElementById("mine-ship-name").value.trim(),phone:document.getElementById("mine-ship-phone").value.trim(),addr:document.getElementById("mine-ship-addr").value.trim()}));
-   else localStorage.setItem(k("profile"),JSON.stringify({nickname:document.getElementById("profile-nickname").value.trim(),bio:document.getElementById("profile-bio").value.trim()}));
-  }catch(e){}
+ ["input","change","blur","compositionend"].forEach(function(ev){
+  el.addEventListener(ev,function(){saveNow(id)});
  });
+});
+window.addEventListener("pagehide",function(){
+ ["mine-ship-name","profile-nickname","mine-pi-addr"].forEach(function(id){if(dirty[id])saveNow(id)});
 });
 apply();setInterval(function(){if(!document.hidden)apply()},3000);
 })();</script>
