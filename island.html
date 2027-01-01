@@ -2422,7 +2422,7 @@ function buildEquipment(critter,equippedIds){
 /* ---------- 游戏状态 ---------- */
 var S={playing:false,tour:false,pos:new THREE.Vector3(0,0,45.5),heading:Math.PI,vy:0,
   grounded:true,swimming:false,wet:0,shaking:0,berries:0,time:0,speedSm:0,walkPhase:0,
-  camYaw:0,camPitch:0.4,camDist:11.5,camMode:"standard",camYawOffset:Math.PI,camFollow:true,emote:null,emoteT:0,boostT:0,baitOn:false,
+  moveDirX:0,moveDirZ:-1,camYaw:0,camPitch:0.4,camDist:11.5,camMode:"standard",camYawOffset:Math.PI,camFollow:true,emote:null,emoteT:0,boostT:0,baitOn:false,
   fishing:false,fishNeedle:0,fishDir:1,race:null,district:"派派广场",online:1};
 S.pos.y=terrainH(S.pos.x,S.pos.z);
 /* ---------- 视角：距离预设选择 + 自定义保存（按派账号隔离） ---------- */
@@ -2449,6 +2449,8 @@ function camYawLabel(deg){
   return Math.round(deg)+"°";
 }
 function syncCameraUI(){
+  /* 移动时相机角度不动、人物会转身，方向显示按当前相对角度刷新，避免面板显示旧方向 */
+  S.camYawOffset=normalizeAngle(S.camYaw-S.heading);
   var d=$("camDistRange"),p=$("camPitchRange"),y=$("camYawRange");
   if(!d||!p||!y)return;
   var pitchDeg=Math.round(S.camPitch*180/Math.PI);
@@ -4254,6 +4256,7 @@ function drawMap(){
 /* ---------- 主循环 ---------- */
 var clock=new THREE.Clock();
 var camTarget=new THREE.Vector3(),camPos=new THREE.Vector3(0,8,30),tmpV=new THREE.Vector3();
+var camFocusSm=new THREE.Vector3(0,999,0),camOffsetSm=new THREE.Vector3(0,4,11);
 var ambientChatT=5,onlineT=4,frame=0;
 function nearestBerry(){
   var best=null,bd=1e9;
@@ -4444,10 +4447,14 @@ function step(dt,t){
     while(diff>Math.PI)diff-=Math.PI*2;
     while(diff<-Math.PI)diff+=Math.PI*2;
     S.heading+=diff*Math.min(1,dt*10);
+    /* 方向直移：位移只认摇杆的屏幕方向（左=屏幕左、右=屏幕右、上=远离镜头、下=朝向镜头），
+       不沿人物转身中的朝向走弧线；人物模型单独转身面向移动方向。 */
+    var moveLen=Math.hypot(moveX,moveZ)||1;
+    S.moveDirX=moveX/moveLen;S.moveDirZ=moveZ/moveLen;
   }
   if(S.speedSm>0.05){
-    S.pos.x+=Math.sin(S.heading)*S.speedSm*dt;
-    S.pos.z+=Math.cos(S.heading)*S.speedSm*dt;
+    S.pos.x+=S.moveDirX*S.speedSm*dt;
+    S.pos.z+=S.moveDirZ*S.speedSm*dt;
   }
   var rr2=Math.hypot(S.pos.x,S.pos.z);
   if(rr2>292){S.pos.x*=292/rr2;S.pos.z*=292/rr2;if(S.playing)toast("浪太大了，游回来啦");}
@@ -4738,8 +4745,9 @@ function step(dt,t){
   /* 在线人数只算真实登录玩家，不造假 */
   updateEnv(dt,t);
   updateCombat(dt,t);
-  /* 相机 */
-  if(S.playing&&moving&&drag.id===null){
+  /* 相机：摇杆/键盘移动时不旋转画面，相机角度保持不动、只跟随平移；
+     只有自动逛岛保留镜头跟随转动，拖动画面仍可手动转视角。 */
+  if(S.playing&&S.tour&&moving&&drag.id===null){
     var wantYaw=S.heading+S.camYawOffset+(S.tour?Math.sin(t*0.25)*0.5:0);
     var dy=wantYaw-S.camYaw;
     while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
@@ -4755,10 +4763,19 @@ function step(dt,t){
   var minY=terrainH(tmpV.x,tmpV.z)+1.1;
   if(tmpV.y<minY)tmpV.y=minY;
   if(tmpV.y<WATER_Y+0.8)tmpV.y=WATER_Y+0.8;
-  camPos.lerp(tmpV,Math.min(1,dt*(S.playing?5.5:2.4)));
+  /* 焦点与偏移分开处理：移动时相机与人物同速平移、偏移恒定，画面不转；
+     换视角预设/拖动时偏移平滑过渡。传送距离过大直接吸附，避免镜头横穿全岛。 */
+  if(camFocusSm.distanceTo(camTarget)>25)camFocusSm.copy(camTarget);
+  else if(S.playing){
+    camFocusSm.x=camTarget.x;camFocusSm.z=camTarget.z;
+    camFocusSm.y+=(camTarget.y-camFocusSm.y)*Math.min(1,dt*8);
+  }else camFocusSm.lerp(camTarget,Math.min(1,dt*2.4));
+  tmpV.sub(camTarget);
+  camOffsetSm.lerp(tmpV,Math.min(1,dt*(S.playing?5.5:2.4)));
+  camPos.copy(camFocusSm).add(camOffsetSm);
   if(critter)critter.group.visible=!(S.playing&&S.camDist<2.2);
   camera.position.copy(camPos);
-  camera.lookAt(camTarget);
+  camera.lookAt(camFocusSm);
   /* 阳光跟随 */
   var sp2=envTarget.sunPos;
   sun.position.set(S.pos.x+sp2[0],sp2[1],S.pos.z+sp2[2]);
