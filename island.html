@@ -2315,6 +2315,113 @@ function safeZoneAt(x,z){
   }
   return null;
 }
+/* 安全区边缘：水波透明立体墙屏障（角色自由进出，只挡野怪） */
+var safeBarrierUniforms={uTime:{value:0}};
+var safeBarrierRings=[];
+(function buildSafeBarriers(){
+  var vertexShader=[
+    "uniform float uTime;varying vec2 vUv;varying float vWave;",
+    "void main(){vUv=uv;vec3 p=position;",
+    "float ripple=sin(uv.x*75.398+uTime*2.4)*0.035+sin(uv.y*18.0-uTime*3.1)*0.045;",
+    "vec2 dir=normalize(p.xz+vec2(0.0001));p.xz+=dir*ripple;",
+    "vWave=ripple;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}"
+  ].join("");
+  var fragmentShader=[
+    "uniform float uTime;varying vec2 vUv;varying float vWave;",
+    "void main(){",
+    "float bands=0.5+0.5*sin(vUv.y*42.0-uTime*3.6+sin(vUv.x*75.398+uTime*1.7)*1.4);",
+    "float streaks=0.5+0.5*sin(vUv.x*150.796+sin(vUv.y*22.0-uTime*2.2)*2.0);",
+    "float edge=smoothstep(0.0,0.16,vUv.y)*smoothstep(1.0,0.78,vUv.y);",
+    "float rim=smoothstep(0.86,1.0,vUv.y)+smoothstep(0.14,0.0,vUv.y);",
+    "float sparkle=smoothstep(0.92,1.0,bands*streaks);",
+    "vec3 deep=vec3(0.02,0.55,0.72);vec3 aqua=vec3(0.25,0.95,0.92);vec3 foam=vec3(0.82,1.0,0.98);",
+    "vec3 c=mix(deep,aqua,bands*0.65+streaks*0.2);c=mix(c,foam,sparkle*0.75+rim*0.35);",
+    "float a=(0.10+bands*0.16+streaks*0.07+sparkle*0.28+rim*0.30)*edge;",
+    "gl_FragColor=vec4(c,a);}"
+  ].join("");
+  SAFE_ZONES.forEach(function(sz,idx){
+    var height=idx===0?5.4:4.4;
+    var baseY=terrainH(sz.x,sz.z)-0.35;
+    var group=new THREE.Group();
+    group.position.set(sz.x,baseY,sz.z);
+    [0,-0.22].forEach(function(offset,layer){
+      var wall=new THREE.Mesh(
+        new THREE.CylinderGeometry(sz.r+offset,sz.r+offset,height,96,1,true),
+        new THREE.ShaderMaterial({
+          transparent:true,depthWrite:false,side:THREE.DoubleSide,
+          uniforms:safeBarrierUniforms,vertexShader:vertexShader,fragmentShader:fragmentShader
+        })
+      );
+      wall.position.y=height/2;
+      wall.renderOrder=layer===0?6:5;
+      group.add(wall);
+    });
+    [0.10,height-0.06].forEach(function(y,ringIdx){
+      var ring=new THREE.Mesh(
+        new THREE.TorusGeometry(sz.r,ringIdx===0?0.075:0.055,10,128),
+        new THREE.MeshBasicMaterial({color:ringIdx===0?0x53f2dc:0xb8fff4,transparent:true,opacity:0.72,depthWrite:false})
+      );
+      ring.rotation.x=Math.PI/2;
+      ring.position.y=y;
+      ring.renderOrder=7;
+      ring.userData.baseOpacity=ringIdx===0?0.72:0.58;
+      ring.userData.phase=idx*1.7+ringIdx*2.4;
+      group.add(ring);
+      safeBarrierRings.push(ring);
+    });
+    scene.add(group);
+  });
+})();
+function updateSafeBarriers(t){
+  safeBarrierUniforms.uTime.value=t;
+  safeBarrierRings.forEach(function(ring){
+    var pulse=0.5+0.5*Math.sin(t*2.6+ring.userData.phase);
+    ring.material.opacity=ring.userData.baseOpacity*(0.72+pulse*0.38);
+    var s=1+pulse*0.004;
+    ring.scale.set(s,s,1);
+  });
+}
+/* 野怪只能停在屏障外围；沿墙切向移动保留，不会穿墙或贴墙穿模 */
+function keepMonsterOutside(p,margin){
+  margin=margin==null?0.55:margin;
+  var inside=false,candidates=[];
+  function addCandidate(x,z){
+    for(var i=0;i<SAFE_ZONES.length;i++){
+      var sz=SAFE_ZONES[i];
+      if(Math.hypot(x-sz.x,z-sz.z)<sz.r+margin-0.000001)return;
+    }
+    candidates.push({x:x,z:z,d:Math.hypot(x-p.x,z-p.z)});
+  }
+  for(var i=0;i<SAFE_ZONES.length;i++){
+    var sz=SAFE_ZONES[i];
+    var dx=p.x-sz.x,dz=p.z-sz.z;
+    var d=Math.hypot(dx,dz),minD=sz.r+margin;
+    if(d<minD){
+      inside=true;
+      if(d<0.001){dx=1;dz=0;d=1;}
+      addCandidate(sz.x+dx/d*minD,sz.z+dz/d*minD);
+    }
+  }
+  if(!inside)return p;
+  /* 两个安全区重叠时，径向出口可能落入另一区，再取两道墙的交点出口 */
+  if(SAFE_ZONES.length>1){
+    var a=SAFE_ZONES[0],b=SAFE_ZONES[1];
+    var r1=a.r+margin,r2=b.r+margin;
+    var vx=b.x-a.x,vz=b.z-a.z,dist=Math.hypot(vx,vz);
+    if(dist>0.001&&dist<r1+r2&&dist>Math.abs(r1-r2)){
+      var along=(r1*r1-r2*r2+dist*dist)/(2*dist);
+      var h=Math.sqrt(Math.max(0,r1*r1-along*along));
+      var mx=a.x+vx/dist*along,mz=a.z+vz/dist*along;
+      addCandidate(mx-vz/dist*h,mz+vx/dist*h);
+      addCandidate(mx+vz/dist*h,mz-vx/dist*h);
+    }
+  }
+  if(candidates.length){
+    candidates.sort(function(u,v){return u.d-v.d;});
+    p.x=candidates[0].x;p.z=candidates[0].z;
+  }
+  return p;
+}
 function updateHP(){
   $("hpFill").style.width=clamp(playerHP/playerMaxHP*100,0,100)+"%";
   $("hpFill").style.background=playerHP<30
@@ -2332,6 +2439,7 @@ function spawnMonster(i){
   c.group.scale.set(sc,sc,sc);
   var x=spot[0]+rr(-4,4),z=spot[1]+rr(-4,4);
   if(safeZoneAt(x,z)){x=spot[0];z=spot[1];}
+  var spawnPos=keepMonsterOutside({x:x,z:z},0.8);x=spawnPos.x;z=spawnPos.z;
   c.group.position.set(x,Math.max(terrainH(x,z),0.02),z);
   scene.add(c.group);
   var tag=nameSprite("野怪 Lv."+lv,"打怪爆装备");
@@ -2432,11 +2540,12 @@ function pkAttack(npc){
   }
 }
 function updateCombat(dt,t){
+  updateSafeBarriers(t);
   var sz=S.playing?safeZoneAt(S.pos.x,S.pos.z):null;
   var wasSafe=inSafeZone;
   inSafeZone=!!sz;
   $("safeTag").classList.toggle("hidden",!inSafeZone);
-  if(inSafeZone&&!wasSafe)toast("进入"+sz.name+"：回血中，禁止战斗，野怪进不来",3000);
+  if(inSafeZone&&!wasSafe)toast("穿过水波屏障进入"+sz.name+"：回血中，禁止战斗，野怪只能在外围",3000);
   if(!inSafeZone&&wasSafe&&S.playing)toast("离开安全区：野外有野怪，可 PK，小心！",3000);
   if(inSafeZone&&playerHP<playerMaxHP){
     playerHP=Math.min(playerMaxHP,playerHP+dt*7);updateHP();
@@ -2450,6 +2559,7 @@ function updateCombat(dt,t){
         m.dead=false;m.hp=m.maxHP;m.critter.group.visible=true;
         var x=m.home.x+rr(-5,5),z=m.home.z+rr(-5,5);
         if(safeZoneAt(x,z)){x=m.home.x;z=m.home.z;}
+        var respawnPos=keepMonsterOutside({x:x,z:z},0.8);x=respawnPos.x;z=respawnPos.z;
         m.critter.group.position.set(x,Math.max(terrainH(x,z),0.02),z);
       }
       return;
@@ -2488,6 +2598,7 @@ function updateCombat(dt,t){
         }
       }
     }
+    keepMonsterOutside(p,0.55);
     p.y=Math.max(terrainH(p.x,p.z),0.02);
     m.critter.group.rotation.y=m.heading;
     m.phase+=dt*7;
