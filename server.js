@@ -89,9 +89,13 @@ async function verifyUser(accessToken) {
   return me && me.uid ? me : null;
 }
 
-/* ===== 邮箱通知：SMTP_USER/SMTP_PASS（QQ邮箱授权码）发绑定邮箱，广场/群/私聊新消息提醒 =====
+/* ===== 邮箱通知：优先 Brevo HTTPS API（BREVO_API_KEY/BREVO_SENDER），SMTP 备用 =====
+   Railway 免费/试用/Hobby 版封 SMTP 端口，HTTPS API 不受影响；BREVO_SENDER 必须是
+   Brevo 后台已验证的发件邮箱（单邮箱验证或域名验证）。广场/群/私聊新消息提醒。
    防刷限频：同一收件人同一会话冷却（广场30分钟/群5分钟/私聊2分钟），每人每天最多20封，
    全站每小时最多120封，发送串行排队。微信号只存档，暂无发送通道。 */
+const BREVO_API_KEY = () => (process.env.BREVO_API_KEY || "").trim();
+const BREVO_SENDER = () => (process.env.BREVO_SENDER || "").trim();
 const SMTP_USER = () => (process.env.SMTP_USER || "").trim();
 const SMTP_PASS = () => (process.env.SMTP_PASS || "").replace(/\s+/g, ""); /* 授权码复制时可能带空格，全部去掉 */
 const SMTP_HOST = () => (process.env.SMTP_HOST || "smtp.qq.com").trim();
@@ -100,8 +104,11 @@ const NOTIFY_DAILY_CAP = 20, NOTIFY_HOURLY_CAP = 120;
 const NOTIFY_COOLDOWN = { plaza: 30 * 60000, group: 5 * 60000, dm: 2 * 60000, test: 60000 };
 let notifyHour = { start: 0, count: 0 };
 let mailQueue = Promise.resolve(), mailQueued = 0;
-function smtpConfigured() { return !!(SMTP_USER() && SMTP_PASS()); }
 function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "")) && String(e).length <= 80; }
+function brevoConfigured() { return !!(BREVO_API_KEY() && validEmail(BREVO_SENDER())); }
+function smtpConfigured() { return !!(SMTP_USER() && SMTP_PASS()); }
+function mailConfigured() { return brevoConfigured() || smtpConfigured(); }
+function mailProvider() { return brevoConfigured() ? "brevo" : (smtpConfigured() ? "smtp" : ""); }
 function maskEmail(e) { const a = String(e || "").split("@"); return a.length === 2 ? a[0].slice(0, 2) + "***@" + a[1] : ""; }
 function notifyPreview(text) {
   let t = String(text || "");
@@ -266,18 +273,67 @@ async function sendSmtpMail(to, subject, text) {
   }
   const netFail = failures.every(f => SMTP_NET_CODES.some(c => f.includes(c)));
   throw new Error("SMTP发送失败（" + failures.join("；") + "）" +
-    (netFail ? "；465/587都连不上，Railway免费/试用/Hobby版封SMTP端口，换端口也发不了，需改HTTPS邮件API（如Resend）或升级Pro/迁服务器" : ""));
+    (netFail ? "；465/587都连不上，Railway免费/试用/Hobby版封SMTP端口，换端口也发不了，需配Brevo HTTPS邮件API（BREVO_API_KEY/BREVO_SENDER）或升级Pro/迁服务器" : ""));
+}
+/* Brevo 事务邮件 API：POST https://api.brevo.com/v3/smtp/email，api-key 头鉴权，成功201带messageId */
+async function sendBrevoMail(to, subject, text) {
+  const key = BREVO_API_KEY(), sender = BREVO_SENDER();
+  if (!key || !validEmail(sender)) throw new Error("Brevo未配置（需BREVO_API_KEY和已验证的BREVO_SENDER发件邮箱）");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  let r;
+  try {
+    r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        sender: { email: sender, name: "派酷社区" },
+        to: [{ email: to }],
+        subject: subject,
+        textContent: text
+      }),
+      signal: ctrl.signal
+    });
+  } catch (e) {
+    const msg = e && e.name === "AbortError" ? "Brevo接口15秒无响应" : "Brevo接口连不上：" + describeSmtpError(e);
+    console.error("[brevo] 发送失败", msg.slice(0, 300));
+    throw new Error(msg);
+  } finally { clearTimeout(timer); }
+  const raw = await r.text().catch(() => "");
+  let data = null; try { data = JSON.parse(raw); } catch (e) {}
+  if (!r.ok) {
+    /* Brevo错误体 {code,message}：401=key不对，400多为发件邮箱未验证/收件人不合法 */
+    const detail = data ? ((data.code ? data.code + " " : "") + (data.message || "")) : raw;
+    const msg = "Brevo发送失败 HTTP " + r.status + (detail ? "：" + String(detail).slice(0, 200) : "");
+    console.error("[brevo] 发送失败", msg.slice(0, 300));
+    throw new Error(msg);
+  }
+  console.log("[brevo] 发送成功", "to=" + maskEmail(to), "messageId=" + ((data && data.messageId) || ""));
+  return true;
+}
+/* 优先Brevo，失败且配了SMTP才走SMTP备用（Railway封端口时备用会超时，错误里两个原因都报） */
+async function sendMail(to, subject, text) {
+  if (brevoConfigured()) {
+    try { return await sendBrevoMail(to, subject, text); }
+    catch (e) {
+      if (!smtpConfigured()) throw e;
+      try { return await sendSmtpMail(to, subject, text); }
+      catch (e2) { throw new Error(describeSmtpError(e) + "；SMTP备用也失败：" + describeSmtpError(e2)); }
+    }
+  }
+  if (smtpConfigured()) return sendSmtpMail(to, subject, text);
+  throw new Error("邮件未配置（需BREVO_API_KEY/BREVO_SENDER或SMTP_USER/SMTP_PASS）");
 }
 function queueMail(to, subject, text) {
   if (mailQueued >= 50) return Promise.reject(new Error("邮件队列已满"));
   mailQueued++;
-  const job = mailQueue.then(() => sendSmtpMail(to, subject, text));
+  const job = mailQueue.then(() => sendMail(to, subject, text));
   mailQueue = job.catch(() => {}).then(() => { mailQueued--; });
   return job;
 }
 /* 给一批用户名发通知（自动跳过发送者本人、未绑邮箱者、冷却中/超限者），异步不阻塞聊天 */
 function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewText) {
-  if (!smtpConfigured()) return;
+  if (!mailConfigured()) return;
   const now = Date.now();
   if (now - notifyHour.start >= 3600000) notifyHour = { start: now, count: 0 };
   const day = new Date().toLocaleDateString("zh-CN", { timeZone: "Asia/Shanghai" });
@@ -312,20 +368,20 @@ app.post("/api/notify/bind", async (req, res) => {
   const u = getUser(me.uid, me.username);
   u.notifyEmail = email; u.notifyWechat = wechat;
   saveDb();
-  res.json({ ok: true, email: maskEmail(email), wechat: wechat ? wechat.slice(0, 2) + "***" : "", smtpConfigured: smtpConfigured() });
+  res.json({ ok: true, email: maskEmail(email), wechat: wechat ? wechat.slice(0, 2) + "***" : "", smtpConfigured: mailConfigured(), mailConfigured: mailConfigured(), mailProvider: mailProvider() });
 });
 app.post("/api/notify/status", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
   const u = getUser(me.uid, me.username);
-  res.json({ ok: true, bound: !!u.notifyEmail, email: maskEmail(u.notifyEmail), wechat: u.notifyWechat ? String(u.notifyWechat).slice(0, 2) + "***" : "", smtpConfigured: smtpConfigured() });
+  res.json({ ok: true, bound: !!u.notifyEmail, email: maskEmail(u.notifyEmail), wechat: u.notifyWechat ? String(u.notifyWechat).slice(0, 2) + "***" : "", smtpConfigured: mailConfigured(), mailConfigured: mailConfigured(), mailProvider: mailProvider() });
 });
 app.post("/api/notify/test", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
   const u = getUser(me.uid, me.username);
   if (!validEmail(u.notifyEmail)) return res.json({ ok: false, error: "先绑定邮箱再发测试" });
-  if (!smtpConfigured()) return res.json({ ok: false, error: "服务器还没配 SMTP_USER/SMTP_PASS" });
+  if (!mailConfigured()) return res.json({ ok: false, error: "服务器还没配邮件（BREVO_API_KEY/BREVO_SENDER 或 SMTP_USER/SMTP_PASS）" });
   const now = Date.now();
   u.notifyLast = u.notifyLast || {};
   if (now - (u.notifyLast.test || 0) < NOTIFY_COOLDOWN.test) return res.json({ ok: false, error: "测试邮件1分钟只能发一次" });
