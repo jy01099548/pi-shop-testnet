@@ -258,6 +258,16 @@
   #btnExit:active{transform:scale(.94)}
   #chatSend{background:linear-gradient(160deg,rgba(123,63,212,.5),rgba(44,16,89,.5))!important;border-color:rgba(255,209,102,.65)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   #chatSend:active{transform:scale(.94)}
+  /* 聊天框/动作按钮组各自缩小展开：半透明圆形图标，收起后只留图标且位置不变 */
+  .collapseToggle{width:36px;height:36px;padding:0;border-radius:50%;border:1.5px solid rgba(255,209,102,.65);background:linear-gradient(160deg,rgba(123,63,212,.45),rgba(44,16,89,.45));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ffe9a8;box-shadow:0 5px 14px rgba(75,29,143,.5),0 0 12px rgba(255,209,102,.3),inset 0 1.5px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:8}
+  .collapseToggle svg{width:20px;height:20px;stroke:#ffd166;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,209,102,.8))}
+  .collapseToggle:active{transform:scale(.92)}
+  #chatToggle{position:absolute;right:-44px;bottom:0;pointer-events:auto}
+  #emoteToggle{position:absolute;right:0;top:-44px}
+  #chatFeed,#chatRow,#emoteBar .emoteBtn{transition:opacity .18s ease}
+  #chat.collapsed #chatFeed,#chat.collapsed #chatRow{opacity:0;visibility:hidden;pointer-events:none}
+  #emoteBar.collapsed .emoteBtn{opacity:0;visibility:hidden;pointer-events:none}
+  #emoteBar.collapsed .emoteBtn::after{animation:none}
   /* 视角调节：预设选择 + 远近/俯角/方向滑杆 + 自定义保存 */
   body.pre #camPanel{display:none}
   #camPanel{position:fixed;right:12px;top:calc(206px + env(safe-area-inset-top,0px));z-index:10;width:min(252px,74vw);padding:12px;border-radius:18px;border:1.5px solid rgba(255,209,102,.65);background:linear-gradient(160deg,rgba(75,29,143,.58),rgba(20,10,52,.58));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(30,8,70,.45),0 0 16px rgba(255,209,102,.28),inset 0 1px 0 rgba(255,255,255,.45);color:#fff7dd}
@@ -321,6 +331,7 @@
   <button class="menuBtn" id="btnExit" aria-label="退出小岛，返回上一页"><svg viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M13 8l4 4-4 4M17 12H8"/></svg>退出</button>
 </div>
 <div id="chat">
+  <button id="chatToggle" class="collapseToggle" aria-label="缩小聊天框" aria-expanded="true" title="缩小聊天框"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
   <div id="chatFeed"></div>
   <div id="chatRow">
     <input id="chatInput" maxlength="40" placeholder="和岛民说句话…">
@@ -340,6 +351,7 @@
   <button class="abtn" id="btnJump">跳</button>
 </div>
 <div id="emoteBar">
+  <button id="emoteToggle" class="collapseToggle" aria-label="缩小动作按钮" aria-expanded="true" title="缩小动作按钮"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
   <button class="emoteBtn" data-emote="wave">挥手</button>
   <button class="emoteBtn" data-emote="dance">跳舞</button>
   <button class="emoteBtn" data-emote="spin">转圈</button>
@@ -3209,6 +3221,28 @@ document.querySelectorAll(".tab").forEach(function(t){
   apply(saved);
   tg.addEventListener("click",function(){var c=!menu.classList.contains("collapsed");apply(c);
     try{localStorage.setItem("pkc_island_menu_collapsed",c?"1":"0");}catch(e){}});
+})();
+/* 聊天框与动作按钮组各自缩小/展开：半透明图标开关，状态分别记住，互不影响 */
+(function(){
+  var iconOpen='<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>';
+  function bind(boxId,tgId,key,label,iconCollapsed,onCollapse){
+    var box=$(boxId),tg=$(tgId);if(!box||!tg)return;
+    function apply(c){box.classList.toggle("collapsed",c);
+      tg.innerHTML=c?iconCollapsed:iconOpen;
+      tg.setAttribute("aria-expanded",c?"false":"true");
+      tg.setAttribute("aria-label",(c?"展开":"缩小")+label);
+      tg.title=(c?"展开":"缩小")+label;}
+    var saved=false;try{saved=localStorage.getItem(key)==="1";}catch(e){}
+    apply(saved);
+    tg.addEventListener("click",function(){var c=!box.classList.contains("collapsed");apply(c);
+      if(c&&onCollapse)onCollapse();
+      try{localStorage.setItem(key,c?"1":"0");}catch(e){}});
+  }
+  bind("chat","chatToggle","pkc_island_chat_collapsed","聊天框",
+    '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+    function(){var i=$("chatInput");if(i)i.blur();});
+  bind("emoteBar","emoteToggle","pkc_island_emote_collapsed","动作按钮",
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>');
 })();
 $("btnShop").addEventListener("click",function(){audio();openPanel("shop");});
 $("btnBag").addEventListener("click",function(){audio();openPanel("bag");});
