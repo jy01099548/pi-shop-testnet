@@ -333,6 +333,7 @@ function queueMail(to, subject, text) {
 }
 /* 给一批用户名发通知（自动跳过发送者本人、未绑邮箱者、冷却中/超限者），异步不阻塞聊天 */
 function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewText) {
+  notifyByServerChan(usernames, senderName, kind, convKey, convLabel, previewText);
   notifyByFeishu(usernames, senderName, kind, convKey, convLabel, previewText);
   notifyByWechat(usernames, senderName, kind, convKey, convLabel, previewText);
   if (!mailConfigured()) return;
@@ -361,6 +362,9 @@ function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewT
   }
   saveDb();
 }
+/* Server酱微信通知：SERVERCHAN_KEY */
+let scLast={};
+function notifyByServerChan(names,sender,kind,key,label,preview){const k=process.env.SERVERCHAN_KEY;if(!k)return;const now=Date.now(),cd=NOTIFY_COOLDOWN[kind]||300000;if(now-(scLast[key]||0)<cd)return;scLast[key]=now;fetch("https://sctapi.ftqq.com/"+k+".send",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({title:"派酷社区新消息",desp:sender+"在"+label+"："+notifyPreview(preview)})}).catch(e=>console.error("serverchan",e.message))}
 /* 飞书机器人通知：FEISHU_WEBHOOK */
 let feishuLast={};
 function notifyByFeishu(names,sender,kind,key,label,preview){const url=process.env.FEISHU_WEBHOOK;if(!url)return;const now=Date.now(),cd=NOTIFY_COOLDOWN[kind]||300000;if(now-(feishuLast[key]||0)<cd)return;feishuLast[key]=now;fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg_type:"text",content:{text:"【派酷社区】"+sender+"在"+label+"发了新消息："+notifyPreview(preview)}})}).catch(e=>console.error("feishu",e.message))}
