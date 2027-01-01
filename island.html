@@ -47,7 +47,6 @@
   .menuBtn{position:relative;width:58px;height:58px;border-radius:17px;border:1.5px solid rgba(255,217,138,.55);background:rgba(10,34,52,.66);color:#ffe9a8;font-size:12.5px;font-weight:900;letter-spacing:.08em;backdrop-filter:blur(7px);box-shadow:0 6px 16px rgba(0,40,60,.32);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
   .menuBtn svg{width:21px;height:21px;stroke:#ffd166;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .menuBtn:active{transform:scale(.93)}
-  #resBadge{right:-14px;font-size:9.5px;background:linear-gradient(90deg,#8b46d6,#e8862e)}
   .badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff5a4e;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff3d6}
   @media(max-width:640px){#menu{top:calc(96px + env(safe-area-inset-top,0px))}.menuBtn{width:52px;height:52px;font-size:11.5px}}
   /* 聊天 */
@@ -233,11 +232,19 @@
   #menu{max-height:calc(100dvh - 300px);overflow-y:auto;scrollbar-width:none;padding:4px 8px 4px 2px}
   #menu::-webkit-scrollbar{display:none}
   .menuBtn{flex:none}
-  #resBadge{right:-4px;top:-7px;max-width:58px;overflow:hidden}
   #dropBanner{position:fixed;left:50%;top:calc(132px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8;max-width:92vw;padding:7px 14px;border-radius:99px;border:1.5px solid #ffd166;background:linear-gradient(90deg,rgba(75,29,143,.88),rgba(190,60,30,.88));color:#fff7dd;font-size:12.5px;font-weight:900;letter-spacing:.04em;box-shadow:0 0 18px rgba(255,150,50,.55);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.pre #dropBanner{display:none}
   .tradePrice{width:104px;height:36px;border-radius:10px;border:1.5px solid rgba(255,217,138,.6);background:rgba(255,255,255,.1);color:#fff;padding:0 10px;font-weight:800;outline:none}
   @media(max-width:640px){#menu{max-height:calc(100dvh - 330px);gap:7px}.menuBtn{width:54px;height:54px}#dropBanner{top:calc(124px + env(safe-area-inset-top,0px));font-size:11.5px}}
+  /* 侧边栏缩小/展开 */
+  #menuToggle{flex:none;width:58px;height:30px;border-radius:99px;border:1.5px solid #ffd166;background:linear-gradient(160deg,#7b3fd4,#2c1059);color:#ffe9a8;font-size:12px;font-weight:900;letter-spacing:.06em;box-shadow:0 5px 14px rgba(75,29,143,.55),0 0 12px rgba(255,209,102,.35),inset 0 1.5px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #menuToggle:active{transform:scale(.93)}
+  #menu .menuBtn{animation:menuIn .25s ease both}
+  @keyframes menuIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  #menu.collapsed{gap:0;overflow:visible;max-height:none}
+  #menu.collapsed .menuBtn{display:none}
+  #menu.collapsed #menuToggle{width:38px;height:58px;border-radius:17px;font-size:20px}
+  @media(max-width:640px){#menuToggle{width:54px}}
   #btnExit{background:linear-gradient(180deg,rgba(190,45,45,.82),rgba(110,18,38,.82));border-color:rgba(255,180,150,.75);color:#fff1e6}
   #btnExit:active{transform:scale(.94)}
   #err{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#7a1020;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap}
@@ -273,10 +280,11 @@
 <div id="mapWrap"><canvas id="map" width="208" height="208"></canvas></div>
 <div id="toast"></div>
 <div id="menu">
+  <button id="menuToggle" aria-label="缩小侧边栏" aria-expanded="true" title="缩小侧边栏">‹ 缩小</button>
   <button class="menuBtn" id="btnShop"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12h-13z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>商店</button>
   <button class="menuBtn" id="btnBag"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13h6v4H9z"/></svg>背包<span class="badge hidden" id="bagBadge">0</span></button>
   <button class="menuBtn" id="btnQuest"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6z"/><path d="M9 8h7M9 12h7M9 16h4"/></svg>任务<span class="badge hidden" id="questBadge">0</span></button>
-  <button class="menuBtn" id="btnBuild"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>建造<span class="badge" id="resBadge">木6·石4</span></button>
+  <button class="menuBtn" id="btnBuild"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>建造</button>
   <button class="menuBtn" id="btnTrade"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>交易</button>
   <button class="menuBtn" id="btnChar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>角色</button>
   <button class="menuBtn" id="btnExit" aria-label="退出小岛，返回上一页"><svg viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M13 8l4 4-4 4M17 12H8"/></svg>退出</button>
@@ -2754,7 +2762,6 @@ function updateHUD(){
   syncProfileAvatar();
   $("xpFill").style.width=clamp(xp/(level*100)*100,0,100)+"%";
   var bagCount=Object.keys(owned).reduce(function(a,id){return a+owned[id].count;},0);
-  $("resBadge").textContent="木"+resources.wood+"·石"+resources.stone;
   $("bagBadge").textContent=bagCount;
   $("bagBadge").classList.toggle("hidden",bagCount===0);
   var claimable=QUESTS.filter(function(q){return !q.claimed&&q.prog()>=q.goal;}).length;
@@ -2809,6 +2816,17 @@ $("panel").addEventListener("click",function(e){if(e.target===$("panel"))closePa
 document.querySelectorAll(".tab").forEach(function(t){
   t.addEventListener("click",function(){openPanel(t.getAttribute("data-tab"));});
 });
+/* 侧边栏缩小/展开：不用时收起只留展开把手，状态记住 */
+(function(){var menu=$("menu"),tg=$("menuToggle");if(!menu||!tg)return;
+  function apply(c){menu.classList.toggle("collapsed",c);tg.textContent=c?"›":"‹ 缩小";
+    tg.setAttribute("aria-expanded",c?"false":"true");
+    tg.setAttribute("aria-label",c?"展开侧边栏":"缩小侧边栏");
+    tg.title=c?"展开侧边栏":"缩小侧边栏";}
+  var saved=false;try{saved=localStorage.getItem("pkc_island_menu_collapsed")==="1";}catch(e){}
+  apply(saved);
+  tg.addEventListener("click",function(){var c=!menu.classList.contains("collapsed");apply(c);
+    try{localStorage.setItem("pkc_island_menu_collapsed",c?"1":"0");}catch(e){}});
+})();
 $("btnShop").addEventListener("click",function(){audio();openPanel("shop");});
 $("btnBag").addEventListener("click",function(){audio();openPanel("bag");});
 $("btnQuest").addEventListener("click",function(){audio();openPanel("quest");});
