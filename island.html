@@ -2726,25 +2726,49 @@ function syncProfileAvatar(){
     }).catch(function(){if(profileAvatarUser===user){profileAvatarSrc="logo.jpg";setAvatarDot(profileAvatarSrc);}});
 }
 function islandProgressKey(user){return "pkc_island_progress_"+user;}
+var progressLoadedFor="";
 function saveIslandProgress(){
-  var user=playerCfg.piName||currentPiUser();if(!user)return;
-  try{localStorage.setItem(islandProgressKey(user),JSON.stringify({owned:owned,level:level,xp:xp,resources:resources,updatedAt:Date.now()}));}catch(e){}
+  var user=String(playerCfg.piName||"").trim().replace(/^@/,"");
+  /* 只保存已正式进入游戏且已加载过该账号进度的状态：
+     创建页退出/未登录/账号未确定时绝不用默认 Lv.1 覆盖已保存等级 */
+  if(!user||progressLoadedFor!==user)return false;
+  try{
+    /* 防回退：若本地已有更高等级/经验（例如旧页面残留），不覆盖成更低 */
+    var prev=null;
+    try{prev=JSON.parse(localStorage.getItem(islandProgressKey(user))||"null");}catch(e2){}
+    if(prev){
+      var prevLv=Math.max(1,Math.floor(Number(prev.level)||1));
+      var prevXp=Math.max(0,Number(prev.xp)||0);
+      if(prevLv>level||(prevLv===level&&prevXp>xp))return false;
+    }
+    localStorage.setItem(islandProgressKey(user),JSON.stringify({owned:owned,level:level,xp:xp,resources:resources,updatedAt:Date.now()}));
+    return true;
+  }catch(e){return false;}
 }
 function loadIslandProgress(user){
   user=String(user||playerCfg.piName||currentPiUser()||"").trim().replace(/^@/,"");if(!user)return false;
+  /* 先重置再加载：换账号无存档时不串上一个账号的等级/背包 */
+  owned={};level=1;xp=0;resources.wood=6;resources.stone=4;
+  progressLoadedFor=user;
   try{
-    var d=JSON.parse(localStorage.getItem(islandProgressKey(user))||"null");if(!d)return false;
-    owned={};
+    var d=JSON.parse(localStorage.getItem(islandProgressKey(user))||"null");
+    if(!d){if(critter){buildEquipment(critter,equippedIds());updatePet();}return false;}
     Object.keys(d.owned||{}).forEach(function(id){
       if(itemById(id)&&d.owned[id]&&Number(d.owned[id].count)>0)
         owned[id]={count:Math.floor(Number(d.owned[id].count)),equipped:!!d.owned[id].equipped};
     });
     level=Math.max(1,Math.floor(Number(d.level)||1));xp=Math.max(0,Number(d.xp)||0);
+    /* 经验溢出时按升级规则折算，避免存档 xp 超过本级上限显示异常 */
+    while(xp>=level*100){xp-=level*100;level++;}
     if(d.resources){resources.wood=Math.max(0,Math.floor(Number(d.resources.wood)||0));resources.stone=Math.max(0,Math.floor(Number(d.resources.stone)||0));}
     if(critter){buildEquipment(critter,equippedIds());updatePet();}
     return true;
   }catch(e){return false;}
 }
+/* 关页面/切后台/浏览器返回时也落盘，不只靠退出按钮 */
+addEventListener("pagehide",function(){saveIslandProgress();});
+addEventListener("beforeunload",function(){saveIslandProgress();});
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveIslandProgress();});
 function addToBag(id,count,reason){
   if(!itemById(id))return false;
   if(!owned[id])owned[id]={count:0,equipped:false};
@@ -2784,7 +2808,7 @@ function addXP(n){
     if(playerNameTag)playerNameTag.userData.redraw(playerCfg.piName?("@"+playerCfg.piName):playerCfg.name,
       "Lv."+level+" "+(SPECIES.filter(function(s){return s.id===playerCfg.species;})[0]||{}).name);
   }
-  updateHUD();
+  updateHUD();saveIslandProgress();
 }
 /* ---------- 任务 ---------- */
 var QUESTS=[
@@ -3394,7 +3418,9 @@ $("btnLogin").addEventListener("click",function(){
   setTimeout(function(){toast("左上角商店买 NFT，任务页赚 PKC");},3800);
 });
 $("btnGuest").addEventListener("click",function(){
-  playerCfg.piName="";playerCfg.name=$("nickName").value.trim()||"Skye";
+  saveIslandProgress();
+  playerCfg.piName="";progressLoadedFor="";level=1;xp=0;owned={};
+  playerCfg.name=$("nickName").value.trim()||"Skye";
   copyLook(playerCfg,draftCfg);
   roster.unshift({cfg:copyLook({name:playerCfg.name,piName:""},draftCfg),controlling:true,npcRef:null});
   rebuildPlayer();startGame();
@@ -3424,6 +3450,7 @@ function initAddCharForm(){
 }
 function switchCharacter(idx){
   var target=roster[idx];if(!target)return;
+  saveIslandProgress();
   /* 当前控制角色留在岛上自由活动 */
   var cur=roster.filter(function(r){return r.controlling;})[0];
   if(cur&&!cur.npcRef){
@@ -3440,6 +3467,8 @@ function switchCharacter(idx){
     target.npcRef=null;
   }
   playerCfg=copyLook({name:target.cfg.name,piName:target.cfg.piName},target.cfg);
+  if(playerCfg.piName)loadIslandProgress(playerCfg.piName);
+  else{owned={};level=1;xp=0;progressLoadedFor="";}
   saveCurrentIslandRoster();
   rebuildPlayer();updateHUD();closePanel();
   toast("现在控制 @"+(playerCfg.piName||playerCfg.name));
