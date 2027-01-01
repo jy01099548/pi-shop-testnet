@@ -1243,6 +1243,7 @@ body:has(#page-service:not([hidden])) .bottom-nav button:active{transform:scale(
 <button type="button" class="svc-card" onclick="sendRedpacket()"><span class="svc-ava"><img loading="lazy" decoding="async" src="svc-card2.webp" alt=""></span><span><b>红包雨</b><br><small>整点开启 · 好运来袭</small></span><span class="svc-badge">进行中</span><span class="svc-arrow">›</span></button>
 <button type="button" class="svc-card" onclick="createGroup()"><span class="svc-ava"><img loading="lazy" decoding="async" src="svc-card3.webp" alt=""></span><span><b>派酷大群</b><br><small>一起聊天 · 热闹非凡</small></span><span class="svc-badge svc-b3">998+</span><span class="svc-arrow">›</span></button>
 <button type="button" class="svc-card" onclick="svcGo('contacts')"><span class="svc-ava"><img loading="lazy" decoding="async" src="svc-card4.webp" alt=""></span><span><b>好友私聊</b><br><small>随时随地 · 贴心陪伴</small></span><span class="svc-badge svc-b4">● 3</span><span class="svc-arrow">›</span></button>
+<button type="button" class="svc-card" onclick="openNotifyBind()"><span class="svc-ava"><img loading="lazy" decoding="async" src="svc-card4.webp" alt=""></span><span><b>微信 / 邮箱通知</b><br><small>群聊 · 广场 · 私聊新消息提醒</small></span><span class="svc-badge svc-b3" id="notify-bind-badge">未绑定</span><span class="svc-arrow">›</span></button>
 </section>
 <script id="svc-cool-js">
 function svcSetTab(t){document.querySelectorAll('#svc-cool [data-svc-tab]').forEach(function(b){b.classList.toggle('svc-on',b.getAttribute('data-tab')===t||b.getAttribute('data-svc-tab')===t)})}
@@ -2336,3 +2337,204 @@ html.pk-scrolling #page-shop .pv-card,html.pk-scrolling #page-shop .pv-card::bef
 #page-shop .pv h1{text-shadow:0 0 16px rgba(168,85,247,.55),0 2px 8px rgba(0,0,0,.6)}
 html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-scrolling #page-shop *::after{animation-play-state:paused!important}
 </style>
+<script>
+/* 生态群/广场/私聊新消息通知：顶部弹窗 + 底部「服务」红点未读数（按账号存本地） */
+(function(){
+  var POLL_MS=8000, state=null, stateUser="", polling=false, ownDm={}, popupQueue=[], popupTimer=null, baseTitle=document.title;
+  function me(){try{return localStorage.getItem("pi_user")||""}catch(e){return ""}}
+  function token(){try{return window.accessToken||localStorage.getItem("pi_token")||""}catch(e){return window.accessToken||""}}
+  function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function loadState(u){
+    if(state&&stateUser===u)return state;
+    stateUser=u;state=null;
+    try{var raw=localStorage.getItem("pkc_msg_notify_"+u);if(raw)state=JSON.parse(raw)}catch(e){}
+    if(!state||typeof state!=="object")state=null;
+    if(state){if(!state.seen)state.seen={};if(!state.unread)state.unread={}}
+    return state;
+  }
+  function saveState(){if(!state||!stateUser)return;try{localStorage.setItem("pkc_msg_notify_"+stateUser,JSON.stringify(state))}catch(e){}}
+  function totalUnread(){var n=0;if(state)for(var k in state.unread)n+=Number(state.unread[k].count||0);return n}
+  function badge(){
+    var btn=document.querySelector('.bottom-nav button[onclick*="openService"]');
+    if(btn){
+      btn.style.position="relative";
+      var b=document.getElementById("svc-unread-badge");
+      if(!b){b=document.createElement("span");b.id="svc-unread-badge";b.style.cssText="position:absolute;top:1px;right:calc(50% - 24px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(239,68,68,.65);z-index:5;pointer-events:none";btn.appendChild(b)}
+      var n=totalUnread();b.textContent=n>99?"99+":String(n);b.style.display=n?"block":"none";
+    }
+    var t=totalUnread();document.title=(t?"("+t+") ":"")+baseTitle;
+    annotateRows();
+  }
+  function annotateRows(){
+    document.querySelectorAll(".chat-row").forEach(function(row){
+      var old=row.querySelector(".pkc-unread-dot");if(old)old.remove();
+      if(!state)return;
+      var rn=row.getAttribute("data-name")||"";
+      for(var k in state.unread){
+        var u=state.unread[k];
+        if(u.title&&(rn===u.title||rn.indexOf(u.title)===0||rn.indexOf(u.title+" (")>=0)){
+          var s=document.createElement("span");s.className="pkc-unread-dot";s.textContent=u.count>99?"99+":u.count;
+          s.style.cssText="flex:none;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 4px 12px rgba(239,68,68,.5)";
+          row.appendChild(s);break;
+        }
+      }
+    });
+  }
+  function viewingKey(){
+    var dm=document.getElementById("dm-modal");
+    if(dm&&!dm.hidden&&dm.style.display!=="none"&&window.dmUser)return "dm:"+window.dmUser;
+    var svc=document.getElementById("page-service"),pv=document.getElementById("plaza-view");
+    if(svc&&!svc.hidden&&pv&&!pv.hidden)return window.curGroup?("group:"+window.curGroup):"plaza";
+    return "";
+  }
+  function clearUnread(key){if(state&&state.unread[key]){delete state.unread[key];saveState();badge()}}
+  function openConv(u){
+    clearUnread(u.key);
+    if(window.openService)openService();
+    setTimeout(function(){
+      try{
+        if(u.kind==="plaza"){if(window.svcGo)svcGo("plaza");else if(window.openPlaza)openPlaza()}
+        else if(u.kind==="group"){if(window.openGroup)openGroup(u.id)}
+        else if(u.kind==="dm"){window.pfUser=u.name;if(window.openDm)openDm()}
+      }catch(e){}
+    },350);
+  }
+  function showNextPopup(){
+    if(document.getElementById("pkc-msg-popup")||!popupQueue.length)return;
+    var u=popupQueue.shift();
+    var img=u.kind==="dm"?"svc-card4.webp":(u.kind==="group"?"svc-card3.webp":"svc-card1.webp");
+    var label=u.kind==="dm"?"私聊新消息":(u.kind==="group"?"群聊新消息":"广场新消息");
+    var box=document.createElement("div");box.id="pkc-msg-popup";
+    box.style.cssText="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:100000;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(46,16,101,.97),rgba(124,58,237,.97));border:1px solid rgba(255,209,102,.75);box-shadow:0 16px 42px rgba(0,0,0,.5),0 0 24px rgba(168,85,247,.55);color:#fff;cursor:pointer;transform:translateY(-130%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)";
+    box.innerHTML='<img src="'+img+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #ffd166">'
+      +'<div style="flex:1;min-width:0"><div style="font-size:12px;color:#ffd166;font-weight:900">'+label+'</div>'
+      +'<div style="font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(u.title)+'</div>'
+      +'<div style="font-size:13px;color:#ede9fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(u.last||"发来一条新消息")+'</div></div>'
+      +'<span style="flex:none;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#7c2d12;font-weight:900;border-radius:999px;padding:7px 12px;font-size:13px">查看</span>'
+      +'<button type="button" aria-label="关闭" style="flex:none;width:28px;height:28px;border:none;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-weight:900">×</button>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function(){box.style.transform="translateY(0)"});
+    try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}
+    function close(){clearTimeout(popupTimer);box.style.transform="translateY(-130%)";setTimeout(function(){box.remove();showNextPopup()},360)}
+    box.querySelector("button").onclick=function(e){e.stopPropagation();close()};
+    box.onclick=function(){close();openConv(u)};
+    popupTimer=setTimeout(close,6000);
+  }
+  function queuePopup(u){popupQueue.push(u);if(popupQueue.length>3)popupQueue=popupQueue.slice(-3);showNextPopup()}
+  /* 自己发的私聊不提醒自己 */
+  if(window.fetch&&!window.__pkcNotifyFetch){
+    window.__pkcNotifyFetch=true;var origFetch=window.fetch;
+    window.fetch=function(input,init){
+      try{
+        var url=typeof input==="string"?input:(input&&input.url)||"";
+        if(url.indexOf("/api/dm/send")>=0&&init&&init.body){
+          var b=JSON.parse(init.body);if(b&&b.to)ownDm[b.to]={text:String(b.text||""),at:Date.now()};
+        }
+      }catch(e){}
+      return origFetch.apply(this,arguments);
+    };
+  }
+  function convs(d){
+    var out=[];
+    (d.chats||[]).forEach(function(c){out.push({key:"plaza",kind:"plaza",title:c.name||"派酷社区广场",last:c.last||"",time:c.time||""})});
+    (d.groups||[]).forEach(function(g){out.push({key:"group:"+g.id,kind:"group",id:g.id,title:g.name||"群聊",last:g.last||"",time:g.time||""})});
+    (d.dms||[]).forEach(function(c){out.push({key:"dm:"+c.name,kind:"dm",name:c.name,title:c.name,last:c.last||"",time:c.time||""})});
+    return out;
+  }
+  function isOwn(c,u){
+    if(c.kind==="plaza"||c.kind==="group"){var i=String(c.last).indexOf(": ");return i>0&&String(c.last).slice(0,i)===u}
+    if(c.kind==="dm"){var o=ownDm[c.name];return !!(o&&Date.now()-o.at<30000&&o.text&&String(c.last).indexOf(o.text.slice(0,30))===0)}
+    return false;
+  }
+  async function poll(){
+    if(polling||document.hidden)return;
+    var u=me(),tk=token();if(!u||!tk)return;
+    polling=true;
+    try{
+      var r=await fetch("/api/chat/list",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessToken:tk})});
+      var d=await r.json();if(!d||d.ok===false)return;
+      var st=loadState(u),list=convs(d),viewing=viewingKey();
+      if(!st){ /* 首次只建基线，旧消息不弹窗不计未读 */
+        state={seen:{},unread:{}};stateUser=u;
+        list.forEach(function(c){state.seen[c.key]=c.time+"|"+c.last});
+        saveState();badge();return;
+      }
+      var changed=false;
+      list.forEach(function(c){
+        var sig=c.time+"|"+c.last,prev=st.seen[c.key];
+        if(prev===sig)return;
+        st.seen[c.key]=sig;changed=true;
+        if(!c.last||isOwn(c,u)||viewing===c.key){if(st.unread[c.key])delete st.unread[c.key];return}
+        var un=st.unread[c.key]||{key:c.key,kind:c.kind,id:c.id||"",name:c.name||"",title:c.title,count:0};
+        un.count=Number(un.count||0)+1;un.title=c.title;un.last=c.last;un.time=c.time;
+        st.unread[c.key]=un;
+        queuePopup({key:c.key,kind:c.kind,id:c.id||"",name:c.name||"",title:c.title,last:c.last});
+      });
+      /* 正在看的会话清未读 */
+      if(viewing&&st.unread[viewing]){delete st.unread[viewing];changed=true}
+      if(changed)saveState();
+      badge();
+    }catch(e){}finally{polling=false}
+  }
+  document.addEventListener("click",function(e){
+    if(!state)return;
+    var row=e.target.closest&&e.target.closest(".chat-row");
+    if(row){var rn=row.getAttribute("data-name")||"";for(var k in state.unread){var u=state.unread[k];if(u.title&&(rn===u.title||rn.indexOf(u.title)===0||rn.indexOf(u.title+" (")>=0)){clearUnread(k);break}}return}
+    var tab=e.target.closest&&e.target.closest('[data-svc-tab="plaza"],.soc-tab[data-tab="plaza"]');
+    if(tab)clearUnread("plaza");
+  },true);
+  try{var cl=document.getElementById("chat-list");if(cl&&window.MutationObserver){var moT=null;new MutationObserver(function(){clearTimeout(moT);moT=setTimeout(annotateRows,80)}).observe(cl,{childList:true})}}catch(e){}
+  setTimeout(poll,2500);
+  setInterval(poll,POLL_MS);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(poll,600)});
+  window.pkcMsgNotifyPoll=poll;
+})();
+</script>
+<script>
+/* 微信/邮箱通知绑定入口：按 Pi 账号存本地，服务页卡片显示绑定状态 */
+(function(){
+  function me(){try{return localStorage.getItem("pi_user")||""}catch(e){return ""}}
+  function key(){return "pkc_notify_bind_"+me()}
+  function getBind(){if(!me())return null;try{return JSON.parse(localStorage.getItem(key())||"null")}catch(e){return null}}
+  function mask(v){v=String(v||"");if(v.indexOf("@")>0){var a=v.split("@");return a[0].slice(0,2)+"***@"+a[1]}return v.length>4?v.slice(0,2)+"***"+v.slice(-2):v}
+  function refreshBadge(){
+    var b=document.getElementById("notify-bind-badge");if(!b)return;
+    var d=getBind(),on=!!(d&&(d.email||d.wechat));
+    b.textContent=on?"已绑定":"未绑定";
+  }
+  window.openNotifyBind=function(){
+    if(!me()){if(window.showToast)showToast("请先 Pi 登录再绑定通知");if(window.login)login();return}
+    var old=document.getElementById("notify-bind-modal");if(old)old.remove();
+    var d=getBind()||{};
+    var m=document.createElement("div");m.id="notify-bind-modal";
+    m.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(10,2,30,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box";
+    m.innerHTML='<div style="width:100%;max-width:380px;border-radius:24px;padding:22px;color:#fff;background:linear-gradient(160deg,#2e1065,#7c3aed 60%,#db2777);border:1px solid rgba(255,209,102,.8);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 30px rgba(168,85,247,.6)">'
+      +'<div style="display:flex;align-items:center;gap:10px"><img src="svc-card4.webp" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #ffd166"><div><b style="font-size:19px">微信 / 邮箱通知</b><div style="font-size:12px;color:#fde68a">群聊 · 广场 · 私聊有新消息时提醒你</div></div>'
+      +'<button type="button" id="nb-close" style="margin-left:auto;width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-weight:900">×</button></div>'
+      +'<label style="display:block;margin-top:16px;font-size:13px;font-weight:800;color:#fde68a">邮箱</label>'
+      +'<input id="nb-email" type="email" inputmode="email" placeholder="例如 name@qq.com" value="'+String(d.email||"").replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:none;border-radius:14px;font-size:16px;outline:none">'
+      +'<label style="display:block;margin-top:14px;font-size:13px;font-weight:800;color:#fde68a">微信号</label>'
+      +'<input id="nb-wechat" type="text" placeholder="填写你的微信号" value="'+String(d.wechat||"").replace(/"/g,"&quot;")+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:none;border-radius:14px;font-size:16px;outline:none">'
+      +'<div id="nb-status" style="min-height:20px;margin-top:10px;font-size:13px;color:#ede9fe">'+((d.email||d.wechat)?("已绑定："+[d.email?("邮箱 "+mask(d.email)):"",d.wechat?("微信 "+mask(d.wechat)):""].filter(Boolean).join(" · ")):"还没绑定，填一个就能收到提醒")+'</div>'
+      +'<button type="button" id="nb-save" style="width:100%;margin-top:8px;padding:14px;border:none;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#7c2d12;font-weight:900;font-size:16px;box-shadow:0 5px 0 #92400e">保存绑定</button>'
+      +((d.email||d.wechat)?'<button type="button" id="nb-unbind" style="width:100%;margin-top:10px;padding:11px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:transparent;color:#fff;font-weight:800">解除绑定</button>':"")
+      +'<div style="margin-top:10px;font-size:12px;color:#ddd6fe;text-align:center">只用于新消息提醒，不公开显示</div></div>';
+    document.body.appendChild(m);
+    function close(){m.remove()}
+    m.querySelector("#nb-close").onclick=close;
+    m.onclick=function(e){if(e.target===m)close()};
+    m.querySelector("#nb-save").onclick=function(){
+      var email=m.querySelector("#nb-email").value.trim(),wechat=m.querySelector("#nb-wechat").value.trim();
+      var st=m.querySelector("#nb-status");
+      if(!email&&!wechat){st.textContent="邮箱和微信至少填一个";return}
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){st.textContent="邮箱格式不对，检查一下";return}
+      try{localStorage.setItem(key(),JSON.stringify({email:email,wechat:wechat,updatedAt:Date.now()}))}catch(e){}
+      refreshBadge();close();
+      if(window.showToast)showToast("已绑定通知："+[email?"邮箱":"",wechat?"微信":""].filter(Boolean).join(" + "));
+    };
+    var un=m.querySelector("#nb-unbind");
+    if(un)un.onclick=function(){try{localStorage.removeItem(key())}catch(e){}refreshBadge();close();if(window.showToast)showToast("已解除通知绑定")};
+  };
+  refreshBadge();setInterval(refreshBadge,3000);
+})();
+</script>
