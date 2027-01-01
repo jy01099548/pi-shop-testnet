@@ -12,11 +12,38 @@ h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradi
 .buy:disabled{background:#4b5563;color:#d1d5db}
 .mine{margin-top:20px;background:rgba(255,255,255,.08);border-radius:16px;padding:14px}.mine h2{margin:0 0 8px;font-size:17px;color:#fde68a}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;display:none;z-index:9;max-width:90vw;text-align:center}
+/* 炫酷:卡片光泽边框+商品图扫光浮动+3D按钮+生成图标 */
+body{background:radial-gradient(600px 400px at 50% -80px,rgba(168,85,247,.55),transparent 70%),linear-gradient(180deg,#2b0a56,#12022a)}
+h1{display:flex;align-items:center;justify-content:center;gap:8px;text-shadow:0 0 18px rgba(255,209,102,.65)}
+h1 img,.mine h2 img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #ffd166;box-shadow:0 0 16px rgba(255,209,102,.8);animation:nftFloat 2.4s ease-in-out infinite}
+.mine h2{display:flex;align-items:center;gap:8px}.mine h2 img{width:30px;height:30px}
+.back,.bal{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 16px rgba(168,85,247,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.back:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.card{border:2px solid transparent;background:linear-gradient(160deg,#4c1d95,#2e1065) padding-box,linear-gradient(120deg,#ffd166,#ff4ecd,#7c3aed,#22d3ee,#ffd166) border-box;background-size:auto,300% 300%;animation:nftBorder 4s linear infinite;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(168,85,247,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.card::after{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);animation:nftShine 3.6s ease-in-out infinite;pointer-events:none}
+.card:nth-child(2n)::after{animation-delay:1.2s}.card:nth-child(3n)::after{animation-delay:2s}
+.card .art{position:relative;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 18px rgba(255,78,205,.35)}
+.card .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-130%);animation:nftShine 2.8s ease-in-out infinite;pointer-events:none}
+.card:nth-child(2n) .art::after{animation-delay:.9s}
+.card .art img{animation:nftZoom 5s ease-in-out infinite alternate}
+.card:nth-child(2n) .art img{animation-delay:1.4s}
+.rare{z-index:2;box-shadow:0 4px 0 rgba(124,45,18,.7),0 0 14px rgba(251,191,36,.85);animation:nftFloat 2.2s ease-in-out infinite}
+.buy{position:relative;overflow:hidden;background:linear-gradient(180deg,#ff7ad9,#ec4899 45%,#f59e0b);box-shadow:0 6px 0 #9d174d,0 12px 24px rgba(236,72,153,.45),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 0 rgba(0,0,0,.25);text-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .12s,box-shadow .12s}
+.buy::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-130%);animation:nftShine 2.4s ease-in-out infinite}
+.buy:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #9d174d,0 6px 14px rgba(236,72,153,.4),inset 0 2px 0 rgba(255,255,255,.5)}
+.buy:disabled{box-shadow:0 5px 0 #1f2937,inset 0 1px 0 rgba(255,255,255,.3)}
+.buy:disabled::after{display:none}
+.mine{border:1.5px solid rgba(255,209,102,.5);box-shadow:0 0 20px rgba(168,85,247,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+@keyframes nftBorder{0%{background-position:0 0,0% 50%}100%{background-position:0 0,300% 50%}}
+@keyframes nftShine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+@keyframes nftZoom{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-4px)}}
+@keyframes nftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.card,.card::after,.card .art::after,.card .art img,.rare,.buy::after,h1 img,.mine h2 img{animation:none!important}}
 </style></head><body>
-<div class="top"><button class="back" onclick="location.href='index.html#apps'">← 返回</button><h1>💎 派酷NFT</h1><div class="bal">P <span id="bal">--</span> PKC</div></div>
+<div class="top"><button class="back" onclick="location.href='index.html#apps'">← 返回</button><h1><img src="nft-gem-icon.webp" alt="">派酷NFT</h1><div class="bal">P <span id="bal">--</span> PKC</div></div>
 <p class="sub">大型游戏NFT，<b>每个都有用途</b>：持有后游戏奖励自动加成。全部<b>限量发行、抢完为止</b>，用派币 Pi 抢购（测试派），每人每款限1个。</p>
 <div class="grid" id="grid">加载中…</div>
-<div class="mine"><h2>🎒 我的NFT</h2><div id="mine">登录后查看</div></div>
+<div class="mine"><h2><img src="nft-backpack-icon.webp" alt="">我的NFT</h2><div id="mine">登录后查看</div></div>
 <div id="toast"></div>
 <script>
 var mine=[];var itemsCache=[];
@@ -38,7 +65,7 @@ function load(){
    if(!d.ok||!Array.isArray(d.items))throw new Error('list');itemsCache=d.items;saveBackpack();
    document.getElementById('grid').innerHTML=d.items.map(function(n){
     var owned=mine.indexOf(n.id)>=0;
-    return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art"><img loading="lazy" decoding="async" src="nft-'+n.id+'.jpg" alt="'+n.name+'"></div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
+    return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art"><img loading="lazy" decoding="async" src="nft-'+n.id+'.jpg" alt="'+n.name+'"></div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
    }).join('');
   });
  }).catch(function(){fail('grid','NFT加载失败')});
@@ -49,7 +76,7 @@ async function buy(id,price){
  try{await Pi.createPayment({amount:price,memo:"抢购派酷NFT",metadata:{nftId:id}},{
   onReadyForServerApproval:function(pid){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})},
   onReadyForServerCompletion:function(pid,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid,txid:txid})}).then(function(){
-   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(mine.indexOf(id)<0)mine.push(id);saveBackpack()}toast(d.ok?'🎉 抢购成功！已放入背包，加成已生效':(d.msg||'发放失败'));load()});
+   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(mine.indexOf(id)<0)mine.push(id);saveBackpack()}toast(d.ok?'抢购成功！已放入背包，加成已生效':(d.msg||'发放失败'));load()});
   })},
   onCancel:function(){toast('已取消支付')},
   onError:function(e){toast('支付失败：'+(e.message||e))}
