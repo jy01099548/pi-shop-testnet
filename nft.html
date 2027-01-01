@@ -19,7 +19,8 @@ h1{font-size:22px;margin:0;flex:1;text-align:center}.bal{background:linear-gradi
 <div class="mine"><h2>🎒 我的NFT</h2><div id="mine">登录后查看</div></div>
 <div id="toast"></div>
 <script>
-var mine=[];
+var mine=[];var itemsCache=[];
+function saveBackpack(){try{var u=localStorage.getItem('pi_user');if(!u)return;var items=mine.map(function(id){var n=itemsCache.filter(function(x){return x.id===id})[0]||{id:id,name:id,use:'',rare:''};return{id:n.id,name:n.name,use:n.use,rare:n.rare,img:'nft-'+n.id+'.jpg'}});localStorage.setItem('pkc_backpack_'+u,JSON.stringify({items:items,updatedAt:Date.now()}))}catch(e){}}
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
 function token(){return localStorage.getItem('pi_token')}
 function fail(el,msg){document.getElementById(el).innerHTML=msg+' <button class="buy" style="width:auto;padding:8px 18px" onclick="load()">重试</button>'}
@@ -28,13 +29,13 @@ function load(){
  var tk=token();
  var mineP=tk?fetch('/api/nft/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:tk})}).then(function(r){return r.json()}).then(function(d){
   if(!d.ok)throw new Error('login');
-  mine=Array.isArray(d.mine)?d.mine:[];document.getElementById('bal').textContent=(+d.pkc||0).toFixed(2);
-  document.getElementById('mine').textContent=mine.length?('已持有 '+mine.length+' 个NFT，游戏奖励加成已生效'):'还没有NFT，抢一个试试';
+  mine=Array.isArray(d.mine)?d.mine:[];saveBackpack();document.getElementById('bal').textContent=(+d.pkc||0).toFixed(2);
+  document.getElementById('mine').textContent=mine.length?('已持有 '+mine.length+' 个NFT，已同步到我的背包，游戏奖励加成已生效'):'还没有NFT，抢一个试试';
  }).catch(function(){mine=[];fail('mine','登录已过期或加载失败，请回首页重新登录后重试')})
  :Promise.resolve().then(function(){document.getElementById('mine').textContent='登录后查看';try{var u=localStorage.getItem('pi_user');var w=JSON.parse(localStorage.getItem('pkc_wallet_'+u)||'{}');if(w.pkc)document.getElementById('bal').textContent=(+w.pkc).toFixed(2)}catch(e){}});
  mineP.then(function(){
   return fetch('/api/nft/list').then(function(r){return r.json()}).then(function(d){
-   if(!d.ok||!Array.isArray(d.items))throw new Error('list');
+   if(!d.ok||!Array.isArray(d.items))throw new Error('list');itemsCache=d.items;saveBackpack();
    document.getElementById('grid').innerHTML=d.items.map(function(n){
     var owned=mine.indexOf(n.id)>=0;
     return '<div class="card"><span class="rare">'+n.rare+'</span><div class="art"><img loading="lazy" decoding="async" src="nft-'+n.id+'.jpg" alt="'+n.name+'"></div><h3>'+n.name+'</h3><div class="use">用途：'+n.use+'</div><div class="left">限量 '+n.supply+' 个 · 剩余 '+n.left+'</div><button class="buy" '+(owned||n.left<=0?'disabled':'')+' onclick="buy(\''+n.id+'\','+n.price+')">'+(owned?'已拥有 ✓':n.left<=0?'已抢完':'抢购 '+n.price+' Pi')+'</button></div>';
@@ -48,7 +49,7 @@ async function buy(id,price){
  try{await Pi.createPayment({amount:price,memo:"抢购派酷NFT",metadata:{nftId:id}},{
   onReadyForServerApproval:function(pid){fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})},
   onReadyForServerCompletion:function(pid,txid){fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid,txid:txid})}).then(function(){
-   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){toast(d.ok?'🎉 抢购成功！加成已生效':(d.msg||'发放失败'));load()});
+   fetch('/api/nft/buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken,id:id,paymentId:pid})}).then(function(r){return r.json()}).then(function(d){if(d.ok){if(mine.indexOf(id)<0)mine.push(id);saveBackpack()}toast(d.ok?'🎉 抢购成功！已放入背包，加成已生效':(d.msg||'发放失败'));load()});
   })},
   onCancel:function(){toast('已取消支付')},
   onError:function(e){toast('支付失败：'+(e.message||e))}
