@@ -47,13 +47,35 @@ function settle(u) {
   }
   return mined;
 }
+/* ===== 社区聊天积分：进广场 +5、聊天每条 +1，社区每天最高 10 PKC；与游戏厅每日上限分开计算 ===== */
+const CHAT_REWARD_CAP = 10;
+function chatRewardDay(){return new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"})}
+function chatRewardState(u){
+  const day=chatRewardDay();
+  if(u.chatRewardDay!==day){u.chatRewardDay=day;u.chatRewardToday=0}
+  const today=Math.min(CHAT_REWARD_CAP,Math.max(0,Number(u.chatRewardToday)||0));
+  u.chatRewardToday=today;
+  return {day,today,cap:CHAT_REWARD_CAP,remaining:CHAT_REWARD_CAP-today,enterClaimed:u.chatEnterDay===day};
+}
+function grantChatReward(u,amount,label){
+  const st=chatRewardState(u);
+  const earned=Math.min(Math.max(0,Number(amount)||0),st.remaining);
+  if(earned>0){
+    u.pkc=(u.pkc||0)+earned;
+    u.totalEarned=(u.totalEarned||0)+earned;
+    u.chatRewardToday=st.today+earned;
+    u.records=u.records||[];
+    u.records.unshift(stamp([label,"+"+earned.toFixed(4)+" PKC"]));
+  }
+  return {...chatRewardState(u),earned};
+}
 function walletView(u) { if(u.username==="Atik120888"&&!u.spentBackfilled){u.totalSpent=(u.totalSpent||0)+10;u.spentBackfilled=true;saveDb();}
   const mined = settle(u);
   const totalMined = totalMinedAll();
   return {
     pkc: u.pkc + mined, totalEarned: Math.max(u.totalEarned||0, u.pkc+mined+(u.totalSpent||0)), totalSpent: u.totalSpent||0, pku: u.pku, mined,
     mineStart: u.mineStart, mining: !!u.mineStart,
-    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, userId: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, poolPku: db.poolPku||0, profile: u.profile || { nickname: "", bio: "", avatar: "" }
+    totalMined, rate:u.mineStart?(u.mineRate||0.5):currentRate(), totalSupply:TOTAL_SUPPLY, userCount:Object.keys(db.users).length, records: u.records.slice(0, 30), inviteCode: u.inviteCode, userId: u.inviteCode, invitedBy: !!u.invitedBy, inviteCount: u.inviteCount||0, inviteReward: u.inviteReward||0, poolPku: db.poolPku||0, chatReward: chatRewardState(u), profile: u.profile || { nickname: "", bio: "", avatar: "" }
   };
 }
 async function verifyUser(accessToken) {
@@ -68,6 +90,29 @@ app.post("/api/wallet", async (req, res) => {
   const me = await verifyUser(req.body.accessToken);
   if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
   res.json({ ok: true, username: me.username, ...walletView(getUser(me.uid, me.username)) });
+});
+
+app.post("/api/chat/reward/status", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username);
+  res.json({ ok: true, chatReward: chatRewardState(u) });
+});
+
+app.post("/api/chat/reward/enter", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const u = getUser(me.uid, me.username); settle(u);
+  const st = chatRewardState(u);
+  let reward;
+  if (st.enterClaimed) {
+    reward = { ...st, earned: 0 };
+  } else {
+    u.chatEnterDay = st.day;
+    reward = grantChatReward(u, 5, "每日进派酷广场奖励");
+  }
+  saveDb();
+  res.json({ ok: true, chatReward: reward, pkc: u.pkc + settle(u) });
 });
 
 app.post("/api/profile", async (req, res) => {
@@ -266,7 +311,8 @@ app.post("/api/plaza/send", async (req,res)=>{
   if(!db.plaza) db.plaza=[];
   const pu=getUser(me.uid,me.username); db.plaza.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(pu.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
   if(db.plaza.length>200) db.plaza=db.plaza.slice(-200);
-  saveDb(); res.json({ok:true});
+  const chatReward=grantChatReward(pu,1,"社区聊天奖励");
+  saveDb(); res.json({ok:true,chatReward});
 });
 
 app.post("/api/recall", async (req,res)=>{const me=await verifyUser(req.body.accessToken);if(!me)return res.status(401).json({ok:false,error:"请先 Pi 登录"});let arr=db.plaza||[];if(req.body.groupId){const g=(db.groups||[]).find(x=>x.id===req.body.groupId);if(g)arr=g.msgs}const m=arr.find(x=>x.id===req.body.id);if(!m||m.name!==me.username)return res.json({ok:false,error:"只能撤回自己的消息"});const ru=getUser(me.uid,me.username);if(!ru.records)ru.records=[];let refundMsg="撤回消息";if(m.type==="redpacket"&&m.rp&&db.redpackets&&db.redpackets[m.rp]){const rp=db.redpackets[m.rp];if(!rp.refunded){const left=Math.round((rp.left||0)*100)/100;if(left>0){if(rp.currency==="PKU")ru.pku=(ru.pku||0)+left;else ru.pkc=(ru.pkc||0)+left;refundMsg="撤回红包退回 +"+left+" "+(rp.currency||"PKC")}rp.refunded=true;rp.left=0}}m.text="你撤回了一条消息";m.type="recall";ru.records.unshift(stamp([refundMsg,""]));saveDb();res.json({ok:true})});
@@ -357,11 +403,13 @@ app.post("/api/group/join", async (req,res)=>{
 });
 app.post("/api/group/send", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
-  const g=(db.groups||[]).find(x=>x.id===req.body.id); if(!g)return res.json({ok:false,error:"群不存在"});
+  const g=(db.groups||[]).find(x=>x.id===(req.body.id||req.body.groupId)); if(!g)return res.json({ok:false,error:"群不存在"});
   if(!g.members.includes(me.username))return res.json({ok:false,error:"先加入群聊"});
   const text=String(req.body.text||"").trim().slice(0,400000); if(!text)return res.json({ok:false,error:"内容为空"});
   const u=getUser(me.uid,me.username); g.msgs.push({id:"m"+Date.now(),ts:Date.now(),name:me.username,avatar:(u.profile||{}).avatar||"",text,time:new Date().toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"})});
-  if(g.msgs.length>200)g.msgs=g.msgs.slice(-200); saveDb(); res.json({ok:true});
+  if(g.msgs.length>200)g.msgs=g.msgs.slice(-200);
+  const chatReward=grantChatReward(u,1,"社区聊天奖励");
+  saveDb(); res.json({ok:true,chatReward});
 });
 app.post("/api/group/upgrade", async (req,res)=>{
   const me=await verifyUser(req.body.accessToken); if(!me) return res.status(401).json({ok:false,error:"请先 Pi 登录"});
