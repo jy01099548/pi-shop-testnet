@@ -2,6 +2,7 @@ import express from "express";
 import fs from "fs";
 import tls from "tls";
 import net from "net";
+import dns from "dns";
 import PiNetworkPkg from "pi-backend";
 const PiNetwork = PiNetworkPkg.default || PiNetworkPkg;
 const app = express();
@@ -92,7 +93,7 @@ async function verifyUser(accessToken) {
    防刷限频：同一收件人同一会话冷却（广场30分钟/群5分钟/私聊2分钟），每人每天最多20封，
    全站每小时最多120封，发送串行排队。微信号只存档，暂无发送通道。 */
 const SMTP_USER = () => (process.env.SMTP_USER || "").trim();
-const SMTP_PASS = () => (process.env.SMTP_PASS || "").trim();
+const SMTP_PASS = () => (process.env.SMTP_PASS || "").replace(/\s+/g, ""); /* 授权码复制时可能带空格，全部去掉 */
 const SMTP_HOST = () => (process.env.SMTP_HOST || "smtp.qq.com").trim();
 const SMTP_PORT = () => Number(process.env.SMTP_PORT) || 465;
 const NOTIFY_DAILY_CAP = 20, NOTIFY_HOURLY_CAP = 120;
@@ -108,40 +109,164 @@ function notifyPreview(text) {
   t = t.replace(/data:[^\s]+/g, "[附件]").replace(/\s+/g, " ").trim();
   return t.length > 80 ? t.slice(0, 80) + "…" : (t || "[新消息]");
 }
-function sendSmtpMail(to, subject, text) {
+/* 展开 AggregateError：Node 双栈连接全失败时 e.message 是空的，只报 "AggregateError" 看不出原因，
+   真正的 code/address 在 e.errors[] 里，必须逐个展开 */
+function describeSmtpError(err) {
+  if (!err) return "未知错误";
+  const parts = [];
+  if (err.code) parts.push(err.code);
+  if (err.syscall) parts.push(err.syscall);
+  if (err.address) parts.push(err.address + (err.port ? ":" + err.port : ""));
+  const msg = String(err.message || "").trim();
+  /* message 常是 "connect ECONNREFUSED 1.2.3.4:465" 这种与 code/address 重复的，不再重复拼 */
+  if (msg && msg !== "AggregateError" && !(err.code && msg.includes(err.code) && err.address && msg.includes(err.address))) parts.push(msg);
+  if (Array.isArray(err.errors) && err.errors.length)
+    parts.push("[" + err.errors.map(e => describeSmtpError(e)).join(" | ") + "]");
+  return parts.join(" ") || String(err);
+}
+const SMTP_NET_CODES = ["ETIMEDOUT", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH", "ECONNRESET", "EPIPE", "ENOTFOUND", "EAI_AGAIN"];
+function smtpOnce(to, subject, text, host, port, mode, user, pass) {
   return new Promise((resolve, reject) => {
-    const user = SMTP_USER(), pass = SMTP_PASS();
-    if (!user || !pass) return reject(new Error("SMTP未配置"));
-    const port = SMTP_PORT(), host = SMTP_HOST();
-    const sock = port === 465
-      ? tls.connect({ host, port, servername: host })
-      : net.connect({ host, port });
-    let buf = "", step = 0, done = false;
-    const timer = setTimeout(() => finish(new Error("SMTP超时")), 20000);
-    function finish(err) { if (done) return; done = true; clearTimeout(timer); try { sock.destroy(); } catch (e) {} err ? reject(err) : resolve(true); }
-    sock.on("error", finish);
     const b64 = s => Buffer.from(String(s), "utf8").toString("base64");
     const body = ["From: =?UTF-8?B?" + b64("派酷社区") + "?= <" + user + ">",
       "To: <" + to + ">",
       "Subject: =?UTF-8?B?" + b64(subject) + "?=",
+      "Date: " + new Date().toUTCString(),
+      "Message-ID: <" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "@paiku.local>",
       "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8",
       "Content-Transfer-Encoding: base64", "", b64(text), "."].join("\r\n") + "\r\n";
-    const cmds = ["EHLO paiku.local", "AUTH LOGIN", b64(user), b64(pass),
-      "MAIL FROM:<" + user + ">", "RCPT TO:<" + to + ">", "DATA", body, "QUIT"];
-    sock.on("data", chunk => {
-      buf += chunk.toString("utf8");
-      let idx;
-      while ((idx = buf.indexOf("\r\n")) >= 0) {
-        const line = buf.slice(0, idx); buf = buf.slice(idx + 2);
-        if (/^\d{3}-/.test(line)) continue; /* 多行响应未结束 */
-        const code = Number(line.slice(0, 3));
-        if (code >= 400) return finish(new Error("SMTP " + line.slice(0, 80)));
-        if (step >= cmds.length) return finish(null);
-        sock.write(cmds[step++] + "\r\n");
-        if (step >= cmds.length) return finish(null);
+    let sock = null, buf = "", state = "connect", extensions = "", done = false, bodySent = false;
+    const timer = setTimeout(() => {
+      const e = new Error("SMTP总超时15秒 stage=" + state); e.code = "ETIMEDOUT"; finish(e);
+    }, 15000);
+    function finish(err) {
+      if (done) return; done = true; clearTimeout(timer);
+      if (err) {
+        err.stage = state; err.port = port; err.mode = mode;
+        if (err.retryable == null) err.retryable = !bodySent; /* 正文已发出后失败不换端口重试，防重复发 */
       }
-    });
+      try { if (sock) sock.destroy(); } catch (e) {}
+      err ? reject(err) : resolve({ port, mode });
+    }
+    function smtpFail(line, code) {
+      const e = new Error("SMTP " + line.slice(0, 120)); e.smtpCode = code;
+      /* 握手阶段被拒/服务暂不可用可换端口再试；535授权码错、550收件人错换端口也没用，直接报 */
+      e.retryable = !bodySent && (state === "greeting" || state === "ehlo" || state === "ehlo2" || state === "starttls" || code === 421 || code === 450 || code === 451);
+      if (code === 535) e.message += "（授权码不对或SMTP服务未开启）";
+      finish(e);
+    }
+    function write(line) { sock.write(line + "\r\n"); }
+    function startAuth() {
+      if (/AUTH[^\n]*PLAIN/i.test(extensions) && !/AUTH[^\n]*LOGIN/i.test(extensions)) {
+        state = "authDone"; write("AUTH PLAIN " + b64("\0" + user + "\0" + pass));
+      } else { state = "authUser"; write("AUTH LOGIN"); }
+    }
+    function handleLine(line) {
+      if (/^\d{3}-/.test(line)) { extensions += line + "\n"; return; } /* 多行响应未结束 */
+      const code = Number(line.slice(0, 3));
+      switch (state) {
+        case "greeting":
+          if (code !== 220) return smtpFail(line, code);
+          state = "ehlo"; extensions = ""; return write("EHLO [127.0.0.1]");
+        case "ehlo":
+          if (code !== 250) return smtpFail(line, code);
+          if (mode === "starttls") {
+            if (!/STARTTLS/i.test(extensions + line)) {
+              const e = new Error("服务器未宣告STARTTLS"); e.retryable = true; return finish(e);
+            }
+            state = "starttls"; return write("STARTTLS");
+          }
+          return startAuth();
+        case "starttls": {
+          if (code !== 220) return smtpFail(line, code);
+          state = "tlsUpgrade"; buf = "";
+          const plain = sock;
+          plain.removeAllListeners("data"); plain.removeAllListeners("error");
+          plain.removeAllListeners("timeout"); plain.removeAllListeners("close");
+          sock = tls.connect({ socket: plain, servername: host });
+          attach(sock);
+          sock.once("secureConnect", () => { state = "ehlo2"; extensions = ""; write("EHLO [127.0.0.1]"); });
+          return;
+        }
+        case "ehlo2":
+          if (code !== 250) return smtpFail(line, code);
+          return startAuth();
+        case "authUser":
+          if (code !== 334) return smtpFail(line, code);
+          state = "authPass"; return write(b64(user));
+        case "authPass":
+          if (code !== 334) return smtpFail(line, code);
+          state = "authDone"; return write(b64(pass));
+        case "authDone":
+          if (code !== 235) return smtpFail(line, code);
+          state = "mail"; return write("MAIL FROM:<" + user + ">");
+        case "mail":
+          if (code !== 250) return smtpFail(line, code);
+          state = "rcpt"; return write("RCPT TO:<" + to + ">");
+        case "rcpt":
+          if (code !== 250 && code !== 251) return smtpFail(line, code);
+          state = "data"; return write("DATA");
+        case "data":
+          if (code !== 354) return smtpFail(line, code);
+          state = "body"; bodySent = true; sock.write(body); return;
+        case "body":
+          if (code !== 250) return smtpFail(line, code);
+          try { write("QUIT"); } catch (e) {}
+          return finish(null);
+        default:
+          return smtpFail(line, code);
+      }
+    }
+    function attach(s) {
+      s.setTimeout(8000, () => {
+        const e = new Error("连接/等待超时8秒无响应 stage=" + state + "（端口可能被封）");
+        e.code = "ETIMEDOUT"; finish(e);
+      });
+      s.on("error", finish);
+      s.on("close", () => {
+        if (!done) { const e = new Error("连接被关闭 stage=" + state); e.code = "ECONNRESET"; finish(e); }
+      });
+      s.on("data", chunk => {
+        buf += chunk.toString("utf8");
+        let idx;
+        while ((idx = buf.indexOf("\r\n")) >= 0) {
+          const line = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          if (line) handleLine(line);
+          if (done) return;
+        }
+      });
+    }
+    /* 强制IPv4：Railway出站IPv6默认关，双栈连接会把IPv6失败和IPv4失败打包成AggregateError */
+    const opts = { host, port, family: 4, autoSelectFamily: false,
+      lookup: (h, o, cb) => dns.lookup(h, { family: 4 }, (err, address) => cb(err, address, 4)) };
+    state = "greeting";
+    sock = mode === "ssl" ? tls.connect({ ...opts, servername: host }) : net.connect(opts);
+    attach(sock);
   });
+}
+/* 587 STARTTLS 与 465 隐式SSL 自动轮试（SMTP_PORT设了就先试它）；都连不上多半是Railway封SMTP */
+async function sendSmtpMail(to, subject, text) {
+  const user = SMTP_USER(), pass = SMTP_PASS();
+  if (!user || !pass) throw new Error("SMTP未配置");
+  const host = SMTP_HOST(), envPort = Number(process.env.SMTP_PORT) || 0;
+  const order = [...new Set(envPort ? [envPort, envPort === 465 ? 587 : 465] : [587, 465])];
+  const failures = [];
+  for (const port of order) {
+    const mode = port === 465 ? "ssl" : "starttls";
+    try {
+      const r = await smtpOnce(to, subject, text, host, port, mode, user, pass);
+      console.log("[smtp] 发送成功", host + ":" + r.port, r.mode, "to=" + maskEmail(to));
+      return true;
+    } catch (e) {
+      const desc = port + "/" + mode + " stage=" + (e.stage || "?") + ": " + describeSmtpError(e);
+      failures.push(desc);
+      console.error("[smtp] 发送失败", host, desc.slice(0, 500));
+      if (!e.retryable) throw new Error("SMTP发送失败（" + desc + "）");
+    }
+  }
+  const netFail = failures.every(f => SMTP_NET_CODES.some(c => f.includes(c)));
+  throw new Error("SMTP发送失败（" + failures.join("；") + "）" +
+    (netFail ? "；465/587都连不上，Railway免费/试用/Hobby版封SMTP端口，换端口也发不了，需改HTTPS邮件API（如Resend）或升级Pro/迁服务器" : ""));
 }
 function queueMail(to, subject, text) {
   if (mailQueued >= 50) return Promise.reject(new Error("邮件队列已满"));
@@ -174,7 +299,7 @@ function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewT
     const subject = "【派酷社区】" + convLabel + "有新消息";
     const text = senderName + " 在「" + convLabel + "」发了新消息：\n\n" + notifyPreview(previewText) +
       "\n\n打开 Pi 浏览器里的派酷应用，进「服务」就能看。\n（同一会话短时间内只提醒一次，每天最多 " + NOTIFY_DAILY_CAP + " 封；不想收可在服务页解除邮箱绑定）";
-    queueMail(u.notifyEmail, subject, text).catch(e => console.log("notify mail fail", name, String(e && e.message || e).slice(0, 100)));
+    queueMail(u.notifyEmail, subject, text).catch(e => console.error("notify mail fail", name, describeSmtpError(e).slice(0, 300)));
   }
   saveDb();
 }
@@ -208,7 +333,11 @@ app.post("/api/notify/test", async (req, res) => {
   try {
     await queueMail(u.notifyEmail, "【派酷社区】邮箱通知测试", "这是一封测试邮件。\n\n收到它说明邮箱通知已开通：广场、群聊、私聊有新消息时，会发到这个邮箱提醒你。");
     res.json({ ok: true, email: maskEmail(u.notifyEmail) });
-  } catch (e) { res.json({ ok: false, error: "发送失败：" + String(e && e.message || e).slice(0, 80) }); }
+  } catch (e) {
+    delete u.notifyLast.test; saveDb(); /* 失败不占冷却，修好可马上再测 */
+    console.error("notify test fail", me.username, describeSmtpError(e).slice(0, 500));
+    res.json({ ok: false, error: "发送失败：" + describeSmtpError(e).slice(0, 300) });
+  }
 });
 
 app.post("/api/wallet", async (req, res) => {
