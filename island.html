@@ -238,6 +238,8 @@
   body.pre #dropBanner{display:none}
   .tradePrice{width:104px;height:36px;border-radius:10px;border:1.5px solid rgba(255,217,138,.6);background:rgba(255,255,255,.1);color:#fff;padding:0 10px;font-weight:800;outline:none}
   @media(max-width:640px){#menu{max-height:calc(100dvh - 330px);gap:7px}.menuBtn{width:54px;height:54px}#dropBanner{top:calc(124px + env(safe-area-inset-top,0px));font-size:11.5px}}
+  #btnExit{background:linear-gradient(180deg,rgba(190,45,45,.82),rgba(110,18,38,.82));border-color:rgba(255,180,150,.75);color:#fff1e6}
+  #btnExit:active{transform:scale(.94)}
   #err{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#7a1020;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap}
 </style>
 </head>
@@ -277,6 +279,7 @@
   <button class="menuBtn" id="btnBuild"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>建造<span class="badge" id="resBadge">木6·石4</span></button>
   <button class="menuBtn" id="btnTrade"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>交易</button>
   <button class="menuBtn" id="btnChar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>角色</button>
+  <button class="menuBtn" id="btnExit" aria-label="退出小岛，返回上一页"><svg viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M13 8l4 4-4 4M17 12H8"/></svg>退出</button>
 </div>
 <div id="chat">
   <div id="chatFeed"></div>
@@ -332,6 +335,7 @@
     <div class="swatches" id="skinSwatches"></div>
     <button class="bigbtn" id="btnLogin">派账号登录 · 添加我的角色</button>
     <button class="ghostbtn" id="btnGuest">先以游客 Skye 逛逛</button>
+    <button class="ghostbtn" id="btnExitStart">退出小岛 · 返回上一页</button>
     <div class="finePrint">岛上玩法：收集星果 · 钓鱼 · 挖宝藏 · 环岛竞速 · 做任务赚 PKC · 商店买 NFT 装备进背包穿上身。角色按派账号保存在本机，下次登录自动加载，不用重新创建。</div>
   </div>
 </div>
@@ -2812,6 +2816,14 @@ $("btnChar").addEventListener("click",function(){audio();openPanel("char");});
 $("btnBuild").addEventListener("click",function(){audio();openPanel("build");});
 $("btnTrade").addEventListener("click",function(){audio();openPanel("trade");});
 $("profile").addEventListener("click",function(){audio();openPanel("char");});
+function exitIsland(){
+  try{saveIslandProgress();}catch(e){}
+  try{saveCurrentIslandRoster();}catch(e){}
+  if(window.history.length>1){window.history.back();}
+  else{window.location.href="index.html";}
+}
+$("btnExit").addEventListener("click",exitIsland);
+$("btnExitStart").addEventListener("click",exitIsland);
 function itemCardHTML(it,mode){
   var own=owned[it.id];
   var html='<div class="itemCard r'+it.rarity+'">';
