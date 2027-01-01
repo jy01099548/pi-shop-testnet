@@ -258,6 +258,26 @@
   #btnExit:active{transform:scale(.94)}
   #chatSend{background:linear-gradient(160deg,rgba(123,63,212,.5),rgba(44,16,89,.5))!important;border-color:rgba(255,209,102,.65)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   #chatSend:active{transform:scale(.94)}
+  /* 视角调节：预设选择 + 远近/俯角/方向滑杆 + 自定义保存 */
+  body.pre #camPanel{display:none}
+  #camPanel{position:fixed;right:12px;top:calc(206px + env(safe-area-inset-top,0px));z-index:10;width:min(252px,74vw);padding:12px;border-radius:18px;border:1.5px solid rgba(255,209,102,.65);background:linear-gradient(160deg,rgba(75,29,143,.58),rgba(20,10,52,.58));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(30,8,70,.45),0 0 16px rgba(255,209,102,.28),inset 0 1px 0 rgba(255,255,255,.45);color:#fff7dd}
+  #camPanel .camHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  #camPanel .camHead b{font-size:14px;letter-spacing:.08em;color:#ffe9a8}
+  #camClose{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,233,168,.6);background:rgba(255,255,255,.12);color:#fff;font-weight:900}
+  .camViews{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .camViewBtn{min-height:36px;padding:4px 2px;border-radius:11px;border:1.5px solid rgba(255,233,168,.45);background:rgba(255,255,255,.1);color:#eaf7fc;font-size:12px;font-weight:900;line-height:1.15}
+  .camViewBtn small{display:block;font-size:9.5px;font-weight:700;color:#bfeaf5;margin-top:1px}
+  .camViewBtn.sel{background:linear-gradient(180deg,#ffd166,#f28c3c);color:#3a1c00;border-color:#ffe9a8;box-shadow:0 4px 12px rgba(242,140,60,.45)}
+  .camViewBtn.sel small{color:#6a3400}
+  .camRow{display:grid;grid-template-columns:42px 1fr 44px;align-items:center;gap:7px;margin:7px 0;font-size:12px;font-weight:800;color:#ffe9a8}
+  .camRow output{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+  .camRow input[type=range]{width:100%;accent-color:#ffd166;height:24px}
+  .camActions{display:grid;grid-template-columns:1.35fr 1fr;gap:7px;margin-top:10px}
+  .camActions button{min-height:38px;border-radius:12px;font-size:12.5px;font-weight:900}
+  #camSave{border:1.5px solid #ffe9a8;background:linear-gradient(180deg,#ffd166,#f28c3c);color:#3a1c00;box-shadow:0 6px 16px rgba(242,140,60,.4)}
+  #camReset{border:1.5px solid rgba(255,233,168,.55);background:rgba(255,255,255,.1);color:#ffe9a8}
+  #camPanel .camTip{margin-top:8px;font-size:10.5px;line-height:1.45;color:#cfeef8}
+  @media(max-width:640px){#camPanel{right:10px;top:calc(172px + env(safe-area-inset-top,0px));width:min(246px,76vw);padding:10px}.camViewBtn{font-size:11.5px}}
   #err{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#7a1020;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap}
 </style>
 </head>
@@ -325,7 +345,26 @@
   <button class="emoteBtn" data-emote="spin">转圈</button>
   <button class="emoteBtn" id="btnEnv">黄昏</button>
   <button class="emoteBtn" id="btnTour">自动逛岛</button>
+  <button class="emoteBtn" id="btnCamera" aria-expanded="false">视角</button>
   <button class="emoteBtn" id="btnPhoto">拍照</button>
+</div>
+<div id="camPanel" class="hidden" aria-label="视角调节">
+  <div class="camHead"><b>视角调节</b><button id="camClose" aria-label="关闭视角调节">✕</button></div>
+  <div class="camViews" id="camViews">
+    <button class="camViewBtn" data-cam-view="first">第一人称<small>1.8 距离</small></button>
+    <button class="camViewBtn" data-cam-view="close">近景<small>6 距离</small></button>
+    <button class="camViewBtn" data-cam-view="standard">标准<small>11.5 距离</small></button>
+    <button class="camViewBtn" data-cam-view="far">远景<small>20 距离</small></button>
+    <button class="camViewBtn" data-cam-view="front">正面<small>9 距离</small></button>
+    <button class="camViewBtn" data-cam-view="side">侧面<small>12 距离</small></button>
+    <button class="camViewBtn" data-cam-view="top">高空俯瞰<small>30 距离</small></button>
+    <button class="camViewBtn" data-cam-view="custom">自定义<small>已保存</small></button>
+  </div>
+  <label class="camRow"><span>远近</span><input id="camDistRange" type="range" min="1.5" max="32" step="0.5" value="11.5"><output id="camDistVal">11.5</output></label>
+  <label class="camRow"><span>俯角</span><input id="camPitchRange" type="range" min="3" max="78" step="1" value="23"><output id="camPitchVal">23°</output></label>
+  <label class="camRow"><span>方向</span><input id="camYawRange" type="range" min="-180" max="180" step="1" value="180"><output id="camYawVal">身后</output></label>
+  <div class="camActions"><button id="camSave">保存自定义视角</button><button id="camReset">恢复默认</button></div>
+  <div class="camTip">点预设立即切换；拖动画面转视角，双指捏合调远近。调好点保存，下次进岛自动用这个视角和距离。</div>
 </div>
 <div class="overlay" id="startCard">
   <div class="card">
@@ -2383,9 +2422,94 @@ function buildEquipment(critter,equippedIds){
 /* ---------- 游戏状态 ---------- */
 var S={playing:false,tour:false,pos:new THREE.Vector3(0,0,45.5),heading:Math.PI,vy:0,
   grounded:true,swimming:false,wet:0,shaking:0,berries:0,time:0,speedSm:0,walkPhase:0,
-  camYaw:0,camPitch:0.4,camDist:11.5,emote:null,emoteT:0,boostT:0,baitOn:false,
+  camYaw:0,camPitch:0.4,camDist:11.5,camMode:"standard",camYawOffset:Math.PI,camFollow:true,emote:null,emoteT:0,boostT:0,baitOn:false,
   fishing:false,fishNeedle:0,fishDir:1,race:null,district:"派派广场",online:1};
 S.pos.y=terrainH(S.pos.x,S.pos.z);
+/* ---------- 视角：距离预设选择 + 自定义保存（按派账号隔离） ---------- */
+var CAM_VIEWS={
+  first:{name:"第一人称",dist:1.8,pitch:0.1,yawOffset:Math.PI},
+  close:{name:"近景",dist:6,pitch:0.3,yawOffset:Math.PI},
+  standard:{name:"标准",dist:11.5,pitch:0.4,yawOffset:Math.PI},
+  far:{name:"远景",dist:20,pitch:0.55,yawOffset:Math.PI},
+  front:{name:"正面",dist:9,pitch:0.32,yawOffset:0},
+  side:{name:"侧面",dist:12,pitch:0.42,yawOffset:Math.PI/2},
+  top:{name:"高空俯瞰",dist:30,pitch:1.18,yawOffset:Math.PI}
+};
+function normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}
+function cameraUser(){
+  var u=(typeof playerCfg!=="undefined"&&playerCfg&&playerCfg.piName)||"";
+  if(!u){try{u=(localStorage.getItem("pi_user")||"").trim().replace(/^@/,"");}catch(e){}}
+  return u||"guest";
+}
+function cameraKey(){return "pkc_island_camera_"+cameraUser();}
+function camYawLabel(deg){
+  var a=Math.abs(deg);
+  if(a>=165)return "身后";if(a<=15)return "正面";
+  if(a>=75&&a<=105)return deg>0?"右侧":"左侧";
+  return Math.round(deg)+"°";
+}
+function syncCameraUI(){
+  var d=$("camDistRange"),p=$("camPitchRange"),y=$("camYawRange");
+  if(!d||!p||!y)return;
+  var pitchDeg=Math.round(S.camPitch*180/Math.PI);
+  var yawDeg=Math.round(normalizeAngle(S.camYawOffset)*180/Math.PI);
+  if(yawDeg===-180)yawDeg=180;
+  d.value=String(S.camDist);p.value=String(pitchDeg);y.value=String(yawDeg);
+  $("camDistVal").textContent=Number(S.camDist).toFixed(1).replace(/\.0$/,"");
+  $("camPitchVal").textContent=pitchDeg+"°";
+  $("camYawVal").textContent=camYawLabel(yawDeg);
+  document.querySelectorAll("[data-cam-view]").forEach(function(b){
+    b.classList.toggle("sel",b.getAttribute("data-cam-view")===S.camMode);
+  });
+  var btn=$("btnCamera");if(btn)btn.textContent=S.camMode==="custom"?"视角·自定义":"视角";
+}
+function applyCameraValues(mode,dist,pitch,yawOffset){
+  S.camMode=CAM_VIEWS[mode]||mode==="custom"?mode:"standard";
+  S.camDist=clamp(Number(dist)||11.5,1.5,32);
+  S.camPitch=clamp(Number(pitch)||0.4,0.05,1.36);
+  S.camYawOffset=normalizeAngle(Number(yawOffset)||0);
+  S.camYaw=S.heading+S.camYawOffset;
+  S.camFollow=true;
+  syncCameraUI();
+}
+function setCameraView(name,silent){
+  var v=CAM_VIEWS[name];if(!v)return;
+  applyCameraValues(name,v.dist,v.pitch,v.yawOffset);
+  if(!silent)toast(v.name+"视角 · 距离 "+v.dist);
+}
+function markCameraCustom(){
+  S.camMode="custom";
+  S.camYawOffset=normalizeAngle(S.camYaw-S.heading);
+  syncCameraUI();
+}
+function loadSavedCamera(){
+  try{
+    var d=JSON.parse(localStorage.getItem(cameraKey())||"null");
+    if(d&&isFinite(Number(d.dist))){
+      applyCameraValues("custom",d.dist,d.pitch,d.yawOffset);
+      return true;
+    }
+  }catch(e){}
+  setCameraView("standard",true);
+  return false;
+}
+function saveCustomCamera(){
+  S.camMode="custom";
+  S.camYawOffset=normalizeAngle(S.camYaw-S.heading);
+  var ok=false;
+  try{
+    localStorage.setItem(cameraKey(),JSON.stringify({v:1,dist:S.camDist,pitch:S.camPitch,
+      yawOffset:S.camYawOffset,updatedAt:Date.now()}));
+    ok=true;
+  }catch(e){}
+  syncCameraUI();
+  toast(ok?"自定义视角已保存，下次进岛自动用":"保存失败，浏览器不让存");
+}
+function resetCamera(){
+  try{localStorage.removeItem(cameraKey());}catch(e){}
+  setCameraView("standard",true);
+  toast("已恢复标准视角");
+}
 var playerCfg={name:"Skye",piName:"",species:"human",color:0x4a2c18,gender:"male",hair:"short",outfit:0x8b46d6,skin:0xf7cfa5};
 var pkc=0,pkcKnown=false,xp=0,level=1;
 var owned={}; /* id -> {count,equipped} */
@@ -3628,7 +3752,7 @@ function previewDraft(){
 fillCreator($("speciesChips"),$("colorSwatches"),draftCfg,previewDraft,
   {g:$("genderChips"),h:$("hairChips"),o:$("outfitSwatches"),s:$("skinSwatches")});
 function startGame(){
-  S.playing=true;S.camYaw=0;S.camPitch=0.4;document.body.classList.remove("pre");
+  S.playing=true;loadSavedCamera();document.body.classList.remove("pre");
   $("startCard").classList.add("hidden");
   audio();updateHUD();
 }
@@ -3702,6 +3826,7 @@ function switchCharacter(idx){
   playerCfg=copyLook({name:target.cfg.name,piName:target.cfg.piName},target.cfg);
   if(playerCfg.piName)loadIslandProgress(playerCfg.piName);
   else{owned={};level=1;xp=0;progressLoadedFor="";}
+  loadSavedCamera();
   saveCurrentIslandRoster();
   rebuildPlayer();updateHUD();closePanel();
   toast("现在控制 @"+(playerCfg.piName||playerCfg.name));
@@ -3734,15 +3859,86 @@ addEventListener("keydown",function(e){
 });
 addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
 var drag={id:null,x:0,y:0};
-renderer.domElement.addEventListener("pointerdown",function(e){drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;audio();});
+var pinchPointers={},pinchStartDist=0,pinchStartCamDist=11.5;
+function pinchDistance(){
+  var pts=Object.keys(pinchPointers).map(function(k){return pinchPointers[k];});
+  if(pts.length<2)return 0;
+  var dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;
+  return Math.sqrt(dx*dx+dy*dy);
+}
+renderer.domElement.addEventListener("pointerdown",function(e){
+  pinchPointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(Object.keys(pinchPointers).length===2){
+    drag.id=null;pinchStartDist=pinchDistance();pinchStartCamDist=S.camDist;
+  }else{
+    drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;
+  }
+  audio();
+});
 addEventListener("pointermove",function(e){
+  if(pinchPointers[e.pointerId])pinchPointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(Object.keys(pinchPointers).length>=2&&pinchStartDist>0){
+    var now=pinchDistance();
+    if(now>0){
+      S.camDist=clamp(pinchStartCamDist*pinchStartDist/now,1.5,32);
+      markCameraCustom();
+    }
+    return;
+  }
   if(e.pointerId!==drag.id)return;
   S.camYaw-=(e.clientX-drag.x)*0.006;
-  S.camPitch=clamp(S.camPitch+(e.clientY-drag.y)*0.004,0.08,1.15);
+  S.camPitch=clamp(S.camPitch+(e.clientY-drag.y)*0.004,0.05,1.36);
   drag.x=e.clientX;drag.y=e.clientY;
+  markCameraCustom();
 });
-addEventListener("pointerup",function(e){if(e.pointerId===drag.id)drag.id=null;});
-addEventListener("wheel",function(e){S.camDist=clamp(S.camDist+e.deltaY*0.01,6,24);},{passive:true});
+function endCameraPointer(e){
+  delete pinchPointers[e.pointerId];
+  if(Object.keys(pinchPointers).length<2)pinchStartDist=0;
+  if(e.pointerId===drag.id)drag.id=null;
+}
+addEventListener("pointerup",endCameraPointer);
+addEventListener("pointercancel",endCameraPointer);
+addEventListener("wheel",function(e){
+  if(e.target&&e.target.tagName==="INPUT")return;
+  S.camDist=clamp(S.camDist+e.deltaY*0.01,1.5,32);markCameraCustom();
+},{passive:true});
+/* 视角面板：预设点选、滑杆调节、保存自定义 */
+(function(){
+  var panel=$("camPanel"),btn=$("btnCamera");
+  if(!panel||!btn)return;
+  function setOpen(open){
+    panel.classList.toggle("hidden",!open);
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    btn.classList.toggle("on",open);
+    if(open)syncCameraUI();
+  }
+  btn.addEventListener("click",function(){audio();setOpen(panel.classList.contains("hidden"));});
+  $("camClose").addEventListener("click",function(){setOpen(false);});
+  document.querySelectorAll("[data-cam-view]").forEach(function(b){
+    b.addEventListener("click",function(){
+      audio();
+      var name=b.getAttribute("data-cam-view");
+      if(name==="custom"){
+        var hasSaved=false;try{hasSaved=!!localStorage.getItem(cameraKey());}catch(e){}
+        if(!hasSaved)toast("还没有保存的自定义视角，调好后点保存");
+        else if(loadSavedCamera())toast("已切换到保存的自定义视角");
+      }else setCameraView(name);
+    });
+  });
+  $("camDistRange").addEventListener("input",function(e){
+    S.camDist=clamp(Number(e.target.value)||11.5,1.5,32);markCameraCustom();
+  });
+  $("camPitchRange").addEventListener("input",function(e){
+    S.camPitch=clamp((Number(e.target.value)||23)*Math.PI/180,0.05,1.36);markCameraCustom();
+  });
+  $("camYawRange").addEventListener("input",function(e){
+    S.camYawOffset=normalizeAngle((Number(e.target.value)||0)*Math.PI/180);
+    S.camYaw=S.heading+S.camYawOffset;S.camMode="custom";syncCameraUI();
+  });
+  $("camSave").addEventListener("click",function(){audio();saveCustomCamera();});
+  $("camReset").addEventListener("click",function(){audio();resetCamera();});
+  syncCameraUI();
+})();
 function doJump(){
   if(!S.playing||S.shaking>0||S.fishing)return;
   if(S.grounded&&!S.swimming){
@@ -4544,7 +4740,7 @@ function step(dt,t){
   updateCombat(dt,t);
   /* 相机 */
   if(S.playing&&moving&&drag.id===null){
-    var wantYaw=S.heading+Math.PI+(S.tour?Math.sin(t*0.25)*0.5:0);
+    var wantYaw=S.heading+S.camYawOffset+(S.tour?Math.sin(t*0.25)*0.5:0);
     var dy=wantYaw-S.camYaw;
     while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
     S.camYaw+=dy*Math.min(1,dt*(S.tour?1.3:0.5));
@@ -4560,6 +4756,7 @@ function step(dt,t){
   if(tmpV.y<minY)tmpV.y=minY;
   if(tmpV.y<WATER_Y+0.8)tmpV.y=WATER_Y+0.8;
   camPos.lerp(tmpV,Math.min(1,dt*(S.playing?5.5:2.4)));
+  if(critter)critter.group.visible=!(S.playing&&S.camDist<2.2);
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
   /* 阳光跟随 */
