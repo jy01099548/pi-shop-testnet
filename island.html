@@ -226,6 +226,18 @@
     .emoteBtn{height:34px;padding:0 11px;font-size:12px}
     #chat{bottom:calc(226px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(280px,72vw)}
   }
+  #avatarDot{overflow:hidden;padding:0}
+  #avatarDot img{width:100%;height:100%;object-fit:cover;display:block}
+  .rosterDot{overflow:hidden}
+  .rosterDot img{width:100%;height:100%;object-fit:cover;display:block}
+  #menu{max-height:calc(100dvh - 300px);overflow-y:auto;scrollbar-width:none;padding:4px 8px 4px 2px}
+  #menu::-webkit-scrollbar{display:none}
+  .menuBtn{flex:none}
+  #resBadge{right:-4px;top:-7px;max-width:58px;overflow:hidden}
+  #dropBanner{position:fixed;left:50%;top:calc(132px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8;max-width:92vw;padding:7px 14px;border-radius:99px;border:1.5px solid #ffd166;background:linear-gradient(90deg,rgba(75,29,143,.88),rgba(190,60,30,.88));color:#fff7dd;font-size:12.5px;font-weight:900;letter-spacing:.04em;box-shadow:0 0 18px rgba(255,150,50,.55);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.pre #dropBanner{display:none}
+  .tradePrice{width:104px;height:36px;border-radius:10px;border:1.5px solid rgba(255,217,138,.6);background:rgba(255,255,255,.1);color:#fff;padding:0 10px;font-weight:800;outline:none}
+  @media(max-width:640px){#menu{max-height:calc(100dvh - 330px);gap:7px}.menuBtn{width:54px;height:54px}#dropBanner{top:calc(124px + env(safe-area-inset-top,0px));font-size:11.5px}}
   #err{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#7a1020;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;display:none;white-space:pre-wrap}
 </style>
 </head>
@@ -254,6 +266,7 @@
   </div>
 </div>
 <div id="districtTag">派 派 广 场</div>
+<div id="dropBanner" class="hidden"></div>
 <div id="safeTag" class="hidden">安全区 · 回血中 · 禁止战斗</div>
 <div id="mapWrap"><canvas id="map" width="208" height="208"></canvas></div>
 <div id="toast"></div>
@@ -262,6 +275,7 @@
   <button class="menuBtn" id="btnBag"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13h6v4H9z"/></svg>背包<span class="badge hidden" id="bagBadge">0</span></button>
   <button class="menuBtn" id="btnQuest"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6z"/><path d="M9 8h7M9 12h7M9 16h4"/></svg>任务<span class="badge hidden" id="questBadge">0</span></button>
   <button class="menuBtn" id="btnBuild"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>建造<span class="badge" id="resBadge">木6·石4</span></button>
+  <button class="menuBtn" id="btnTrade"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>交易</button>
   <button class="menuBtn" id="btnChar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>角色</button>
 </div>
 <div id="chat">
@@ -328,6 +342,7 @@
       <button class="tab" data-tab="bag">背包</button>
       <button class="tab" data-tab="quest">任务</button>
       <button class="tab" data-tab="build">建造</button>
+      <button class="tab" data-tab="trade">交易商城</button>
       <button class="tab" data-tab="char">角色</button>
       <div id="sheetPkc">可用 -- PKC</div>
       <button id="btnCloseSheet" aria-label="关闭">✕</button>
@@ -1856,6 +1871,16 @@ function makeHuman(cfg,detail){
       pin.scale.set(1,1.5,0.5);pin.rotation.z=-0.5;
     }
   }
+  /* 紫金腰带、胸前星徽与肩部高光：背面也看得出层次 */
+  var belt=part(new THREE.TorusGeometry(female?0.27:0.285,0.035,9,28),goldMat,0,female?0.98:0.99,0);
+  belt.rotation.x=Math.PI/2;belt.scale.set(1,0.84,1);
+  var backGem=part(new THREE.OctahedronGeometry(0.07),
+    new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xcc8a1e,emissiveIntensity:0.8,roughness:0.2}),0,1.22,-0.27);
+  backGem.scale.set(1,1.45,0.45);
+  [-1,1].forEach(function(sd){
+    var trim=part(new THREE.TorusGeometry(0.105,0.018,7,18),goldMat,0.285*sd,1.39,0);
+    trim.rotation.y=Math.PI/2;trim.rotation.x=0.25;
+  });
   /* ---- 手臂 ---- */
   function makeArm(sd){
     var sh=new THREE.Group();sh.position.set(0.3*sd,1.37,0);bodyG.add(sh);
@@ -2066,6 +2091,9 @@ var ICONS={
   bait:'<path d="M12 3c4 4.5 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-6.5 6-11z" stroke="#ffd166"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.7" stroke="#fff"/>',
   map:'<path d="M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2z" stroke="#ffe9a8"/><path d="M9 3v16M15 5v16" stroke="#ffe9a8"/><path d="M16.5 9l3 3M19.5 9l-3 3" stroke="#ff5a4e"/>',
   tent:'<path d="M12 4L3 20h18z" stroke="#7ed6a5"/><path d="M12 12l-3.5 8h7z" stroke="#ffd166"/>',
+  chest:'<path d="M4 10h16v9H4zM4 10c2-4 14-4 16 0M4 14h16" stroke="#ffb35c"/><path d="M10 13h4v4h-4z" stroke="#ffd166"/>',
+  phoenix:'<path d="M12 21c-5-3-7-8-5-14 2 3 4 4 5 4 1 0 3-1 5-4 2 6 0 11-5 14z" stroke="#ff8a3c"/><path d="M12 21c-2-3-2-7 0-11 2 4 2 8 0 11z" stroke="#ffd166"/>',
+  egg:'<path d="M12 3c4 4 6 8 6 12a6 6 0 1 1-12 0c0-4 2-8 6-12z" stroke="#ffb35c"/><path d="M8 15c2-2 6-2 8 0" stroke="#ff5a4e"/>',
   firework:'<path d="M12 12V4M12 12L6 6M12 12l6-6M12 12H4M12 12h8M12 12l-5 5M12 12l5 5" stroke="#ff6b9d"/><circle cx="12" cy="12" r="1.6" stroke="#ffd166"/><path d="M12 17v5" stroke="#8fe3f5"/>'
 };
 var RARITY=["普通","稀有","史诗","传说"];
@@ -2096,6 +2124,9 @@ var ITEMS=[
   desc:"使用后下一次钓鱼必出稀有以上的鱼。",attrs:{钓鱼:"必稀有"}},
  {id:"tmap",name:"宝藏地图",icon:"map",slot:"use",slotName:"消耗品",rarity:1,price:80,edition:"常驻供应",count:1,
   desc:"使用后在小地图精确标出宝藏位置。",attrs:{挖宝:"精确定位"}},
+ {id:"phoenix-feather",name:"凤凰羽",icon:"phoenix",slot:"back",slotName:"背部",rarity:3,price:888,edition:"凤凰时段掉落",desc:"18:00-19:00、20:00-21:00 凤凰巡岛时掉落，装备后背生火焰羽翼。",attrs:{魅力:"+88",幸运:"+20"}},
+ {id:"phoenix-egg",name:"凤凰蛋",icon:"egg",slot:"pet",slotName:"宠物",rarity:3,price:1288,edition:"凤凰时段稀有掉落",desc:"凤凰时段稀有掉落，装备后小凤凰跟随巡岛。",attrs:{宠物:"小凤凰",魅力:"+99"}},
+ {id:"island-chest",name:"小岛宝箱",icon:"chest",slot:"use",slotName:"消耗品",rarity:2,price:188,edition:"随机宝箱掉落",count:1,desc:"随机刷新在岛上，捡到自动进背包；使用开启随机 PKC、经验或装备。",attrs:{奖励:"随机"}},
  {id:"firework",name:"烟花筒 ×3",icon:"firework",slot:"use",slotName:"消耗品",rarity:0,price:70,edition:"常驻供应",count:3,
   desc:"使用后在头顶放一朵大烟花，全岛都看得见。",attrs:{氛围:"拉满"}}
 ];
@@ -2186,6 +2217,20 @@ function buildEquipment(critter,equippedIds){
       });
       critter.mountG=mg;
     }
+    if(id==="phoenix-feather"){
+      var pwg=new THREE.Group();pwg.position.set(0,human?1.34:0.94,human?-0.28:-0.36);g.add(pwg);
+      critter.wings=[];
+      [-1,1].forEach(function(side){
+        var wing=new THREE.Group();wing.position.x=0.18*side;pwg.add(wing);
+        for(var f=0;f<4;f++){
+          var fe=part(new THREE.SphereGeometry(0.46-f*0.06,10,8),
+            new THREE.MeshStandardMaterial({color:f%2?0xff5a2e:0xffb35c,emissive:0xcc4400,emissiveIntensity:0.55,roughness:0.55,flatShading:true}),
+            side*(0.36+f*0.27),0.2-f*0.16,-0.05-f*0.04,wing);
+          fe.scale.set(1.45,0.46,0.2);fe.rotation.z=side*(0.62-f*0.2);
+        }
+        critter.wings.push({g:wing,side:side});
+      });
+    }
     if(id==="rod"){
       var rg=new THREE.Group();rg.position.set(human?0.48:0.42,human?0.85:0.55,human?0.18:0.55);rg.rotation.set(-0.7,0,-0.5);g.add(rg);
       part(new THREE.CylinderGeometry(0.025,0.04,2.1,7),gold,0,0.9,0,rg);
@@ -2234,7 +2279,12 @@ function rebuildPlayer(){
 }
 function updatePet(){
   if(petCritter){scene.remove(petCritter.group);petCritter=null;}
-  if(hasEquipped("pet")){
+  if(hasEquipped("phoenix-egg")){
+    petCritter=makeCritter({species:"cat",color:0xff7a2e},true);
+    petCritter.group.scale.set(0.62,0.62,0.62);
+    petCritter.group.position.set(S.pos.x+1.4,S.pos.y+0.8,S.pos.z+1.4);
+    scene.add(petCritter.group);
+  }else if(hasEquipped("pet")){
     petCritter=makeCritter({species:"cat",color:0xb388ff},true);
     petCritter.group.scale.set(0.55,0.55,0.55);
     petCritter.group.position.set(S.pos.x+1.4,S.pos.y,S.pos.z+1.4);
@@ -2643,6 +2693,53 @@ function loadRealPkc(){
     .then(function(d){if(d&&d.ok&&isFinite(Number(d.pkc))){pkc=Number(d.pkc);pkcKnown=true;}else{pkcKnown=false;}updateHUD();if(d&&d.ok&&d.username)syncIslandCharWithWalletUser(String(d.username));})
     .catch(function(){pkcKnown=false;updateHUD();});
 }
+var profileAvatarSrc="",profileAvatarUser="";
+function setAvatarDot(src){
+  var dot=$("avatarDot");if(!dot)return;
+  if(src){dot.innerHTML='<img alt="个人资料头像" src="'+esc(src)+'">';}
+  else{dot.textContent=playerCfg.piName?"π":(playerCfg.name||"S").charAt(0);}
+}
+function syncProfileAvatar(){
+  var user=playerCfg.piName||currentPiUser();
+  if(!user){profileAvatarSrc="";profileAvatarUser="";setAvatarDot("");return;}
+  var local="";try{local=localStorage.getItem("pkc_avatar_"+user)||"";}catch(e){}
+  if(local){profileAvatarSrc=local;profileAvatarUser=user;setAvatarDot(local);return;}
+  if(profileAvatarUser===user&&profileAvatarSrc){setAvatarDot(profileAvatarSrc);return;}
+  profileAvatarUser=user;
+  fetch("/api/user-profile?name="+encodeURIComponent(user)).then(function(r){return r.json();})
+    .then(function(d){
+      if(profileAvatarUser!==user)return;
+      profileAvatarSrc=(d&&d.profile&&d.profile.avatar)||"logo.jpg";
+      setAvatarDot(profileAvatarSrc);
+    }).catch(function(){if(profileAvatarUser===user){profileAvatarSrc="logo.jpg";setAvatarDot(profileAvatarSrc);}});
+}
+function islandProgressKey(user){return "pkc_island_progress_"+user;}
+function saveIslandProgress(){
+  var user=playerCfg.piName||currentPiUser();if(!user)return;
+  try{localStorage.setItem(islandProgressKey(user),JSON.stringify({owned:owned,level:level,xp:xp,resources:resources,updatedAt:Date.now()}));}catch(e){}
+}
+function loadIslandProgress(user){
+  user=String(user||playerCfg.piName||currentPiUser()||"").trim().replace(/^@/,"");if(!user)return false;
+  try{
+    var d=JSON.parse(localStorage.getItem(islandProgressKey(user))||"null");if(!d)return false;
+    owned={};
+    Object.keys(d.owned||{}).forEach(function(id){
+      if(itemById(id)&&d.owned[id]&&Number(d.owned[id].count)>0)
+        owned[id]={count:Math.floor(Number(d.owned[id].count)),equipped:!!d.owned[id].equipped};
+    });
+    level=Math.max(1,Math.floor(Number(d.level)||1));xp=Math.max(0,Number(d.xp)||0);
+    if(d.resources){resources.wood=Math.max(0,Math.floor(Number(d.resources.wood)||0));resources.stone=Math.max(0,Math.floor(Number(d.resources.stone)||0));}
+    if(critter){buildEquipment(critter,equippedIds());updatePet();}
+    return true;
+  }catch(e){return false;}
+}
+function addToBag(id,count,reason){
+  if(!itemById(id))return false;
+  if(!owned[id])owned[id]={count:0,equipped:false};
+  owned[id].count+=count||1;saveIslandProgress();updateHUD();
+  if(reason)toast(reason+"，已自动放入背包",3600);
+  return true;
+}
 function updateHUD(){
   updateOnline();
   $("pkcNum").textContent=fmtPkc();
@@ -2650,8 +2747,7 @@ function updateHUD(){
   $("pName").textContent=playerCfg.name;
   var spName=(SPECIES.filter(function(s){return s.id===playerCfg.species;})[0]||{}).name||"";
   $("pSub").textContent="Lv."+level+" "+spName+" · "+(playerCfg.piName?("@"+playerCfg.piName):"游客");
-  $("avatarDot").style.background="radial-gradient(circle at 35% 30%,#ffffff88,#"+new THREE.Color(playerCfg.color).getHexString()+" 72%)";
-  $("avatarDot").textContent=playerCfg.piName?"π":(playerCfg.name||"S").charAt(0);
+  syncProfileAvatar();
   $("xpFill").style.width=clamp(xp/(level*100)*100,0,100)+"%";
   var bagCount=Object.keys(owned).reduce(function(a,id){return a+owned[id].count;},0);
   $("resBadge").textContent="木"+resources.wood+"·石"+resources.stone;
@@ -2660,6 +2756,8 @@ function updateHUD(){
   var claimable=QUESTS.filter(function(q){return !q.claimed&&q.prog()>=q.goal;}).length;
   $("questBadge").textContent=claimable;
   $("questBadge").classList.toggle("hidden",claimable===0);
+  var nowMs=Date.now();
+  if(S.playing&&playerCfg.piName&&nowMs-(updateHUD._saveAt||0)>2500){updateHUD._saveAt=nowMs;saveIslandProgress();}
 }
 function addPKC(n,reason){
   pkc+=n;sfx.coin();updateHUD();
@@ -2712,6 +2810,7 @@ $("btnBag").addEventListener("click",function(){audio();openPanel("bag");});
 $("btnQuest").addEventListener("click",function(){audio();openPanel("quest");});
 $("btnChar").addEventListener("click",function(){audio();openPanel("char");});
 $("btnBuild").addEventListener("click",function(){audio();openPanel("build");});
+$("btnTrade").addEventListener("click",function(){audio();openPanel("trade");});
 $("profile").addEventListener("click",function(){audio();openPanel("char");});
 function itemCardHTML(it,mode){
   var own=owned[it.id];
@@ -2790,10 +2889,34 @@ function renderPanel(){
           '<button class="claimBtn" data-decor="'+d[0]+'" '+(owned2?'disabled':'')+'>'+(owned2?'已装修':'装修')+'</button></div>';
       });
     }
+  }else if(currentTab==="trade"){
+    var unlockLv=3,unlocked=level>=unlockLv;
+    html+='<div class="secTitle">玩家交易商城</div>';
+    html+='<div class="sheetNote">达到 <b>Lv.'+unlockLv+'</b> 解锁交易。当前 <b>Lv.'+level+'</b>'+(unlocked?'，已解锁：可上架自己背包物品，也可购买其他玩家挂单。':'，还差 '+(unlockLv-level)+' 级，先做任务、开宝箱升级。')+'<br>挂单按派账号保存在本机，换账号登录可看到并购买；成交后物品自动进背包。</div>';
+    if(!unlocked){
+      html+='<div class="emptyBox">交易商城未解锁<br>Lv.'+level+' / Lv.'+unlockLv+'<br>升级后再来上架和购买。</div>';
+    }else{
+      var listings=loadTradeListings();
+      html+='<div class="secTitle">其他玩家挂单</div>';
+      var others=listings.filter(function(x){return x.seller!==(playerCfg.piName||currentPiUser());});
+      if(!others.length)html+='<div class="emptyBox">暂时没有其他玩家挂单。<br>先把你的背包物品上架，换账号登录就能购买。</div>';
+      else html+='<div class="grid">'+others.map(function(x){var it=itemById(x.itemId);if(!it)return "";
+        return '<div class="itemCard r'+it.rarity+'"><span class="rarity r'+it.rarity+'">'+RARITY[it.rarity]+'</span><div class="itemIcon">'+iconSVG(it)+'</div><div class="itemName">'+it.name+'</div><div class="itemMeta">卖家 @'+esc(x.seller)+'<br><span class="nftTag">NFT '+it.token+'</span></div><div class="buyRow"><span class="price">'+x.price+' <small>PKC</small></span><button class="buyBtn" data-trade-buy="'+esc(x.id)+'" '+(pkc<x.price?"disabled":"")+'>'+(pkc<x.price?"PKC不足":"购买")+'</button></div></div>';}).join("")+'</div>';
+      html+='<div class="secTitle">上架我的背包物品</div>';
+      var myIds=Object.keys(owned).filter(function(id){return owned[id].count>0;});
+      if(!myIds.length)html+='<div class="emptyBox">背包还是空的，先去商店、宝箱或凤凰时段收集物品。</div>';
+      else html+=myIds.map(function(id){var it=itemById(id);
+        return '<div class="questRow"><div class="qMain"><div class="qName">'+it.name+' ×'+owned[id].count+'</div><div class="qDesc">'+it.slotName+' · '+RARITY[it.rarity]+(owned[id].equipped?' · 已装备，上架将自动卸下':'')+'</div></div><input class="tradePrice" type="number" min="1" max="99999" value="'+Math.max(1,Math.round(it.price*0.8))+'" data-trade-price="'+id+'" aria-label="上架价格 PKC"><button class="claimBtn" data-trade-list="'+id+'">上架</button></div>';}).join("");
+      var mine=listings.filter(function(x){return x.seller===(playerCfg.piName||currentPiUser());});
+      html+='<div class="secTitle">我的挂单</div>';
+      if(!mine.length)html+='<div class="sheetNote">还没有挂单。</div>';
+      else html+=mine.map(function(x){var it=itemById(x.itemId);if(!it)return "";
+        return '<div class="questRow"><div class="qMain"><div class="qName">'+it.name+'</div><div class="qDesc">售价 '+x.price+' PKC · 出售中</div></div><button class="claimBtn" data-trade-cancel="'+esc(x.id)+'">下架退回</button></div>';}).join("");
+    }
   }else if(currentTab==="char"){
     var mySp=(SPECIES.filter(function(x){return x.id===playerCfg.species;})[0]||{}).name||"";
     html+='<div class="secTitle">个人资料</div>';
-    html+='<div class="rosterRow"><div class="rosterDot" style="width:56px;height:56px;font-size:22px;background:#'+new THREE.Color(playerCfg.color).getHexString()+'">π</div>'+
+    html+='<div class="rosterRow"><div class="rosterDot" style="width:56px;height:56px;font-size:22px;background:#'+new THREE.Color(playerCfg.color).getHexString()+'">'+(profileAvatarSrc?'<img alt="个人资料头像" src="'+esc(profileAvatarSrc)+'">':'π')+'</div>'+
       '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:17px">'+esc(playerCfg.piName?("@"+playerCfg.piName):playerCfg.name)+'</div>'+
       '<div style="font-size:12px;color:#bfeaf5">Lv.'+level+' '+mySp+' · '+(playerCfg.piName?("@"+playerCfg.piName):"游客")+'<br>房屋：'+HOUSE_LEVELS[myHouse.level].name+' · 木材 '+resources.wood+' · 石头 '+resources.stone+'</div></div>'+
       '<div style="text-align:right"><div style="font-size:11px;color:#bfeaf5;letter-spacing:.1em">可用余额</div>'+
@@ -2837,6 +2960,19 @@ function renderPanel(){
       }
     });
   });
+  body.querySelectorAll("[data-trade-list]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-trade-list");
+      var input=body.querySelector('[data-trade-price="'+id+'"]');
+      tradeListItem(id,input?input.value:0);
+    });
+  });
+  body.querySelectorAll("[data-trade-buy]").forEach(function(b){
+    b.addEventListener("click",function(){tradeBuy(b.getAttribute("data-trade-buy"));});
+  });
+  body.querySelectorAll("[data-trade-cancel]").forEach(function(b){
+    b.addEventListener("click",function(){tradeCancel(b.getAttribute("data-trade-cancel"));});
+  });
   var raceBtn=$("btnRace");
   if(raceBtn)raceBtn.addEventListener("click",function(){closePanel();startRace();});
   body.querySelectorAll("[data-build]").forEach(function(b){
@@ -2875,6 +3011,48 @@ function renderPanel(){
   var recreateBtn=$("btnRecreateChar");
   if(recreateBtn)recreateBtn.addEventListener("click",recreateMyChar);
   if(currentTab==="char")initAddCharForm();
+}
+function loadTradeListings(){
+  try{var a=JSON.parse(localStorage.getItem("pkc_island_trade_listings")||"[]");return Array.isArray(a)?a.filter(function(x){return x&&itemById(x.itemId)&&x.seller&&Number(x.price)>0;}):[];}catch(e){return [];}
+}
+function saveTradeListings(a){try{localStorage.setItem("pkc_island_trade_listings",JSON.stringify(a.slice(0,200)));}catch(e){}}
+function tradeListItem(id,price){
+  var user=playerCfg.piName||currentPiUser();
+  if(level<3){toast("Lv.3 解锁交易商城");return;}
+  if(!user){toast("先用派账号登录再交易");return;}
+  price=Math.floor(Number(price));if(!isFinite(price)||price<1||price>99999){toast("价格填 1-99999 PKC");return;}
+  var own=owned[id];if(!own||own.count<=0){toast("背包里没有这件物品");return;}
+  own.count--;own.equipped=false;if(own.count<=0)delete owned[id];
+  var a=loadTradeListings();
+  a.unshift({id:"t"+Date.now()+"_"+Math.random().toString(36).slice(2,8),seller:user,itemId:id,price:price,createdAt:Date.now()});
+  saveTradeListings(a);buildEquipment(critter,equippedIds());updatePet();saveIslandProgress();updateHUD();renderPanel();
+  toast("已上架「"+itemById(id).name+"」，售价 "+price+" PKC",3600);
+}
+function tradeBuy(listingId){
+  var user=playerCfg.piName||currentPiUser();
+  if(level<3){toast("Lv.3 解锁交易商城");return;}
+  if(!user){toast("先用派账号登录再交易");return;}
+  var a=loadTradeListings(),idx=-1;
+  for(var i=0;i<a.length;i++)if(a[i].id===listingId)idx=i;
+  if(idx<0){toast("这件挂单已被买走或下架");renderPanel();return;}
+  var x=a[idx];if(x.seller===user){toast("不能购买自己的挂单");return;}
+  if(pkc<x.price){toast("PKC 不够");return;}
+  pkc-=x.price;a.splice(idx,1);saveTradeListings(a);
+  addToBag(x.itemId,1,"购买成功「"+itemById(x.itemId).name+"」");
+  /* 卖家在本机有进度存档时把货款记入其待领记录，避免成交无痕 */
+  try{
+    var k="pkc_island_trade_earnings_"+x.seller;
+    var earn=JSON.parse(localStorage.getItem(k)||"[]");earn.push({itemId:x.itemId,price:x.price,buyer:user,at:Date.now()});
+    localStorage.setItem(k,JSON.stringify(earn.slice(-100)));
+  }catch(e){}
+  sfx.buy();addXP(15);updateHUD();renderPanel();
+}
+function tradeCancel(listingId){
+  var user=playerCfg.piName||currentPiUser(),a=loadTradeListings(),idx=-1;
+  for(var i=0;i<a.length;i++)if(a[i].id===listingId&&a[i].seller===user)idx=i;
+  if(idx<0){toast("挂单不存在");renderPanel();return;}
+  var x=a[idx];a.splice(idx,1);saveTradeListings(a);
+  addToBag(x.itemId,1,"已下架退回「"+itemById(x.itemId).name+"」");renderPanel();
 }
 function showDetail(id){
   var it=itemById(id),own=owned[id];
@@ -2936,6 +3114,13 @@ function bagAction(id){
     if(id==="bait"){S.baitOn=true;toast("星光鱼饵已挂上，下次钓鱼必出稀有鱼");}
     if(id==="tmap"){treasure.revealed=true;toast("宝藏位置已标在小地图上（红叉）",3400);sfx.equip();}
     if(id==="firework"){launchFirework();}
+    if(id==="island-chest"){
+      var roll=Math.random();
+      if(roll<0.45){var gain=60+Math.floor(Math.random()*141);addPKC(gain,"开启小岛宝箱");addXP(25);}
+      else if(roll<0.8){var pool=ITEMS.filter(function(x){return x.slot==="use"&&x.id!=="island-chest";});var got=pool[Math.floor(Math.random()*pool.length)];addToBag(got.id,got.count||1,"宝箱开出「"+got.name+"」");addXP(20);}
+      else{var pool2=ITEMS.filter(function(x){return x.slot!=="use"&&x.slot!=="home"&&x.id.indexOf("phoenix")!==0;});var got2=pool2[Math.floor(Math.random()*pool2.length)];addToBag(got2.id,1,"宝箱开出「"+got2.name+"」");addXP(35);}
+      sfx.win();launchFirework();
+    }
     if(own.count<=0)delete owned[id];
     updateHUD();renderPanel();return;
   }
@@ -3057,7 +3242,8 @@ function enterWithSavedChar(record){
     var npc=spawnNPC(other,nx,nz,14,true);
     roster.push({cfg:other,controlling:false,npcRef:npc});
   });
-  rebuildPlayer();startGame();
+  loadIslandProgress(cfg.piName);
+  rebuildPlayer();startGame();syncProfileAvatar();
   toast("欢迎回来，@"+cfg.piName+"！已加载保存的角色",3600);
   chatLine("系统","@"+cfg.piName+" 登录上岛，角色已自动加载");
   return true;
@@ -3170,8 +3356,8 @@ $("btnLogin").addEventListener("click",function(){
   removeRosterChar(name);
   roster.forEach(function(r){r.controlling=false;});
   roster.unshift({cfg:copyLook({name:nick,piName:name},draftCfg),controlling:true,npcRef:null});
-  saveCurrentIslandRoster();
-  rebuildPlayer();startGame();
+  saveCurrentIslandRoster();loadIslandProgress(name);
+  rebuildPlayer();startGame();syncProfileAvatar();
   toast("欢迎上岛，@"+name+"！角色已保存，下次自动加载",3600);
   chatLine("系统","@"+name+" 用派账号登录，角色已上岛");
   burst(new THREE.Vector3(S.pos.x,S.pos.y+2,S.pos.z),70,3.4,5,[0xffd166,0xc482ff,0x8fe3f5],1.5,4.5);
@@ -3615,6 +3801,109 @@ function animateCritter(c,sp,phase,t,opts){
   }
   if(c.auraRing){c.auraRing.rotation.y=t*2.2;c.auraRing.position.y=0.62+Math.sin(t*2.6)*0.08;}
 }
+/* ---------- 随机宝箱 / 凤凰时段掉落 ---------- */
+var islandDrops=[],nextChestAt=18,nextPhoenixAt=8,dropBannerText="";
+function isPhoenixTime(d){
+  d=d||new Date();var h=d.getHours();
+  return (h>=18&&h<19)||(h>=20&&h<21);
+}
+function dropSpawnPos(minDist,maxDist){
+  for(var i=0;i<24;i++){
+    var a=Math.random()*Math.PI*2,d=minDist+Math.random()*(maxDist-minDist);
+    var x=clamp(S.pos.x+Math.cos(a)*d,-72,72),z=clamp(S.pos.z+Math.sin(a)*d,-72,72);
+    if(terrainH(x,z)>WATER_Y+0.25)return {x:x,z:z};
+  }
+  return {x:clamp(S.pos.x+8,-72,72),z:clamp(S.pos.z+8,-72,72)};
+}
+function makeDropMesh(kind){
+  var g=new THREE.Group();
+  function part(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;}
+  if(kind==="chest"){
+    var wood=new THREE.MeshStandardMaterial({color:0x8a4b1f,roughness:0.75});
+    var gold=new THREE.MeshStandardMaterial({color:0xffc93c,metalness:0.75,roughness:0.25,emissive:0x8a5a00,emissiveIntensity:0.35});
+    part(new THREE.BoxGeometry(1.05,0.62,0.78),wood,0,0.36,0);
+    var lid=part(new THREE.CylinderGeometry(0.42,0.42,1.05,14,1,false,0,Math.PI),wood,0,0.68,0);
+    lid.rotation.z=Math.PI/2;lid.rotation.y=Math.PI/2;
+    [-0.34,0,0.34].forEach(function(x){part(new THREE.BoxGeometry(0.11,0.78,0.84),gold,x,0.42,0);});
+    part(new THREE.OctahedronGeometry(0.16),gold,0,0.55,0.44);
+  }else{
+    var fire=new THREE.MeshStandardMaterial({color:0xff7a2e,emissive:0xdd4400,emissiveIntensity:1.15,roughness:0.35,flatShading:true});
+    var gold2=new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xcc7a00,emissiveIntensity:0.9,roughness:0.3,flatShading:true});
+    var body=part(new THREE.SphereGeometry(0.34,14,11),fire,0,0.85,0);body.scale.set(0.85,1.15,1.35);
+    part(new THREE.SphereGeometry(0.2,12,10),gold2,0,1.28,0.28);
+    var beak=part(new THREE.ConeGeometry(0.11,0.34,8),gold2,0,1.24,0.55);beak.rotation.x=Math.PI/2;
+    [-1,1].forEach(function(sd){
+      for(var f=0;f<3;f++){
+        var wing=part(new THREE.SphereGeometry(0.42-f*0.07,10,8),f%2?fire:gold2,sd*(0.48+f*0.3),1.02-f*0.14,-0.08-f*0.08);
+        wing.scale.set(1.45,0.42,0.22);wing.rotation.z=sd*(0.65-f*0.22);
+      }
+      var tail=part(new THREE.ConeGeometry(0.13,1.05,7),sd<0?fire:gold2,sd*0.16,0.48,-0.72);
+      tail.rotation.x=-1.05;tail.rotation.z=sd*0.22;
+    });
+  }
+  var beam=part(new THREE.CylinderGeometry(0.16,0.34,7,12,1,true),
+    new THREE.MeshBasicMaterial({color:kind==="chest"?0xffd166:0xff7a2e,transparent:true,opacity:0.34,side:THREE.DoubleSide,depthWrite:false}),0,3.6,0);
+  beam.castShadow=false;
+  var ring=part(new THREE.TorusGeometry(0.95,0.045,8,36),
+    new THREE.MeshBasicMaterial({color:kind==="chest"?0xffd166:0xff8a3c,transparent:true,opacity:0.9}),0,0.08,0);
+  ring.rotation.x=Math.PI/2;ring.castShadow=false;
+  return g;
+}
+function spawnIslandDrop(kind){
+  var pos=dropSpawnPos(kind==="phoenix"?10:12,kind==="phoenix"?26:34);
+  var g=makeDropMesh(kind);
+  g.position.set(pos.x,terrainH(pos.x,pos.z),pos.z);
+  scene.add(g);
+  var drop={kind:kind,g:g,baseY:g.position.y,life:kind==="phoenix"?150:240,phase:Math.random()*6.28};
+  islandDrops.push(drop);
+  if(kind==="phoenix"){
+    toast("凤凰巡岛！凤凰物品已掉落，靠近自动拾取进背包",4600);
+    chatLine("系统","凤凰时段掉落已刷新，靠近光柱自动拾取");
+  }else{
+    toast("随机宝箱刷新啦！靠近光柱自动拾取进背包",4200);
+    chatLine("系统","小岛随机宝箱已刷新");
+  }
+  burst(g.position.clone().add(new THREE.Vector3(0,1.2,0)),54,3,4.6,
+    kind==="phoenix"?[0xff7a2e,0xffd166,0xff5a4e]:[0xffd166,0xffffff,0xc482ff],1.3,4.5);
+  return drop;
+}
+function collectIslandDrop(drop){
+  scene.remove(drop.g);
+  if(drop.kind==="chest"){
+    addToBag("island-chest",1,"捡到小岛宝箱");addXP(18);sfx.win();
+    chatLine("系统","@"+(playerCfg.piName||playerCfg.name)+" 捡到随机宝箱，已进背包");
+  }else{
+    var rare=Math.random()<0.22;
+    addToBag(rare?"phoenix-egg":"phoenix-feather",1,rare?"捡到稀有凤凰蛋":"捡到凤凰羽");
+    addXP(rare?60:40);sfx.win();launchFirework();
+    chatLine("系统","@"+(playerCfg.piName||playerCfg.name)+" 拾取凤凰掉落，已进背包");
+  }
+  burst(drop.g.position.clone().add(new THREE.Vector3(0,1.1,0)),64,3.4,5,[0xffd166,0xff8a3c,0xffffff],1.4,4.5);
+}
+function updateIslandDrops(dt,t){
+  var banner=$("dropBanner"),now=new Date(),phoenix=isPhoenixTime(now);
+  var txt=phoenix?"凤凰时段进行中 · 凤凰物品随机掉落，靠近光柱自动进背包":"";
+  if(txt!==dropBannerText){dropBannerText=txt;banner.textContent=txt;banner.classList.toggle("hidden",!txt);}
+  if(S.playing){
+    nextChestAt-=dt;
+    if(nextChestAt<=0){spawnIslandDrop("chest");nextChestAt=150+Math.random()*150;}
+    if(phoenix){
+      nextPhoenixAt-=dt;
+      if(nextPhoenixAt<=0){spawnIslandDrop("phoenix");nextPhoenixAt=75+Math.random()*75;}
+    }else nextPhoenixAt=Math.min(nextPhoenixAt,20);
+  }
+  for(var i=islandDrops.length-1;i>=0;i--){
+    var d=islandDrops[i];d.life-=dt;
+    d.g.rotation.y+=dt*(d.kind==="phoenix"?1.7:0.8);
+    d.g.position.y=d.baseY+Math.sin(t*2.4+d.phase)*(d.kind==="phoenix"?0.22:0.07);
+    if(S.playing&&Math.random()<dt*18)
+      spawn(d.g.position.x+rr(-0.7,0.7),d.g.position.y+rr(0.5,1.7),d.g.position.z+rr(-0.7,0.7),0,0.9,0,0.8,d.kind==="phoenix"?0xff8a3c:0xffd166,-0.5);
+    if(S.playing&&Math.hypot(d.g.position.x-S.pos.x,d.g.position.z-S.pos.z)<2.1){
+      islandDrops.splice(i,1);collectIslandDrop(d);continue;
+    }
+    if(d.life<=0){scene.remove(d.g);islandDrops.splice(i,1);}
+  }
+}
 function step(dt,t){
   frame++;
   /* 输入方向 */
@@ -3724,22 +4013,38 @@ function step(dt,t){
     S.emoteT-=dt;
     animateCritter(critter,0,S.walkPhase,t,{baseY:mountY});
     if(S.emote==="wave"){
-      critter.legs[1].rotation.x=-2.6+Math.sin(t*14)*0.55;
+      /* 站立挥手：双脚站稳，只抬右臂左右摆 */
+      critter.legs[0].rotation.x=0.06;critter.legs[1].rotation.x=-0.06;
+      critter.legs[2].rotation.x=0.18;critter.legs[2].rotation.z=-0.18;
+      critter.legs[3].rotation.x=-2.75;critter.legs[3].rotation.z=0.55+Math.sin(t*13)*0.5;
+      critter.bodyG.position.y=mountY+Math.abs(Math.sin(t*6.5))*0.035;
+      critter.bodyG.rotation.z=Math.sin(t*6.5)*0.045;
       critter.headG.rotation.z=Math.sin(t*7)*0.14;
     }else if(S.emote==="dance"){
-      critter.bodyG.position.y=mountY+Math.abs(Math.sin(t*9))*0.34;
-      critter.bodyG.rotation.y=Math.sin(t*4.5)*0.7;
-      critter.legs[0].rotation.x=-2.4+Math.sin(t*9)*0.6;
-      critter.legs[1].rotation.x=-2.4-Math.sin(t*9)*0.6;
+      /* 站立跳舞：双脚交替踏步，双臂上举摆动，不坐下 */
+      critter.bodyG.position.y=mountY+Math.abs(Math.sin(t*9))*0.2;
+      critter.bodyG.rotation.y=Math.sin(t*4.5)*0.55;
+      critter.bodyG.rotation.z=Math.sin(t*9)*0.09;
+      critter.legs[0].rotation.x=Math.sin(t*9)*0.55;
+      critter.legs[1].rotation.x=-Math.sin(t*9)*0.55;
+      critter.legs[2].rotation.x=-2.45+Math.sin(t*9)*0.65;critter.legs[2].rotation.z=-0.5-Math.sin(t*4.5)*0.3;
+      critter.legs[3].rotation.x=-2.45-Math.sin(t*9)*0.65;critter.legs[3].rotation.z=0.5+Math.sin(t*4.5)*0.3;
       critter.tailG.rotation.y=Math.sin(t*12)*0.9;
       if(Math.random()<dt*16)
         spawn(S.pos.x+rr(-1,1),S.pos.y+rr(1.4,2.6),S.pos.z+rr(-1,1),0,0.7,0,0.8,
           [0xff6b9d,0xffd166,0x8fe3f5,0xc482ff][Math.floor(Math.random()*4)],1.5);
     }else if(S.emote==="spin"){
       critter.bodyG.rotation.y+=dt*11;
-      critter.legs[0].rotation.x=-1.4;critter.legs[1].rotation.x=-1.4;
+      critter.bodyG.position.y=mountY+Math.abs(Math.sin(t*10))*0.12;
+      critter.legs[0].rotation.x=0.25;critter.legs[1].rotation.x=-0.25;
+      critter.legs[2].rotation.x=-0.25;critter.legs[2].rotation.z=-1.25;
+      critter.legs[3].rotation.x=-0.25;critter.legs[3].rotation.z=1.25;
     }
-    if(S.emoteT<=0){critter.bodyG.rotation.y=0;S.emote=null;}
+    if(S.emoteT<=0){
+      critter.bodyG.rotation.set(0,0,0);
+      critter.legs.forEach(function(l){l.rotation.x=0;l.rotation.z=0;});
+      S.emote=null;
+    }
   }else{
     animateCritter(critter,S.speedSm,S.walkPhase,t,
       {baseY:mountY,swimming:S.swimming,airborne:!S.grounded&&!S.swimming});
@@ -3941,6 +4246,7 @@ function step(dt,t){
       rr(-0.2,0.2),rr(1.1,1.9),rr(-0.2,0.2),0.95,
       Math.random()<0.6?0xffb35c:0xff7a3c,-0.6);
   }
+  updateIslandDrops(dt,t);
   /* 在线人数只算真实登录玩家，不造假 */
   updateEnv(dt,t);
   updateCombat(dt,t);
