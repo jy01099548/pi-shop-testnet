@@ -2781,3 +2781,25 @@ html.pk-scrolling #page-shop #chat-reward-banner::after,html.pk-scrolling #page-
   setTimeout(refreshStatus,900);
 })();
 </script>
+<style id="mine-clear">/* 我的页去紫雾:不透明提亮卡+高对比字+小发光,仅#page-mine */
+#page-mine{background:linear-gradient(165deg,#2a0a5e,#4c1d95 55%,#2e1065)!important;color:#fff}
+#page-mine:before{opacity:.35}
+#page-mine .mine-title{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#page-mine .mine-card{background:linear-gradient(150deg,#3b1470,#5b21b6 70%,#6d28d9)!important;border:1.5px solid rgba(255,209,102,.85);box-shadow:0 10px 24px rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+#page-mine .mine-card:after{display:none!important;animation:none!important}
+#page-mine .mine-card h2{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#page-mine .mine-note{color:#f3e8ff!important}
+#page-mine #profile-name{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#page-mine .profile .mine-note{color:#f3e8ff!important}
+#page-mine .bal{background:#1e0a45!important;border:1px solid rgba(255,209,102,.7);box-shadow:none}
+#page-mine .bal:after{display:none}
+#page-mine .bal b{color:#ffd166;text-shadow:0 0 6px rgba(245,158,11,.65)}
+#page-mine .bal span{color:#fff}
+#page-mine .mine-item{color:#fff;border-bottom:1px solid rgba(255,255,255,.28)}
+#page-mine input{background:#1e0a45!important;color:#fff!important}
+#page-mine input::placeholder{color:#ddd6fe}
+#page-mine #records .record{color:#fff;border-bottom:1px solid rgba(255,255,255,.28)}
+#page-mine #records .record b{color:#ffd166;text-shadow:0 0 5px rgba(245,158,11,.6)}
+#page-mine .pk-bp-item b{color:#fff}
+#page-mine .pk-bp-item span{color:#ffd166}
+</style>
