@@ -364,7 +364,7 @@ function notifyByEmail(usernames, senderName, kind, convKey, convLabel, previewT
 }
 /* Server酱微信通知：SERVERCHAN_KEY */
 let scLast={};
-function notifyByServerChan(names,sender,kind,key,label,preview){const k=process.env.SERVERCHAN_KEY;if(!k)return;const now=Date.now(),cd=NOTIFY_COOLDOWN[kind]||300000;if(now-(scLast[key]||0)<cd)return;scLast[key]=now;fetch("https://sctapi.ftqq.com/"+k+".send",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({title:"派酷社区新消息",desp:sender+"在"+label+"："+notifyPreview(preview)})}).catch(e=>console.error("serverchan",e.message))}
+function notifyByServerChan(names,sender,kind,key,label,preview){const k=process.env.SERVERCHAN_KEY;if(!k)return;const now=Date.now(),cd=NOTIFY_COOLDOWN[kind]||300000;if(now-(scLast[key]||0)<cd)return;scLast[key]=now;fetch("https://sctapi.ftqq.com/"+k+".send",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({title:"派酷社区新消息",desp:sender+"在"+label+"："+notifyPreview(preview)})}).then(async r=>{let d=null;try{d=await r.json()}catch(e){}const code=d?d.code:null;console.log("serverchan code",code);if(code!==0)console.error("serverchan fail",code,d&&d.message)}).catch(e=>console.error("serverchan",e.message))}
 /* 飞书机器人通知：FEISHU_WEBHOOK */
 let feishuLast={};
 function notifyByFeishu(names,sender,kind,key,label,preview){const url=process.env.FEISHU_WEBHOOK;if(!url)return;const now=Date.now(),cd=NOTIFY_COOLDOWN[kind]||300000;if(now-(feishuLast[key]||0)<cd)return;feishuLast[key]=now;fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg_type:"text",content:{text:"【派酷社区】"+sender+"在"+label+"发了新消息："+notifyPreview(preview)}})}).catch(e=>console.error("feishu",e.message))}
@@ -408,6 +408,31 @@ app.post("/api/notify/test", async (req, res) => {
     delete u.notifyLast.test; saveDb(); /* 失败不占冷却，修好可马上再测 */
     console.error("notify test fail", me.username, describeSmtpError(e).slice(0, 500));
     res.json({ ok: false, error: "发送失败：" + describeSmtpError(e).slice(0, 300) });
+  }
+});
+
+let scTestLast={};
+app.post("/api/notify/test-sc", async (req, res) => {
+  const me = await verifyUser(req.body.accessToken);
+  if (!me) return res.status(401).json({ ok: false, error: "请先 Pi 登录" });
+  const k = process.env.SERVERCHAN_KEY;
+  if (!k) return res.json({ ok: false, error: "服务器还没配 SERVERCHAN_KEY，微信通知没开通" });
+  const now = Date.now();
+  if (now - (scTestLast[me.username] || 0) < 60000) return res.json({ ok: false, error: "微信通知测试1分钟只能发一次" });
+  scTestLast[me.username] = now;
+  try {
+    const r = await fetch("https://sctapi.ftqq.com/" + k + ".send", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ title: "派酷社区通知测试", desp: "这是一条测试通知。收到它说明微信通知已开通：广场、群聊、私聊有新消息时会提醒你。" }) });
+    let d = null; try { d = await r.json(); } catch (e) {}
+    const code = d ? d.code : null, message = d ? (d.message || "") : "";
+    console.log("serverchan test code", code, me.username);
+    if (code === 0) return res.json({ ok: true, code: code, message: message });
+    delete scTestLast[me.username]; /* 失败不占冷却，修好可马上再测 */
+    console.error("serverchan test fail", code, message);
+    return res.json({ ok: false, code: code, message: message, error: "Server酱返回 code=" + code + (message ? "：" + message : "") });
+  } catch (e) {
+    delete scTestLast[me.username];
+    console.error("serverchan test error", e.message);
+    return res.json({ ok: false, error: "请求Server酱失败：" + e.message });
   }
 });
 

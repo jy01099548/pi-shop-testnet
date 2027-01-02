@@ -2536,6 +2536,7 @@ html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-sc
       +'<div id="nb-status" style="min-height:20px;margin-top:10px;font-size:13px;color:#ede9fe">'+((d.email||d.wechat)?("已绑定："+[d.email?("邮箱 "+mask(d.email)):"",d.wechat?("微信 "+mask(d.wechat)):""].filter(Boolean).join(" · ")):"还没绑定，填一个就能收到提醒")+'</div>'
       +'<button type="button" id="nb-save" style="width:100%;margin-top:8px;padding:14px;border:none;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#7c2d12;font-weight:900;font-size:16px;box-shadow:0 5px 0 #92400e">保存绑定</button>'
       +(d.email?'<button type="button" id="nb-test" style="width:100%;margin-top:10px;padding:11px;border:1px solid rgba(255,209,102,.9);border-radius:999px;background:rgba(255,209,102,.18);color:#fde68a;font-weight:800">发送测试邮件到我的邮箱</button>':"")
+      +'<button type="button" id="nb-test-sc" style="width:100%;margin-top:10px;padding:11px;border:1px solid rgba(255,209,102,.9);border-radius:999px;background:rgba(255,209,102,.18);color:#fde68a;font-weight:800">发送微信通知测试</button>'
       +((d.email||d.wechat)?'<button type="button" id="nb-unbind" style="width:100%;margin-top:10px;padding:11px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:transparent;color:#fff;font-weight:800">解除绑定</button>':"")
       +'<div style="margin-top:10px;font-size:12px;color:#ddd6fe;text-align:center">只用于新消息提醒，不公开显示</div></div>';
     document.body.appendChild(m);
@@ -2563,6 +2564,14 @@ html.pk-scrolling #page-shop *,html.pk-scrolling #page-shop *::before,html.pk-sc
         test.disabled=false;
         st.textContent=r&&r.ok?("测试邮件已发到 "+r.email+"，去邮箱看看（没收到查垃圾箱）"):("发送失败："+((r&&r.error)||"网络错误"));
       }).catch(function(){test.disabled=false;st.textContent="发送失败：网络错误"});
+    };
+    var testSc=m.querySelector("#nb-test-sc");
+    if(testSc)testSc.onclick=function(){
+      var st=m.querySelector("#nb-status");st.textContent="正在发送微信通知测试…";testSc.disabled=true;
+      api("/api/notify/test-sc",{}).then(function(r){
+        testSc.disabled=false;
+        st.textContent=r&&r.ok?"测试已发，去微信看看收到没（Server酱 code=0）":("发送失败："+((r&&r.error)||"网络错误"));
+      }).catch(function(){testSc.disabled=false;st.textContent="发送失败：网络错误"});
     };
     var un=m.querySelector("#nb-unbind");
     if(un)un.onclick=function(){try{localStorage.removeItem(key())}catch(e){}syncToServer("","");refreshBadge();close();if(window.showToast)showToast("已解除通知绑定")};
